@@ -1,5 +1,11 @@
 # PROGRESS: Freeman Nav
 
+## Waiting on Aiden (morning of 2026-12-20)
+1. Update to **1.0.3** in AltStore. While parked: share an ETA, end the trip early, and check that the link says "Trip ended at ...".
+2. When the WAVs are ready: `python3 scripts/build_voicepack.py FOLDER --name "Narrator v1"`, then the listening check in `voice/qa.html` (**HUMAN GATE**), then import in Settings.
+3. Test drive (**HUMAN GATE**, step 7).
+4. Decide: OK to build the road-data expansion (154 MB first download)? Add direction variants ("Interstate 93 North") before streets are recorded?
+
 ## Starting state (written in the Claude app, 2026-12-19)
 
 Everything below exists in this folder. "Tested" means the tests ran and passed. "Not compiled" means the code was written without Apple's tools and has never been built.
@@ -30,7 +36,7 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 
 ### Phase 5: Shared ETA (2026-12-20)
 - **Built:** `freeman-eta` deployed at `https://freeman-eta.freeman-nav-share-eta.workers.dev`; `ETA_SERVER_URL` repo variable set; app 1.0.2 built with it.
-- **Tested:** 9 Worker tests; a scripted trip on the live server (updates, wrong token, viewer page, arrival). The 30-minute idle expiry check on the live server was still running when this was written.
+- **Tested:** 9 Worker tests; a scripted trip on the live server (updates, wrong token, viewer page, arrival). The 30-minute idle expiry check passed too.
 - **Left:** Aiden updates to 1.0.2 and tries Share ETA from the phone.
 
 ### Phase 5 follow-up: trips that end early (2026-12-20)
@@ -38,7 +44,7 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 - **Tested:** 7 new Worker tests, 8 new NavCore tests (`TripEndTests`), and the page in a browser. The MapKit lookup only runs on a phone, so it hasn't been tried.
 - **Decision:** the route's end point counts as the destination too, because a big place's map pin can be far from where its route stops.
 - **Decision:** the place lookup gives up after 8 s and sends plain "Trip ended", so a slow lookup can't keep the location online.
-- The live 30-minute idle expiry check passed.
+- **Released:** server deployed and checked live; app 1.0.3.
 
 ### Phase 6, app side: voice pack (2026-12-20)
 - **Built:** `scripts/build_voicepack.py` (WAV folder -> `voice/out/voicepack.zip`, 12% faster with pitch kept), Settings -> Import Voice Pack, `VoicePackNarrator`, `voice/qa.html`, `voice/VOICEPACK_FORMAT.md`, and the recording lists `voice/phrases_priority.csv` (244 rows) and `voice/streets.csv` (29,843 rows). Both lists come from `scripts/export_voice_lists.py`.
@@ -50,7 +56,8 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
   - Silence in the WAVs is reported but not cut unless `--trim-silence` is given.
   - A trip keeps the voice it started with.
   - New dependency: ZIPFoundation 0.9.19 (MIT), because iOS has no public unzip API.
-- **Known gap:** Apple's directions say "I-93 N" (key `street:interstate 93 north`), but OSM route numbers have no direction, so `streets.csv` has almost no such keys. Those names would be left out. Fix before recording streets: add direction variants, or fall back to the plain route number.
+- **Known gap:** Apple's directions say "I-93 N" (key `street:interstate 93 north`), but OSM route numbers have no direction, so `streets.csv` has no such keys. Those names would be left out. Fix before recording streets: add direction variants, or fall back to the plain route number.
+- **Released:** app 1.0.3.
 - **Left:** the WAVs, then the **HUMAN GATE** listening check in `voice/qa.html`, then import on the phone.
 
 ### Road-data expansion: sizes (2026-12-20, dry run only)
@@ -59,7 +66,7 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 
 ## Next steps for Claude Code (in order)
 
-Steps 1-5 are done. Step 6 is deployed and 1.0.2 is released. **Next: step 7 (HUMAN GATE: test drive).**
+Steps 1-5 are done. Step 6 is deployed and 1.0.3 is released. **Next: step 7 (HUMAN GATE: test drive).**
 
 Road-data expansion (dry run only, nothing published): `measure-road-sizes.yml` measures a highways-only base and
 per-state packs for 26 areas (IL and every state east and south of it, without AR and LA). Aiden's cap for the first
