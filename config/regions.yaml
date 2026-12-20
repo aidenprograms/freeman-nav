@@ -1,0 +1,17 @@
+# Areas where the road database keeps every drivable road (and the voice pack renders street names).
+# Outside these circles, only the classes in `statewide_classes` are kept.
+states:
+  - massachusetts
+  - illinois
+
+regions:
+  - name: Cambridge-Boston
+    lat: 42.3736
+    lon: -71.1097
+    radius_km: 40
+  - name: Mount Carmel
+    lat: 38.4106
+    lon: -87.7614
+    radius_km: 40
+
+statewide_classes: [motorway, motorway_link, trunk, trunk_link, primary, primary_link]

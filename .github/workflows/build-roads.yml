@@ -1,0 +1,50 @@
+name: Build road database
+
+on:
+  schedule:
+    - cron: "17 7 3 * *"   # monthly, on the 3rd
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["data/build_roads.py", "config/regions.yaml"]
+
+permissions:
+  contents: write
+
+jobs:
+  roads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r data/requirements.txt
+
+      - name: Download OpenStreetMap extracts
+        run: python data/fetch.py
+
+      - name: Build roads.sqlite
+        run: python data/build_roads.py data/cache/*.osm.pbf
+
+      - name: Coverage report
+        run: python data/coverage.py
+
+      - name: Publish to the roads-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view roads-latest >/dev/null 2>&1 || gh release create roads-latest \
+            --title "Road database" \
+            --notes "Speed limits and lane data from OpenStreetMap (© OpenStreetMap contributors, ODbL). Rebuilt monthly."
+          gh release upload roads-latest data/out/roads.sqlite --clobber
+
+      - name: Commit coverage report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/coverage.md
+          git commit -m "Road coverage report [skip ci]" || exit 0
+          git pull --rebase
+          git push

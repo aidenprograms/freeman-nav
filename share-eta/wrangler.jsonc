@@ -1,0 +1,11 @@
+{
+  // Free Workers plan. Durable Objects must be SQLite-backed on the free plan.
+  "name": "freeman-eta",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-04-01",
+  "durable_objects": {
+    "bindings": [{ "name": "TRIPS", "class_name": "Trip" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Trip"] }],
+  "observability": { "enabled": false }
+}

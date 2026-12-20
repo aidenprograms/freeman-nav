@@ -1,0 +1,50 @@
+name: FreemanNav
+options:
+  bundleIdPrefix: com.aidenmcbroom
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  NavCore:
+    path: ../NavCore
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Filled in by CI (build-ios.yml); empty values hide the related features.
+    GITHUB_REPO: ""
+    ETA_SERVER_URL: ""
+targets:
+  FreemanNav:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: App
+    dependencies:
+      - package: NavCore
+      - sdk: libsqlite3.tbd
+      - sdk: MessageUI.framework
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Freeman Nav
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [location, audio]
+        NSLocationWhenInUseUsageDescription: Freeman Nav uses your location to give turn-by-turn directions.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Freeman Nav keeps guiding you when the screen is off or another app is open.
+        ITSAppUsesNonExemptEncryption: false
+        FNGitHubRepo: $(GITHUB_REPO)
+        FNETAServerURL: $(ETA_SERVER_URL)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aidenmcbroom.freemannav
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: false
+        ENABLE_PREVIEWS: true

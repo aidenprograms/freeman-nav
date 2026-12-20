@@ -1,0 +1,44 @@
+# --- Never commit voice audio or models (see CLAUDE.md) ---
+voice/raw/
+voice/work/
+voice/out/
+voice/script/*.pdf
+voicepack*
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.aac
+*.caf
+*.ckpt
+*.pth
+*.safetensors
+
+# --- Secrets ---
+kaggle.json
+.env
+.env.*
+.dev.vars
+*.p12
+*.mobileprovision
+
+# --- Map data (rebuilt in CI, published as a release asset) ---
+data/cache/
+data/out/
+*.osm.pbf
+
+# --- Build output ---
+NavCore/.build/
+NavCore/.swiftpm/
+ios/build/
+ios/Payload/
+ios/*.ipa
+ios/build.log
+ios/FreemanNav.xcodeproj/
+share-eta/node_modules/
+share-eta/.wrangler/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

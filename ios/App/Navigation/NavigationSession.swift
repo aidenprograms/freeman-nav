@@ -1,0 +1,181 @@
+import CoreLocation
+import MapKit
+import NavCore
+import Observation
+
+/// One active navigation: owns the GuidanceEngine, turns location fixes into speech, lane and
+/// speed-limit UI, reroutes, ETA refreshes and shared-ETA updates.
+@MainActor
+@Observable
+final class NavigationSession {
+    let destination: MKMapItem
+    private(set) var mkRoute: MKRoute
+    private(set) var engine: GuidanceEngine
+    private(set) var lanes: [Int: LaneGuidance] = [:]
+    private(set) var speedLimit: SpeedLimitResult?
+    private(set) var isRerouting = false
+    private(set) var hasArrived = false
+    private(set) var currentSpeedMph: Double = 0
+
+    @ObservationIgnored private let narrator: Narrator
+    @ObservationIgnored private let roads: RoadSource?
+    @ObservationIgnored private let share: ShareETAService
+    @ObservationIgnored private var matchedSegmentIds: Set<Int64> = []
+    @ObservationIgnored private var lastSpeedLookup = Date.distantPast
+    @ObservationIgnored private var lastETARefresh = Date()
+    @ObservationIgnored private var lastChime = Date.distantPast
+    @ObservationIgnored private var clockStart = Date()
+    @ObservationIgnored var speedChimeEnabled = false
+
+    init(route: MKRoute, destination: MKMapItem, narrator: Narrator, roads: RoadSource?, share: ShareETAService) {
+        self.mkRoute = route
+        self.destination = destination
+        self.narrator = narrator
+        self.roads = roads
+        self.share = share
+        self.engine = GuidanceEngine(route: NavRoute(route))
+        logRoute(engine.route)
+        computeLanes()
+    }
+
+    // MARK: derived state for the UI
+
+    var state: GuidanceState { engine.state }
+    var route: NavRoute { engine.route }
+    var upcomingStep: RouteStep? { route.steps.indices.contains(state.upcomingStep) ? route.steps[state.upcomingStep] : nil }
+    var upcomingLanes: LaneGuidance? { lanes[state.upcomingStep] }
+    var arrivalDate: Date { Date().addingTimeInterval(state.remainingTime) }
+    var destinationName: String { destination.name ?? "your destination" }
+
+    // MARK: lifecycle
+
+    func start() {
+        clockStart = Date()
+        handle(engine.start(at: 0))
+    }
+
+    func stop() {
+        narrator.stop()
+        share.end()
+    }
+
+    private var clock: Double { Date().timeIntervalSince(clockStart) }
+
+    func handle(location: CLLocation) {
+        guard !hasArrived else { return }
+        let fix = LocationFix(location, clock: clock)
+        currentSpeedMph = max(0, location.speed) * 2.236936
+        handle(engine.update(fix))
+        updateSpeedLimit(fix)
+        refreshETAIfNeeded(from: location.coordinate)
+        share.update(lat: location.coordinate.latitude, lon: location.coordinate.longitude,
+                     heading: location.course >= 0 ? location.course : nil,
+                     speedMph: location.speed >= 0 ? currentSpeedMph : nil,
+                     eta: arrivalDate, remainingMiles: state.remainingDistance / Geo.metersPerMile,
+                     destinationName: destination.name)
+    }
+
+    private func handle(_ events: [GuidanceEvent]) {
+        for e in events {
+            switch e {
+            case .announce(let a):
+                narrator.speak(a.utterance)
+                DebugLog.shared.write("say[\(a.kind.rawValue) step \(a.stepIndex)]: \(a.text)")
+            case .stepAdvanced(let i):
+                DebugLog.shared.write("step -> \(i)")
+            case .offRoute:
+                DebugLog.shared.write("off route at \(String(format: "%.0f", state.distanceAlong)) m, \(String(format: "%.0f", state.distanceFromRoute)) m from line")
+                Task { await reroute() }
+            case .arrived:
+                hasArrived = true
+                share.end()
+                DebugLog.shared.write("arrived")
+            }
+        }
+    }
+
+    // MARK: rerouting and ETA
+
+    private func reroute() async {
+        guard !isRerouting, let here = LocationServiceProxy.lastCoordinate else { return }
+        isRerouting = true
+        defer { isRerouting = false }
+        do {
+            guard let r = try await RouteService.routes(from: here, to: destination, alternates: false).first else { return }
+            mkRoute = r
+            engine.replaceRoute(NavRoute(r), at: clock)
+            logRoute(engine.route)
+            computeLanes()
+        } catch {
+            DebugLog.shared.write("reroute failed: \(error.localizedDescription)")
+        }
+    }
+
+    private func refreshETAIfNeeded(from c: CLLocationCoordinate2D) {
+        guard Date().timeIntervalSince(lastETARefresh) > 120 else { return }
+        lastETARefresh = Date()
+        Task {
+            if let t = try? await RouteService.eta(from: c, to: destination) { engine.updateRemainingTime(t) }
+        }
+    }
+
+    // MARK: roads: lanes and speed limits
+
+    private func computeLanes() {
+        guard let roads else { lanes = [:]; return }
+        let r = engine.route
+        Task.detached(priority: .utility) {
+            let matches = MapMatcher().match(r.polyline, roads: roads)
+            var result: [Int: LaneGuidance] = [:]
+            for i in r.steps.indices.dropFirst() {
+                let s = r.steps[i]
+                let next = r.steps.indices.contains(i + 1) ? r.steps[i + 1] : nil
+                if let g = LaneAdvisor.guidance(matches: matches, maneuverDistance: s.maneuverDistance, kind: s.maneuver.kind,
+                                                nextKind: next?.maneuver.kind, nextDistance: next?.maneuverDistance) {
+                    result[i] = g
+                }
+            }
+            let ids = Set(matches.compactMap { $0?.segment.id })
+            let coverage = matches.isEmpty ? 0 : Double(matches.compactMap { $0 }.count) / Double(matches.count)
+            await MainActor.run {
+                self.lanes = result
+                self.matchedSegmentIds = ids
+                DebugLog.shared.write("road match: \(Int(coverage * 100))% of route, lane guidance at \(result.count) maneuvers")
+            }
+        }
+    }
+
+    private func updateSpeedLimit(_ fix: LocationFix) {
+        guard let roads, Date().timeIntervalSince(lastSpeedLookup) >= 1 else { return }
+        lastSpeedLookup = Date()
+        let preferred = matchedSegmentIds
+        Task.detached(priority: .userInitiated) {
+            let r = SpeedLimitResolver().limit(at: fix, roads: roads, preferred: preferred)
+            await MainActor.run {
+                self.speedLimit = r
+                if self.speedChimeEnabled, let r, r.source == .posted,
+                   self.currentSpeedMph > Double(r.mph) + 5,
+                   Date().timeIntervalSince(self.lastChime) > 30 {
+                    self.lastChime = Date()
+                    NavAudioSession.chime()
+                }
+            }
+        }
+    }
+
+    private func logRoute(_ r: NavRoute) {
+        DebugLog.shared.write("route: \(Int(r.length)) m, \(r.steps.count) steps")
+        for (i, s) in r.steps.enumerated() {
+            var flags = ""
+            if s.usedAngleFallback { flags += " [ANGLE-FALLBACK]" }
+            if s.sideDisagreement { flags += " [SIDE-DISAGREEMENT]" }
+            DebugLog.shared.write("  step \(i) @\(Int(s.maneuverDistance))m angle=\(s.turnAngle.map { String(format: "%.0f", $0) } ?? "-") raw=\"\(s.instructionText)\" -> \(s.maneuver.kind.rawValue)\(flags)")
+        }
+    }
+}
+
+/// Last known coordinate, shared so reroutes start from where the car actually is.
+@MainActor
+enum LocationServiceProxy {
+    static var lastCoordinate: CLLocationCoordinate2D?
+}
