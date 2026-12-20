@@ -1,6 +1,6 @@
 # Road data coverage
 
-Built 2026-12-20T05:01:29+00:00 from illinois-latest.osm.pbf,massachusetts-latest.osm.pbf (1883743 segments). Speed limits and lane arrows come from OpenStreetMap; gaps can be fixed at openstreetmap.org and are picked up by the monthly rebuild.
+Built 2026-12-20T05:33:40+00:00 from illinois-latest.osm.pbf,massachusetts-latest.osm.pbf (1883743 segments). Speed limits and lane arrows come from OpenStreetMap; gaps can be fixed at openstreetmap.org and are picked up by the monthly rebuild.
 
 ## Cambridge-Boston (40 km radius)
 
