@@ -88,7 +88,7 @@ final class RoadLibrary {
         defer { progress[file.id] = nil }
         do {
             let tmp = try await RoadDownload.fetch(url, allowsCellular: Self.allowsCellular) { [weak self] done in
-                Task { @MainActor in if self?.progress[file.id] != nil { self?.progress[file.id] = done } }
+                Task { @MainActor [weak self] in if self?.progress[file.id] != nil { self?.progress[file.id] = done } }
             }
             defer { try? FileManager.default.removeItem(at: tmp) }
             try await Task.detached(priority: .utility) {
