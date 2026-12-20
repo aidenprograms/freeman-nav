@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No network access at all: the voice pack can't leave this computer. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:">
+<title>Voice pack listening check</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f6f4; --card:#fff; --fg:#1b1d1c; --muted:#666c69; --line:#dfe2e0; --accent:#10523a; --left:#1d5fbf; --right:#b4500f; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151716; --card:#1f2221; --fg:#eceeed; --muted:#a0a7a3; --line:#343937; --accent:#6cc7a0; --left:#82b4ff; --right:#ffab73; --bad:#ff8a80; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:28px 16px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:18px; margin:30px 0 8px; }
+  p { margin:6px 0; } .muted { color:var(--muted); }
+  .bar { position:sticky; top:0; z-index:1; background:var(--bg); padding:12px 0; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+  .bar strong { margin-right:auto; }
+  button, input[type=file] { font:inherit; color:inherit; }
+  button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:7px 13px; min-height:38px; cursor:pointer; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  ul { list-style:none; margin:0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  li { display:grid; grid-template-columns:auto 1fr auto; gap:4px 14px; align-items:center; padding:9px 12px; border-top:1px solid var(--line); }
+  li:first-child { border-top:0; } li.playing { box-shadow:inset 4px 0 var(--accent); }
+  .text { font-size:18px; overflow-wrap:anywhere; } .key { font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+  .left { color:var(--left); font-weight:700; } .right { color:var(--right); font-weight:700; }
+  .marks { display:flex; gap:6px; }
+  .marks button[aria-pressed=true].ok { background:var(--accent); color:var(--bg); } .marks button[aria-pressed=true].no { background:var(--bad); color:var(--bg); }
+  .error { color:var(--bad); font-weight:600; white-space:pre-line; }
+  textarea { width:100%; min-height:90px; font:13px ui-monospace, monospace; background:var(--card); color:inherit; border:1px solid var(--line); border-radius:8px; padding:8px; }
+  @media (max-width:560px) { li { grid-template-columns:auto 1fr; } .marks { grid-column:2; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice pack listening check</h1>
+  <p>Play each clip and compare it with the text. Mark it wrong if the words differ, the side is wrong, or the clip is cut off.</p>
+  <p class="muted">Everything stays on this computer. Marks are remembered for this exact zip.</p>
+  <p><label>Choose voicepack.zip: <input type="file" id="file" accept=".zip"></label></p>
+  <p id="status" role="status"></p>
+  <div id="app" hidden>
+    <div class="bar"><strong id="count"></strong><button id="all">Play unchecked</button><button id="stop">Stop</button></div>
+    <div id="lists"></div>
+    <h2>Wrong clips</h2>
+    <p class="muted">Copy these keys to have them re-rendered.</p>
+    <textarea id="wrong" readonly aria-label="Keys of wrong or missing clips"></textarea>
+  </div>
+</main>
+<script>
+"use strict";
+// Expected text, refreshed from NavCore by scripts/export_voice_lists.py. Never taken from the pack itself.
+const PHRASES = /*PHRASES*/{"dist.twoMiles": "In 2 miles", "dist.oneMile": "In 1 mile", "dist.halfMile": "In a half mile", "dist.quarterMile": "In a quarter mile", "dist.ft1000": "In 1,000 feet", "dist.ft500": "In 500 feet", "dist.ft300": "In 300 feet", "man.continue": "continue", "man.keep_left": "keep left", "man.keep_right": "keep right", "man.make_a_u_turn": "make a U-turn", "man.merge": "merge", "man.roundabout_enter": "enter the roundabout", "man.roundabout_exit_1": "at the roundabout, take the first exit", "man.roundabout_exit_2": "at the roundabout, take the second exit", "man.roundabout_exit_3": "at the roundabout, take the third exit", "man.roundabout_exit_4": "at the roundabout, take the fourth exit", "man.roundabout_exit_5": "at the roundabout, take the fifth exit", "man.sharp_left": "make a sharp left", "man.sharp_right": "make a sharp right", "man.slight_left": "bear left", "man.slight_right": "bear right", "man.take_exit": "take exit", "man.take_the_exit": "take the exit", "man.take_the_exit_on_the_left": "take the exit on the left", "man.take_the_exit_on_the_right": "take the exit on the right", "man.turn_left": "turn left", "man.turn_right": "turn right", "conn.onto": "onto", "conn.toward": "toward", "conn.then": "then", "num.1": "1", "num.2": "2", "num.3": "3", "num.4": "4", "num.5": "5", "num.6": "6", "num.7": "7", "num.8": "8", "num.9": "9", "num.10": "10", "num.11": "11", "num.12": "12", "num.13": "13", "num.14": "14", "num.15": "15", "num.16": "16", "num.17": "17", "num.18": "18", "num.19": "19", "num.20": "20", "num.21": "21", "num.22": "22", "num.23": "23", "num.24": "24", "num.25": "25", "num.26": "26", "num.27": "27", "num.28": "28", "num.29": "29", "num.30": "30", "num.31": "31", "num.32": "32", "num.33": "33", "num.34": "34", "num.35": "35", "num.36": "36", "num.37": "37", "num.38": "38", "num.39": "39", "num.40": "40", "num.41": "41", "num.42": "42", "num.43": "43", "num.44": "44", "num.45": "45", "num.46": "46", "num.47": "47", "num.48": "48", "num.49": "49", "num.50": "50", "num.51": "51", "num.52": "52", "num.53": "53", "num.54": "54", "num.55": "55", "num.56": "56", "num.57": "57", "num.58": "58", "num.59": "59", "num.60": "60", "num.61": "61", "num.62": "62", "num.63": "63", "num.64": "64", "num.65": "65", "num.66": "66", "num.67": "67", "num.68": "68", "num.69": "69", "num.70": "70", "num.71": "71", "num.72": "72", "num.73": "73", "num.74": "74", "num.75": "75", "num.76": "76", "num.77": "77", "num.78": "78", "num.79": "79", "num.80": "80", "num.81": "81", "num.82": "82", "num.83": "83", "num.84": "84", "num.85": "85", "num.86": "86", "num.87": "87", "num.88": "88", "num.89": "89", "num.90": "90", "num.91": "91", "num.92": "92", "num.93": "93", "num.94": "94", "num.95": "95", "num.96": "96", "num.97": "97", "num.98": "98", "num.99": "99", "num.100": "100", "num.101": "101", "num.102": "102", "num.103": "103", "num.104": "104", "num.105": "105", "num.106": "106", "num.107": "107", "num.108": "108", "num.109": "109", "num.110": "110", "num.111": "111", "num.112": "112", "num.113": "113", "num.114": "114", "num.115": "115", "num.116": "116", "num.117": "117", "num.118": "118", "num.119": "119", "num.120": "120", "num.121": "121", "num.122": "122", "num.123": "123", "num.124": "124", "num.125": "125", "num.126": "126", "num.127": "127", "num.128": "128", "num.129": "129", "num.130": "130", "num.131": "131", "num.132": "132", "num.133": "133", "num.134": "134", "num.135": "135", "num.136": "136", "num.137": "137", "num.138": "138", "num.139": "139", "num.140": "140", "num.141": "141", "num.142": "142", "num.143": "143", "num.144": "144", "num.145": "145", "num.146": "146", "num.147": "147", "num.148": "148", "num.149": "149", "num.150": "150", "num.151": "151", "num.152": "152", "num.153": "153", "num.154": "154", "num.155": "155", "num.156": "156", "num.157": "157", "num.158": "158", "num.159": "159", "num.160": "160", "num.161": "161", "num.162": "162", "num.163": "163", "num.164": "164", "num.165": "165", "num.166": "166", "num.167": "167", "num.168": "168", "num.169": "169", "num.170": "170", "num.171": "171", "num.172": "172", "num.173": "173", "num.174": "174", "num.175": "175", "num.176": "176", "num.177": "177", "num.178": "178", "num.179": "179", "num.180": "180", "num.181": "181", "num.182": "182", "num.183": "183", "num.184": "184", "num.185": "185", "num.186": "186", "num.187": "187", "num.188": "188", "num.189": "189", "num.190": "190", "num.191": "191", "num.192": "192", "num.193": "193", "num.194": "194", "num.195": "195", "num.196": "196", "num.197": "197", "num.198": "198", "num.199": "199", "num.200": "200", "letter.A": "A", "letter.B": "B", "letter.C": "C", "letter.D": "D", "letter.E": "E", "letter.F": "F", "sys.arrived": "You have arrived.", "sys.destination_on_left": "Your destination is on the left.", "sys.destination_on_right": "Your destination is on the right.", "sys.gps_lost": "GPS signal lost.", "sys.rerouting": "Rerouting.", "sys.resuming": "Resuming guidance.", "sys.starting_route": "Starting route."}/*END*/;
+const SECTIONS = [["Maneuvers", "man."], ["Arrival and system lines", "sys."], ["Distances", "dist."], ["Connectors", "conn."], ["Exit letters", "letter."], ["Exit numbers", "num."]];
+const $ = id => document.getElementById(id);
+let rows = [], store = "", marks = {}, audio = null, queue = 0;
+
+async function readZip(buf) {
+  const v = new DataView(buf), bytes = new Uint8Array(buf), td = new TextDecoder();
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("This isn't a zip file.");
+  const files = new Map();
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("The zip file is damaged.");
+    const nameLen = v.getUint16(p + 28, true), name = td.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    files.set(name, { flags: v.getUint16(p + 8, true), method: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), at: v.getUint32(p + 42, true) });
+    p += 46 + nameLen + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return async name => {
+    const f = files.get(name);
+    if (!f) return null;
+    if (f.flags & 1) throw new Error("The zip is encrypted.");
+    const start = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true);
+    const data = new Blob([bytes.subarray(start, start + f.size)]);
+    if (f.method === 0) return data.arrayBuffer();
+    if (f.method !== 8) throw new Error("Unsupported zip compression in " + name);
+    return new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+  };
+}
+
+function el(tag, props, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
+
+function highlighted(text) {
+  return text.split(/\b(left|right)\b/i).map(w => /^(left|right)$/i.test(w) ? el("span", { className: w.toLowerCase(), textContent: w }) : w);
+}
+
+function stop() { queue++; if (audio) audio.pause(); audio = null; rows.forEach(r => r.li.classList.remove("playing")); }
+
+function play(r) {
+  stop();
+  if (!r.url) return Promise.resolve();
+  r.li.classList.add("playing");
+  const a = audio = new Audio(r.url);
+  return new Promise(done => {
+    const finish = () => { r.li.classList.remove("playing"); done(); };
+    a.onended = a.onpause = finish;
+    a.onerror = () => { note(r, "This clip can't be played."); finish(); };
+    a.play().catch(finish);
+  });
+}
+
+function note(r, text) { if (!r.notes.includes(text)) { r.notes.push(text); r.noteEl.textContent = r.notes.join(" "); r.broken = true; refresh(); } }
+
+function refresh() {
+  for (const r of rows) for (const [b, m] of [[r.ok, "ok"], [r.no, "wrong"]]) b.setAttribute("aria-pressed", String(marks[r.key] === m));
+  const ok = rows.filter(r => marks[r.key] === "ok" && !r.broken).length, bad = rows.filter(r => marks[r.key] === "wrong" || r.broken);
+  $("count").textContent = ok + " of " + rows.length + " correct" + (bad.length ? ", " + bad.length + " wrong or missing" : "") + (ok === rows.length ? ": ready to import" : "");
+  $("wrong").value = bad.map(r => r.key + "\t" + r.text).join("\n");
+  try { localStorage.setItem(store, JSON.stringify(marks)); } catch {}
+}
+
+function mark(r, m) { marks[r.key] = marks[r.key] === m ? undefined : m; refresh(); }
+
+async function load(file) {
+  stop(); rows.forEach(r => r.url && URL.revokeObjectURL(r.url)); rows = [];
+  $("app").hidden = true; $("lists").replaceChildren(); $("status").className = ""; $("status").textContent = "Reading…";
+  const buf = await file.arrayBuffer(), read = await readZip(buf), raw = await read("manifest.json");
+  if (!raw) throw new Error("There's no manifest.json at the top of the zip.");
+  const m = JSON.parse(new TextDecoder().decode(raw));
+  if (m.format !== 1 || !m.clips) throw new Error("The manifest isn't voice pack format 1.");
+  let h = 2166136261; for (const b of new Uint8Array(buf)) h = Math.imul(h ^ b, 16777619);
+  store = "voice-qa-" + file.size + "-" + (h >>> 0);
+  try { marks = JSON.parse(localStorage.getItem(store)) || {}; } catch { marks = {}; }
+  const users = {}; for (const [k, c] of Object.entries(m.clips)) (users[c.file] ||= []).push(k);
+  const types = { m4a: "audio/mp4", mp3: "audio/mpeg", wav: "audio/wav" };
+  for (const [title, prefix] of SECTIONS) {
+    const ul = el("ul", {});
+    for (const [key, text] of Object.entries(PHRASES).filter(([k]) => k.startsWith(prefix))) {
+      const c = m.clips[key], data = c && await read(c.file), r = { key, text, notes: [], broken: false };
+      if (data) r.url = URL.createObjectURL(new Blob([data], { type: types[c.file.split(".").pop().toLowerCase()] || "" }));
+      r.noteEl = el("div", { className: "error" });
+      r.ok = el("button", { className: "ok", textContent: "Correct", onclick: () => mark(r, "ok") });
+      r.no = el("button", { className: "no", textContent: "Wrong", onclick: () => mark(r, "wrong") });
+      const b = el("button", { textContent: "Play", disabled: !data, onclick: () => play(r) });
+      b.setAttribute("aria-label", "Play " + text); r.ok.setAttribute("aria-label", "Correct: " + text); r.no.setAttribute("aria-label", "Wrong: " + text);
+      r.li = el("li", {}, b, el("div", {}, el("div", { className: "text" }, ...highlighted(text)), el("div", { className: "key", textContent: key + (c ? " · " + c.duration + " s" : "") }), r.noteEl), el("div", { className: "marks" }, r.ok, r.no));
+      ul.append(r.li); rows.push(r);
+      if (!c) note(r, "Missing from the pack: the iPhone voice will be used.");
+      else if (!data) note(r, "The file " + c.file + " isn't in the zip.");
+      else if (users[c.file].length > 1) note(r, "Shares its file with another phrase.");
+      if (r.url) {
+        const probe = new Audio(); probe.preload = "metadata";
+        probe.onloadedmetadata = () => { if (Math.abs(probe.duration - c.duration) > 0.25) note(r, "Real length is " + probe.duration.toFixed(2) + " s."); };
+        probe.onerror = () => note(r, "This clip can't be played."); probe.src = r.url;
+      }
+    }
+    $("lists").append(el("h2", { textContent: title }), ul);
+  }
+  const streets = Object.keys(m.clips).filter(k => k.startsWith("street:")).length;
+  $("status").textContent = (m.name || file.name) + ": " + Object.keys(m.clips).length + " clips, including " + streets + " street names (not listed here).";
+  $("app").hidden = false; refresh();
+}
+
+$("file").onchange = ev => { const f = ev.target.files[0]; if (f) load(f).catch(e => { $("status").className = "error"; $("status").textContent = e.message; }); };
+$("stop").onclick = stop;
+$("all").onclick = async () => {
+  stop(); let mine = queue;
+  for (const r of rows) {
+    if (mine !== queue) return;
+    if (marks[r.key] || !r.url) continue;
+    r.li.scrollIntoView({ block: "center" });
+    const p = play(r); mine = queue; await p;
+    await new Promise(d => setTimeout(d, 700));
+  }
+};
+</script>
+</body>
+</html>

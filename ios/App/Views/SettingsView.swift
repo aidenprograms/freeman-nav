@@ -1,4 +1,6 @@
+import NavCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
@@ -8,11 +10,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Voice") {
-                    LabeledContent("Narrator", value: "iPhone voice")
-                    Text("The custom narrator voice pack can be imported here once it's built (Phase 6).")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
+                VoiceSection(pack: model.voicePack)
 
                 Section("Alerts") {
                     Toggle("Chime when 5+ mph over the limit", isOn: $speedChime)
@@ -60,6 +58,40 @@ struct SettingsView: View {
         case .downloading: HStack { Text("Downloading…"); Spacer(); ProgressView() }
         case .ready(let built): LabeledContent("Status", value: "Ready · built \(built.prefix(10))")
         case .failed(let msg): Text(msg).foregroundStyle(.red).font(.footnote)
+        }
+    }
+}
+
+private struct VoiceSection: View {
+    let pack: VoicePackStore
+    @State private var isChoosing = false
+
+    var body: some View {
+        Section {
+            LabeledContent("Narrator", value: pack.manifest.map { $0.name ?? "Voice pack" } ?? "iPhone voice")
+            if let m = pack.manifest {
+                LabeledContent("Street names", value: m.streetCount.formatted())
+                if !m.missingFixed.isEmpty {
+                    LabeledContent("Missing phrases", value: m.missingFixed.count.formatted())
+                }
+            }
+            Button("Play a sample") { pack.playSample() }
+            Button { isChoosing = true } label: {
+                HStack {
+                    Text(pack.isImporting ? "Importing…" : "Import Voice Pack")
+                    if pack.isImporting { Spacer(); ProgressView() }
+                }
+            }
+            .disabled(pack.isImporting)
+            .fileImporter(isPresented: $isChoosing, allowedContentTypes: [.zip]) { result in
+                if case .success(let url) = result { Task { await pack.importPack(from: url) } }
+            }
+            if pack.manifest != nil {
+                Button("Remove voice pack", role: .destructive) { pack.remove() }.disabled(pack.isImporting)
+            }
+            if let message = pack.message { Text(message).font(.footnote).foregroundStyle(.secondary) }
+        } header: { Text("Voice") } footer: {
+            Text("Sentences with a missing phrase use the iPhone voice. Changes apply to the next trip.")
         }
     }
 }

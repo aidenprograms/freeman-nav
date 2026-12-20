@@ -15,7 +15,7 @@ final class AppModel {
     let favorites = FavoritesStore()
     let roads = RoadDatabase()
     let share = ShareETAService()
-    let narrator: Narrator = SystemNarrator()
+    let voicePack = VoicePackStore()
 
     var phase: Phase = .browsing
     var destination: MKMapItem?
@@ -87,7 +87,7 @@ final class AppModel {
 
     func startNavigation() {
         guard let route = selectedRoute, let destination else { return }
-        let s = NavigationSession(route: route, destination: destination, narrator: narrator,
+        let s = NavigationSession(route: route, destination: destination, narrator: voicePack.narrator,
                                   roads: roads.source, share: share)
         s.speedChimeEnabled = speedChimeEnabled
         session = s

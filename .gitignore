@@ -4,6 +4,9 @@ voice/work/
 voice/out/
 voice/script/*.pdf
 voicepack*
+# The line above also matches these on case-insensitive disks; they are code and docs, not audio.
+!VoicePack*.swift
+!voice/VOICEPACK_FORMAT.md
 *.wav
 *.mp3
 *.m4a

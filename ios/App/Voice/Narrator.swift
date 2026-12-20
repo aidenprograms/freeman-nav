@@ -2,9 +2,10 @@ import AVFoundation
 import AudioToolbox
 import NavCore
 
-/// Speaks NavCore utterances. Phase 4 ships the system voice; Phase 6 adds VoicePackNarrator
-/// (pre-rendered clips played with AVQueuePlayer) behind this same protocol.
+/// Speaks NavCore utterances: SystemNarrator (the iPhone voice) or VoicePackNarrator (imported clips).
 protocol Narrator: AnyObject {
+    /// How long this narrator takes to say something; prompts are timed from it.
+    var durationEstimator: any ClipDurationEstimating { get }
     func speak(_ utterance: Utterance)
     func stop()
 }
@@ -30,6 +31,7 @@ enum NavAudioSession {
 final class SystemNarrator: NSObject, Narrator, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
     var rate: Float = AVSpeechUtteranceDefaultSpeechRate
+    var durationEstimator: any ClipDurationEstimating { DefaultDurationEstimator() }
 
     override init() {
         super.init()

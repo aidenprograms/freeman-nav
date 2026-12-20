@@ -26,6 +26,26 @@ jobs:
         working-directory: NavCore
         run: swift test
 
+  # Branches only: compiles the app without publishing. On main, build-ios.yml does the real build.
+  app-compiles:
+    if: github.ref != 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: brew install xcodegen
+      - name: Compile
+        working-directory: ios
+        run: |
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project FreemanNav.xcodeproj -scheme FreemanNav -sdk iphoneos -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 \
+            | grep -E "error:|warning: .*(App/|deprecated)|BUILD (SUCCEEDED|FAILED)"
+
   roads-pipeline:
     runs-on: ubuntu-latest
     steps:

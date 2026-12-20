@@ -33,7 +33,7 @@ final class NavigationSession {
         self.narrator = narrator
         self.roads = roads
         self.share = share
-        self.engine = GuidanceEngine(route: NavRoute(route))
+        self.engine = GuidanceEngine(route: NavRoute(route), estimator: narrator.durationEstimator)
         logRoute(engine.route)
         computeLanes()
     }
