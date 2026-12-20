@@ -34,14 +34,18 @@ public struct RoadPiece: Sendable {
         let n = v.count / 3
         guard n >= 2 else { return [] }
         func point(_ i: Int) -> Coordinate { Coordinate(lat: Double(v[n + i]) / 1e7, lon: Double(v[2 * n + i]) / 1e7) }
-        return (0..<(n - 1)).map { i in
-            RoadSegment(id: RoadSegment.stableId(way: wayId, number: firstSegment + Int64(i)), wayId: wayId,
-                        startNode: v[i], endNode: v[i + 1], a: point(i), b: point(i + 1),
-                        highway: highway, oneway: oneway, name: name, ref: ref,
-                        maxspeedForwardMph: maxspeedForwardMph, maxspeedBackwardMph: maxspeedBackwardMph,
-                        turnLanesForward: i == n - 2 ? turnLanesForward : nil,
-                        turnLanesBackward: i == 0 ? turnLanesBackward : nil)
+        var out: [RoadSegment] = []
+        out.reserveCapacity(n - 1)
+        for i in 0..<(n - 1) {
+            let id = RoadSegment.stableId(way: wayId, number: firstSegment + Int64(i))
+            let forwardLanes: String? = i == n - 2 ? turnLanesForward : nil
+            let backwardLanes: String? = i == 0 ? turnLanesBackward : nil
+            out.append(RoadSegment(id: id, wayId: wayId, startNode: v[i], endNode: v[i + 1], a: point(i), b: point(i + 1),
+                                   highway: highway, oneway: oneway, name: name, ref: ref,
+                                   maxspeedForwardMph: maxspeedForwardMph, maxspeedBackwardMph: maxspeedBackwardMph,
+                                   turnLanesForward: forwardLanes, turnLanesBackward: backwardLanes))
         }
+        return out
     }
 
     /// Three equal-length runs of numbers, or nil if the bytes don't hold exactly that.
@@ -51,7 +55,8 @@ public struct RoadPiece: Sendable {
             guard shift < 64 else { return nil }
             z |= UInt64(b & 127) << shift
             if b & 128 != 0 { shift += 7; continue }
-            out.append(Int64(bitPattern: z >> 1) ^ -Int64(bitPattern: z & 1))
+            let half = Int64(bitPattern: z >> 1)
+            out.append(z & 1 == 0 ? half : ~half)
             z = 0; shift = 0
         }
         guard shift == 0, out.count % 3 == 0 else { return nil }

@@ -113,7 +113,7 @@ def test_motorway_implied_oneway_and_kmh_conversion(tmp_path):
 
 
 def test_rtree_query_used_by_app(tmp_path):
-    """The exact nearby query in ios/App/Roads/SQLiteRoadSource.swift."""
+    """The exact nearby query in ios/App/Roads/RoadFiles.swift."""
     db, _ = build(tmp_path)
     lat, lon, d = 42.3705, -71.1100, 0.0003
     found = db.execute(
