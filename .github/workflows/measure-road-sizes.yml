@@ -44,8 +44,6 @@ jobs:
           - vermont
           - new-hampshire
           - maine
-          - arkansas
-          - louisiana
     env:
       STATE: ${{ matrix.state }}
     steps:
@@ -87,5 +85,5 @@ jobs:
         shell: bash   # pipefail, so a missing state or oversized file fails the job
         run: |
           python data/measure_sizes.py summary sizes \
-            illinois indiana ohio michigan kentucky tennessee mississippi alabama georgia florida south-carolina north-carolina virginia west-virginia maryland delaware district-of-columbia pennsylvania new-jersey new-york connecticut rhode-island massachusetts vermont new-hampshire maine arkansas louisiana \
+            illinois indiana ohio michigan kentucky tennessee mississippi alabama georgia florida south-carolina north-carolina virginia west-virginia maryland delaware district-of-columbia pennsylvania new-jersey new-york connecticut rhode-island massachusetts vermont new-hampshire maine \
             | tee -a "$GITHUB_STEP_SUMMARY"
