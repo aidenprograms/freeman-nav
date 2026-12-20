@@ -4,11 +4,13 @@
  *   POST /api/trip                 -> { tripId, writeToken, viewerUrl }      (app, at trip start)
  *   POST /api/trip/:id/update      Authorization: Bearer <writeToken>        (app, every ~20 s)
  *   POST /api/trip/:id/end         Authorization: Bearer <writeToken>        (app, on arrival / cancel)
+ *        optional body { status: "arrived" | "ended", label: "at Joe's Diner" | "near 12 Main St" };
+ *        no body means arrived (app 1.0.2 and older)
  *   GET  /api/trip/:id/state       public read-only latest state            (viewer page)
  *   GET  /t/:id                    viewer page                              (link sent by text)
  *
  * Privacy: only the latest point is stored (no trail). The write token is stored only as a
- * SHA-256 hash. Data is deleted 60 min after arrival, after 30 min without updates, or 12 h
+ * SHA-256 hash. Ending a trip deletes the location; an early end keeps only its label. Data is deleted 60 min after arrival, after 30 min without updates, or 12 h
  * after creation, whichever comes first.
  */
 import { DurableObject } from "cloudflare:workers";
@@ -34,8 +36,11 @@ export interface TripUpdate {
   destName?: string | null;
 }
 
+type EndStatus = "arrived" | "ended";
+
 export interface PublicState {
-  status: "active" | "arrived";
+  status: "active" | EndStatus;
+  headline: string | null; // what the page says once the trip is over
   destName: string | null;
   etaEpoch: number | null;
   remainingMiles: number | null;
@@ -45,14 +50,17 @@ export interface PublicState {
   speedMph: number | null;
   updatedAt: number | null;
   arrivedAt: number | null;
+  endedAt: number | null; // ended early
 }
 
 interface Meta {
   tokenHash: string;
   createdAt: number;
-  status: "active" | "arrived";
+  status: "active" | EndStatus;
   destName: string | null;
   arrivedAt: number | null;
+  endedAt?: number | null;
+  endLabel?: string | null;
   lastUpdateAt: number | null;
 }
 
@@ -79,8 +87,31 @@ function num(v: unknown, min: number, max: number): number | null {
 
 function cleanName(v: unknown): string | null {
   if (typeof v !== "string") return null;
-  const t = v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 80);
+  // Cut by code point so an emoji is never split in half.
+  const t = [...v.replace(/\p{Cc}/gu, "").trim()].slice(0, 80).join("").trim();
   return t.length ? t : null;
+}
+
+function headline(m: Meta): string | null {
+  if (m.status === "active") return null;
+  if (m.status === "arrived") return "Arrived ✓";
+  if (!m.endLabel) return "Trip ended";
+  return `Trip ended ${/^(at|near) /.test(m.endLabel) ? "" : "at "}${m.endLabel}`;
+}
+
+/** An empty body means arrived, which is what app 1.0.2 and older send. Null = invalid. */
+function parseEnd(text: string): { status: EndStatus; label: string | null } | null {
+  if (!text.trim()) return { status: "arrived", label: null };
+  let b: Record<string, unknown>;
+  try {
+    b = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!b || typeof b !== "object") return null;
+  const status = b.status ?? "arrived";
+  if (status !== "arrived" && status !== "ended") return null;
+  return { status, label: status === "ended" ? cleanName(b.label) : null };
 }
 
 export function validateUpdate(body: unknown): TripUpdate | null {
@@ -129,14 +160,17 @@ export class Trip extends DurableObject<Env> {
     return { ok: true, value: null };
   }
 
-  async end(tokenHash: string): Promise<Result<null>> {
+  async end(tokenHash: string, status: EndStatus, label: string | null): Promise<Result<null>> {
     const m = await this.meta();
     if (!m) return { ok: false, status: 404, error: "not found" };
     if (m.tokenHash !== tokenHash) return { ok: false, status: 401, error: "bad token" };
-    m.status = "arrived";
-    m.arrivedAt = Date.now();
+    if (m.status !== "active") return { ok: true, value: null }; // the first ending stands
+    m.status = status;
+    if (status === "arrived") m.arrivedAt = Date.now();
+    else m.endedAt = Date.now();
+    m.endLabel = label;
     await this.ctx.storage.put("meta", m);
-    await this.ctx.storage.delete("loc"); // location is no longer needed once arrived
+    await this.ctx.storage.delete("loc"); // location is no longer needed once the trip is over
     await this.ctx.storage.setAlarm(Date.now() + AFTER_ARRIVAL_MS);
     return { ok: true, value: null };
   }
@@ -147,6 +181,7 @@ export class Trip extends DurableObject<Env> {
     const loc = await this.ctx.storage.get<TripUpdate & { updatedAt: number }>("loc");
     return {
       status: m.status,
+      headline: headline(m),
       destName: m.destName,
       etaEpoch: loc?.etaEpoch ?? null,
       remainingMiles: loc?.remainingMiles ?? null,
@@ -156,6 +191,7 @@ export class Trip extends DurableObject<Env> {
       speedMph: loc?.speedMph ?? null,
       updatedAt: loc?.updatedAt ?? null,
       arrivedAt: m.arrivedAt,
+      endedAt: m.endedAt ?? null,
     };
   }
 
@@ -208,7 +244,9 @@ export default {
           if (!u) return json({ error: "invalid body" }, 400);
           r = await stub.update(hash, u);
         } else {
-          r = await stub.end(hash);
+          const e = parseEnd(await req.text());
+          if (!e) return json({ error: "invalid body" }, 400);
+          r = await stub.end(hash, e.status, e.label);
         }
         return r.ok ? json({ ok: true }) : json({ error: r.error }, r.status);
       }

@@ -54,9 +54,12 @@ final class NavigationSession {
         handle(engine.start(at: 0))
     }
 
-    func stop() {
+    func stop(lastLocation: CLLocation?) {
         narrator.stop()
-        share.end()
+        let destinations = [Coordinate(destination.placemark.coordinate)] + [route.polyline.points.last].compactMap { $0 }
+        share.end(TripEnd.outcome(guidanceArrived: hasArrived, last: lastLocation.map { Coordinate($0.coordinate) },
+                                  destinations: destinations),
+                  lastLocation: lastLocation)
     }
 
     private var clock: Double { Date().timeIntervalSince(clockStart) }
@@ -88,7 +91,7 @@ final class NavigationSession {
                 Task { await reroute() }
             case .arrived:
                 hasArrived = true
-                share.end()
+                share.end(.arrived)
                 DebugLog.shared.write("arrived")
             }
         }

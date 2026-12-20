@@ -101,7 +101,7 @@ final class AppModel {
     }
 
     func endNavigation() {
-        session?.stop()
+        session?.stop(lastLocation: location.lastLocation)
         session = nil
         location.endNavigation()
         UIApplication.shared.isIdleTimerDisabled = false

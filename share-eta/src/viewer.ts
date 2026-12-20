@@ -21,6 +21,7 @@ export function viewerHtml(tripId: string): string {
   .sub { color:var(--muted); font-size:15px; margin-top:4px; }
   .dest { font-size:17px; font-weight:600; margin-bottom:6px; }
   .arrived { color:var(--ok); }
+  .ended { font-size:24px; line-height:1.2; overflow-wrap:anywhere; }
   .car { width:22px; height:22px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 0 2px rgba(10,132,255,.35); }
   .gone { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; font-size:18px; }
 </style>
@@ -52,10 +53,12 @@ export function viewerHtml(tripId: string): string {
     marker = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
   }
   function render(s) {
-    $("dest").textContent = s.destName ? "Heading to " + s.destName : "On the way";
-    if (s.status === "arrived") {
-      $("eta").innerHTML = '<span class="arrived">Arrived ✓</span>';
-      $("sub").textContent = s.arrivedAt ? "at " + new Date(s.arrivedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    var over = s.status !== "active", when = s.arrivedAt || s.endedAt;
+    $("dest").textContent = s.destName ? (s.status === "ended" ? "Trip to " : "Heading to ") + s.destName : over ? "" : "On the way";
+    if (over) {
+      $("eta").textContent = s.headline;
+      $("eta").className = "eta " + s.status;
+      $("sub").textContent = when ? "at " + clock(when / 1000) : "";
       if (marker) marker.remove();
       clearInterval(timer);
       return;

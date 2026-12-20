@@ -1,5 +1,7 @@
+import CoreLocation
 import Foundation
 import MessageUI
+import NavCore
 import SwiftUI
 
 /// Client for the shared-ETA Cloudflare Worker (share-eta/). The write token lives only in
@@ -46,13 +48,45 @@ final class ShareETAService {
         Task.detached { _ = try? await URLSession.shared.data(for: req) }
     }
 
-    func end() {
+    /// Ends the shared trip. For an early end, first looks up a name for the last position; only that
+    /// name is sent, never the coordinates.
+    func end(_ outcome: TripEnd.Outcome, lastLocation: CLLocation? = nil) {
         guard let trip, let base = BuildConfig.etaServerURL else { return }
-        self.trip = nil
-        var req = URLRequest(url: base.appendingPathComponent("api/trip/\(trip.id)/end"))
-        req.httpMethod = "POST"
-        req.setValue("Bearer \(trip.token)", forHTTPHeaderField: "authorization")
-        Task.detached { _ = try? await URLSession.shared.data(for: req) }
+        self.trip = nil   // no more updates, and a new trip can start during the lookup
+        // Location updates stop when navigation ends, so ask iOS for time to finish if the app is closed.
+        let background = BackgroundTime()
+        Task {
+            var body = ["status": outcome.rawValue]
+            if outcome == .ended, let lastLocation {
+                let place = await TripEndPlace.name(at: lastLocation)
+                body["label"] = TripEnd.label(place: place, speed: lastLocation.speed >= 0 ? lastLocation.speed : nil)
+            }
+            var req = URLRequest(url: base.appendingPathComponent("api/trip/\(trip.id)/end"))
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "content-type")
+            req.setValue("Bearer \(trip.token)", forHTTPHeaderField: "authorization")
+            req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+            _ = try? await URLSession.shared.data(for: req)
+            background.end()
+        }
+    }
+}
+
+/// A short stretch of background running time, given back when done or when iOS asks for it.
+@MainActor
+private final class BackgroundTime {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init() {
+        id = UIApplication.shared.beginBackgroundTask(withName: "End shared trip") { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
 
