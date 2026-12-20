@@ -114,6 +114,14 @@ final class VoicePackTests: XCTestCase {
         }
     }
 
+    /// Route names as Apple writes them must find a clip.
+    func testStreetsCSVHasRoutesAsAppleWritesThem() throws {
+        let keys = Set(try csv("streets.csv").map { $0[0] })
+        for s in ["I-93 N", "I-93 S", "I-90 E", "I-95 S", "US-1 N", "MA-128 N", "MA-2 W", "I-495 S", "I-64 W", "I-93", "Storrow Dr"] {
+            XCTAssertTrue(keys.contains("street:" + StreetNormalizer.normalize(s)), s)
+        }
+    }
+
     /// The recording list must cover every phrase the app can say, and say the right side.
     func testPhrasesPriorityCSVCoversPhraseBank() throws {
         let rows = try csv("phrases_priority.csv")

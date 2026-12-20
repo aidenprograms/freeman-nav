@@ -74,6 +74,24 @@ def street_rows(best: dict[str, tuple[int, float]], normalize) -> list[tuple[str
     return [(key, text, rank[0]) for key, (rank, text) in ordered]
 
 
+def with_directions(rows: list[tuple[str, str, int]]) -> list[tuple[str, str, int]]:
+    """Add "Interstate 93 North" and so on after each route number: Apple's directions include the
+    direction, OSM's route numbers don't. One- and two-digit Interstates and US routes run north/south
+    if odd and east/west if even; other routes don't follow that rule, so they get all four."""
+    out: dict[str, tuple[str, str, int]] = {}
+    for key, text, rank in rows:
+        out.setdefault(key, (key, text, rank))
+        m = re.fullmatch(r"street:(interstate|u\.s\.|route) (\d+)([a-z]?)", key)
+        if not m:
+            continue
+        directions = ["north", "south", "east", "west"]
+        if m[1] != "route" and len(m[2]) <= 2:
+            directions = directions[:2] if int(m[2]) % 2 else directions[2:]
+        for d in directions:
+            out.setdefault(f"{key} {d}", (f"{key} {d}", f"{text} {d.capitalize()}", rank))
+    return list(out.values())
+
+
 def phrase_wav(key: str) -> str:
     return re.sub(r"[^A-Za-z0-9._]", "_", key) + ".wav"
 
@@ -113,7 +131,7 @@ def main() -> None:
 
         fixed = [(k, t) for k, t in run("fixed")]
         db = sqlite3.connect(f"file:{ROOT / 'data' / 'out' / 'roads.sqlite'}?mode=ro", uri=True)
-        streets = street_rows(roads_in_regions(db, regions), lambda raws: run("streets", raws))
+        streets = with_directions(street_rows(roads_in_regions(db, regions), lambda raws: run("streets", raws)))
 
     for name, rows in (("phrases_priority.csv", [(k, t, phrase_wav(k)) for k, t in fixed]), ("streets.csv", wav_names(streets))):
         with open(ROOT / "voice" / name, "w", newline="") as f:

@@ -2,20 +2,42 @@ key,text,file
 street:soldiers field road,Soldiers Field Road,street_soldiers_field_road.wav
 street:eliot bridge,Eliot Bridge,street_eliot_bridge.wav
 street:interstate 90,Interstate 90,street_interstate_90.wav
+street:interstate 90 east,Interstate 90 East,street_interstate_90_east.wav
+street:interstate 90 west,Interstate 90 West,street_interstate_90_west.wav
 street:massachusetts turnpike,Massachusetts Turnpike,street_massachusetts_turnpike.wav
 street:storrow drive,Storrow Drive,street_storrow_drive.wav
 street:leverett circle connector,Leverett Circle Connector,street_leverett_circle_connector.wav
 street:interstate 93,Interstate 93,street_interstate_93.wav
+street:interstate 93 north,Interstate 93 North,street_interstate_93_north.wav
+street:interstate 93 south,Interstate 93 South,street_interstate_93_south.wav
 street:leverett connector,Leverett Connector,street_leverett_connector.wav
 street:u.s. 1,U.S. 1,street_u_s_1.wav
+street:u.s. 1 north,U.S. 1 North,street_u_s_1_north.wav
+street:u.s. 1 south,U.S. 1 South,street_u_s_1_south.wav
 street:route 28,Route 28,street_route_28.wav
+street:route 28 north,Route 28 North,street_route_28_north.wav
+street:route 28 south,Route 28 South,street_route_28_south.wav
+street:route 28 east,Route 28 East,street_route_28_east.wav
+street:route 28 west,Route 28 West,street_route_28_west.wav
 street:route 3,Route 3,street_route_3.wav
+street:route 3 north,Route 3 North,street_route_3_north.wav
+street:route 3 south,Route 3 South,street_route_3_south.wav
+street:route 3 east,Route 3 East,street_route_3_east.wav
+street:route 3 west,Route 3 West,street_route_3_west.wav
 street:leverett connector south,Leverett Connector South,street_leverett_connector_south.wav
 street:john f fitzgerald expressway,John F Fitzgerald Expressway,street_john_f_fitzgerald_expressway.wav
 street:concord turnpike,Concord Turnpike,street_concord_turnpike.wav
 street:route 2,Route 2,street_route_2.wav
+street:route 2 north,Route 2 North,street_route_2_north.wav
+street:route 2 south,Route 2 South,street_route_2_south.wav
+street:route 2 east,Route 2 East,street_route_2_east.wav
+street:route 2 west,Route 2 West,street_route_2_west.wav
 street:tobin bridge,Tobin Bridge,street_tobin_bridge.wav
 street:route 1a,Route 1A,street_route_1a.wav
+street:route 1a north,Route 1A North,street_route_1a_north.wav
+street:route 1a south,Route 1A South,street_route_1a_south.wav
+street:route 1a east,Route 1A East,street_route_1a_east.wav
+street:route 1a west,Route 1A West,street_route_1a_west.wav
 street:sumner tunnel,Sumner Tunnel,street_sumner_tunnel.wav
 street:callahan tunnel,Callahan Tunnel,street_callahan_tunnel.wav
 street:northeast expressway,Northeast Expressway,street_northeast_expressway.wav
@@ -25,12 +47,24 @@ street:concord highway,Concord Highway,street_concord_highway.wav
 street:samuel r cutler highway,Samuel R Cutler Highway,street_samuel_r_cutler_highway.wav
 street:bennett highway,Bennett Highway,street_bennett_highway.wav
 street:route 3a,Route 3A,street_route_3a.wav
+street:route 3a north,Route 3A North,street_route_3a_north.wav
+street:route 3a south,Route 3A South,street_route_3a_south.wav
+street:route 3a east,Route 3A East,street_route_3a_east.wav
+street:route 3a west,Route 3A West,street_route_3a_west.wav
 street:sergeant william g walsh memorial expressway,Sergeant William G Walsh Memorial Expressway,street_sergeant_william_g_walsh_memorial_expressway.wav
 street:interstate 95,Interstate 95,street_interstate_95.wav
+street:interstate 95 north,Interstate 95 North,street_interstate_95_north.wav
+street:interstate 95 south,Interstate 95 South,street_interstate_95_south.wav
 street:route 128,Route 128,street_route_128.wav
+street:route 128 north,Route 128 North,street_route_128_north.wav
+street:route 128 south,Route 128 South,street_route_128_south.wav
+street:route 128 east,Route 128 East,street_route_128_east.wav
+street:route 128 west,Route 128 West,street_route_128_west.wav
 street:yankee division highway,Yankee Division Highway,street_yankee_division_highway.wav
 street:cambridge concord highway,Cambridge Concord Highway,street_cambridge_concord_highway.wav
 street:u.s. 3,U.S. 3,street_u_s_3.wav
+street:u.s. 3 north,U.S. 3 North,street_u_s_3_north.wav
+street:u.s. 3 south,U.S. 3 South,street_u_s_3_south.wav
 street:southeast expressway,Southeast Expressway,street_southeast_expressway.wav
 street:pilgrim highway,Pilgrim Highway,street_pilgrim_highway.wav
 street:ramp-rt 93 nb to rt 3 south,Ramp-rt 93 Nb To Rt 3 South,street_ramp_rt_93_nb_to_rt_3_south.wav
@@ -40,16 +74,32 @@ street:pelgrims highway,Pelgrims Highway,street_pelgrims_highway.wav
 street:pulgrims highway,Pulgrims Highway,street_pulgrims_highway.wav
 street:amvets highway,Amvets Highway,street_amvets_highway.wav
 street:route 24,Route 24,street_route_24.wav
+street:route 24 north,Route 24 North,street_route_24_north.wav
+street:route 24 south,Route 24 South,street_route_24_south.wav
+street:route 24 east,Route 24 East,street_route_24_east.wav
+street:route 24 west,Route 24 West,street_route_24_west.wav
 street:interstate 64,Interstate 64,street_interstate_64.wav
+street:interstate 64 east,Interstate 64 East,street_interstate_64_east.wav
+street:interstate 64 west,Interstate 64 West,street_interstate_64_west.wav
 street:lowell connector,Lowell Connector,street_lowell_connector.wav
 street:interstate 495,Interstate 495,street_interstate_495.wav
+street:interstate 495 north,Interstate 495 North,street_interstate_495_north.wav
+street:interstate 495 south,Interstate 495 South,street_interstate_495_south.wav
+street:interstate 495 east,Interstate 495 East,street_interstate_495_east.wav
+street:interstate 495 west,Interstate 495 West,street_interstate_495_west.wav
 street:captain isaac davis highway,Captain Isaac Davis Highway,street_captain_isaac_davis_highway.wav
 street:george w stanton highway,George W Stanton Highway,street_george_w_stanton_highway.wav
 street:us 50 business,Us 50 Business,street_us_50_business.wav
 street:u.s. 50,U.S. 50,street_u_s_50.wav
+street:u.s. 50 east,U.S. 50 East,street_u_s_50_east.wav
+street:u.s. 50 west,U.S. 50 West,street_u_s_50_west.wav
 street:blue star memorial highway,Blue Star Memorial Highway,street_blue_star_memorial_highway.wav
 street:joseph a ferrecchia connector road,Joseph A Ferrecchia Connector Road,street_joseph_a_ferrecchia_connector_road.wav
 street:interstate 290,Interstate 290,street_interstate_290.wav
+street:interstate 290 north,Interstate 290 North,street_interstate_290_north.wav
+street:interstate 290 south,Interstate 290 South,street_interstate_290_south.wav
+street:interstate 290 east,Interstate 290 East,street_interstate_290_east.wav
+street:interstate 290 west,Interstate 290 West,street_interstate_290_west.wav
 street:memorial drive,Memorial Drive,street_memorial_drive.wav
 street:mcgrath highway,Mcgrath Highway,street_mcgrath_highway.wav
 street:fresh pond parkway,Fresh Pond Parkway,street_fresh_pond_parkway.wav
@@ -62,6 +112,8 @@ street:monsignor o'brien highway,Monsignor O'brien Highway,street_monsignor_o_br
 street:university road,University Road,street_university_road.wav
 street:commonwealth avenue,Commonwealth Avenue,street_commonwealth_avenue.wav
 street:u.s. 20,U.S. 20,street_u_s_20.wav
+street:u.s. 20 east,U.S. 20 East,street_u_s_20_east.wav
+street:u.s. 20 west,U.S. 20 West,street_u_s_20_west.wav
 street:essex street,Essex Street,street_essex_street.wav
 street:carlton street,Carlton Street,street_carlton_street.wav
 street:mountfort street,Mountfort Street,street_mountfort_street.wav
@@ -70,6 +122,10 @@ street:main street,Main Street,street_main_street.wav
 street:park drive,Park Drive,street_park_drive.wav
 street:longfellow bridge,Longfellow Bridge,street_longfellow_bridge.wav
 street:route 16,Route 16,street_route_16.wav
+street:route 16 north,Route 16 North,street_route_16_north.wav
+street:route 16 south,Route 16 South,street_route_16_south.wav
+street:route 16 east,Route 16 East,street_route_16_east.wav
+street:route 16 west,Route 16 West,street_route_16_west.wav
 street:sozio rotary,Sozio Rotary,street_sozio_rotary.wav
 street:concord avenue,Concord Avenue,street_concord_avenue.wav
 street:fellsway,Fellsway,street_fellsway.wav
@@ -87,16 +143,32 @@ street:mystic valley parkway,Mystic Valley Parkway,street_mystic_valley_parkway.
 street:mystic valley parkway connector,Mystic Valley Parkway Connector,street_mystic_valley_parkway_connector.wav
 street:massachusetts avenue,Massachusetts Avenue,street_massachusetts_avenue.wav
 street:route 2a,Route 2A,street_route_2a.wav
+street:route 2a north,Route 2A North,street_route_2a_north.wav
+street:route 2a south,Route 2A South,street_route_2a_south.wav
+street:route 2a east,Route 2A East,street_route_2a_east.wav
+street:route 2a west,Route 2A West,street_route_2a_west.wav
 street:revere beach parkway,Revere Beach Parkway,street_revere_beach_parkway.wav
 street:route 9,Route 9,street_route_9.wav
+street:route 9 north,Route 9 North,street_route_9_north.wav
+street:route 9 south,Route 9 South,street_route_9_south.wav
+street:route 9 east,Route 9 East,street_route_9_east.wav
+street:route 9 west,Route 9 West,street_route_9_west.wav
 street:washington street,Washington Street,street_washington_street.wav
 street:jamaicaway,Jamaicaway,street_jamaicaway.wav
 street:route 60,Route 60,street_route_60.wav
+street:route 60 north,Route 60 North,street_route_60_north.wav
+street:route 60 south,Route 60 South,street_route_60_south.wav
+street:route 60 east,Route 60 East,street_route_60_east.wav
+street:route 60 west,Route 60 West,street_route_60_west.wav
 street:mystic street,Mystic Street,street_mystic_street.wav
 street:pond street,Pond Street,street_pond_street.wav
 street:arborway,Arborway,street_arborway.wav
 street:centre street,Centre Street,street_centre_street.wav
 street:route 203,Route 203,street_route_203.wav
+street:route 203 north,Route 203 North,street_route_203_north.wav
+street:route 203 south,Route 203 South,street_route_203_south.wav
+street:route 203 east,Route 203 East,street_route_203_east.wav
+street:route 203 west,Route 203 West,street_route_203_west.wav
 street:cambridge street,Cambridge Street,street_cambridge_street.wav
 street:morton street,Morton Street,street_morton_street.wav
 street:lee burbank highway,Lee Burbank Highway,street_lee_burbank_highway.wav
@@ -109,6 +181,10 @@ street:squire road,Squire Road,street_squire_road.wav
 street:blue hill avenue,Blue Hill Avenue,street_blue_hill_avenue.wav
 street:albert j brown circle,Albert J Brown Circle,street_albert_j_brown_circle.wav
 street:route 107,Route 107,street_route_107.wav
+street:route 107 north,Route 107 North,street_route_107_north.wav
+street:route 107 south,Route 107 South,street_route_107_south.wav
+street:route 107 east,Route 107 East,street_route_107_east.wav
+street:route 107 west,Route 107 West,street_route_107_west.wav
 street:butler circle,Butler Circle,street_butler_circle.wav
 street:north shore road,North Shore Road,street_north_shore_road.wav
 street:cambridge road,Cambridge Road,street_cambridge_road.wav
@@ -118,12 +194,20 @@ street:broadway,Broadway,street_broadway.wav
 street:worcester street,Worcester Street,street_worcester_street.wav
 street:blue hills parkway,Blue Hills Parkway,street_blue_hills_parkway.wav
 street:route 138,Route 138,street_route_138.wav
+street:route 138 north,Route 138 North,street_route_138_north.wav
+street:route 138 south,Route 138 South,street_route_138_south.wav
+street:route 138 east,Route 138 East,street_route_138_east.wav
+street:route 138 west,Route 138 West,street_route_138_west.wav
 street:brush hill road,Brush Hill Road,street_brush_hill_road.wav
 street:providence highway,Providence Highway,street_providence_highway.wav
 street:lynnway,Lynnway,street_lynnway.wav
 street:worcester street frontage road,Worcester Street Frontage Road,street_worcester_street_frontage_road.wav
 street:cambridge turnpike,Cambridge Turnpike,street_cambridge_turnpike.wav
 street:route 129,Route 129,street_route_129.wav
+street:route 129 north,Route 129 North,street_route_129_north.wav
+street:route 129 south,Route 129 South,street_route_129_south.wav
+street:route 129 east,Route 129 East,street_route_129_east.wav
+street:route 129 west,Route 129 West,street_route_129_west.wav
 street:nahant circle,Nahant Circle,street_nahant_circle.wav
 street:lynn shore drive,Lynn Shore Drive,street_lynn_shore_drive.wav
 street:canton avenue,Canton Avenue,street_canton_avenue.wav
@@ -134,6 +218,10 @@ street:paradise road,Paradise Road,street_paradise_road.wav
 street:loring avenue,Loring Avenue,street_loring_avenue.wav
 street:andover street,Andover Street,street_andover_street.wav
 street:route 114,Route 114,street_route_114.wav
+street:route 114 north,Route 114 North,street_route_114_north.wav
+street:route 114 south,Route 114 South,street_route_114_south.wav
+street:route 114 east,Route 114 East,street_route_114_east.wav
+street:route 114 west,Route 114 West,street_route_114_west.wav
 street:lafayette street,Lafayette Street,street_lafayette_street.wav
 street:pulaski street,Pulaski Street,street_pulaski_street.wav
 street:gardner street,Gardner Street,street_gardner_street.wav
@@ -144,35 +232,79 @@ street:south main street,South Main Street,street_south_main_street.wav
 street:worcester road,Worcester Road,street_worcester_road.wav
 street:elm street,Elm Street,street_elm_street.wav
 street:route 62,Route 62,street_route_62.wav
+street:route 62 north,Route 62 North,street_route_62_north.wav
+street:route 62 south,Route 62 South,street_route_62_south.wav
+street:route 62 east,Route 62 East,street_route_62_east.wav
+street:route 62 west,Route 62 West,street_route_62_west.wav
 street:concord rotary,Concord Rotary,street_concord_rotary.wav
 street:north main street,North Main Street,street_north_main_street.wav
 street:route 111,Route 111,street_route_111.wav
+street:route 111 north,Route 111 North,street_route_111_north.wav
+street:route 111 south,Route 111 South,street_route_111_south.wav
+street:route 111 east,Route 111 East,street_route_111_east.wav
+street:route 111 west,Route 111 West,street_route_111_west.wav
 street:union turnpike,Union Turnpike,street_union_turnpike.wav
 street:cabot street,Cabot Street,street_cabot_street.wav
 street:route 30,Route 30,street_route_30.wav
+street:route 30 north,Route 30 North,street_route_30_north.wav
+street:route 30 south,Route 30 South,street_route_30_south.wav
+street:route 30 east,Route 30 East,street_route_30_east.wav
+street:route 30 west,Route 30 West,street_route_30_west.wav
 street:rantoul street,Rantoul Street,street_rantoul_street.wav
 street:turnpike street,Turnpike Street,street_turnpike_street.wav
 street:dodge street,Dodge Street,street_dodge_street.wav
 street:route 125,Route 125,street_route_125.wav
+street:route 125 north,Route 125 North,street_route_125_north.wav
+street:route 125 south,Route 125 South,street_route_125_south.wav
+street:route 125 east,Route 125 East,street_route_125_east.wav
+street:route 125 west,Route 125 West,street_route_125_west.wav
 street:turnpike road,Turnpike Road,street_turnpike_road.wav
 street:winthrop avenue,Winthrop Avenue,street_winthrop_avenue.wav
 street:belmont street,Belmont Street,street_belmont_street.wav
 street:route 123,Route 123,street_route_123.wav
+street:route 123 north,Route 123 North,street_route_123_north.wav
+street:route 123 south,Route 123 South,street_route_123_south.wav
+street:route 123 east,Route 123 East,street_route_123_east.wav
+street:route 123 west,Route 123 West,street_route_123_west.wav
 street:1100n,1100N,street_1100n.wav
 street:abbie lane,Abbie Lane,street_abbie_lane.wav
 street:merrimack street,Merrimack Street,street_merrimack_street.wav
 street:sutton street,Sutton Street,street_sutton_street.wav
 street:route 250,Route 250,street_route_250.wav
+street:route 250 north,Route 250 North,street_route_250_north.wav
+street:route 250 south,Route 250 South,street_route_250_south.wav
+street:route 250 east,Route 250 East,street_route_250_east.wav
+street:route 250 west,Route 250 West,street_route_250_west.wav
 street:depot street,Depot Street,street_depot_street.wav
 street:osgood street,Osgood Street,street_osgood_street.wav
 street:route 133,Route 133,street_route_133.wav
+street:route 133 north,Route 133 North,street_route_133_north.wav
+street:route 133 south,Route 133 South,street_route_133_south.wav
+street:route 133 east,Route 133 East,street_route_133_east.wav
+street:route 133 west,Route 133 West,street_route_133_west.wav
 street:commercial street,Commercial Street,street_commercial_street.wav
 street:route 140,Route 140,street_route_140.wav
+street:route 140 north,Route 140 North,street_route_140_north.wav
+street:route 140 south,Route 140 South,street_route_140_south.wav
+street:route 140 east,Route 140 East,street_route_140_east.wav
+street:route 140 west,Route 140 West,street_route_140_west.wav
 street:foundry street,Foundry Street,street_foundry_street.wav
 street:route 106,Route 106,street_route_106.wav
+street:route 106 north,Route 106 North,street_route_106_north.wav
+street:route 106 south,Route 106 South,street_route_106_south.wav
+street:route 106 east,Route 106 East,street_route_106_east.wav
+street:route 106 west,Route 106 West,street_route_106_west.wav
 street:north walnut street,North Walnut Street,street_north_walnut_street.wav
 street:route 1,Route 1,street_route_1.wav
+street:route 1 north,Route 1 North,street_route_1_north.wav
+street:route 1 south,Route 1 South,street_route_1_south.wav
+street:route 1 east,Route 1 East,street_route_1_east.wav
+street:route 1 west,Route 1 West,street_route_1_west.wav
 street:route 15,Route 15,street_route_15.wav
+street:route 15 north,Route 15 North,street_route_15_north.wav
+street:route 15 south,Route 15 South,street_route_15_south.wav
+street:route 15 east,Route 15 East,street_route_15_east.wav
+street:route 15 west,Route 15 West,street_route_15_west.wav
 street:west 3rd street,West 3RD Street,street_west_3rd_street.wav
 street:mount auburn street,Mount Auburn Street,street_mount_auburn_street.wav
 street:beacon street,Beacon Street,street_beacon_street.wav
@@ -201,6 +333,10 @@ street:hawthorn street,Hawthorn Street,street_hawthorn_street.wav
 street:sidney street extension,Sidney Street Extension,street_sidney_street_extension.wav
 street:sidney street,Sidney Street,street_sidney_street.wav
 street:route 64,Route 64,street_route_64.wav
+street:route 64 north,Route 64 North,street_route_64_north.wav
+street:route 64 south,Route 64 South,street_route_64_south.wav
+street:route 64 east,Route 64 East,street_route_64_east.wav
+street:route 64 west,Route 64 West,street_route_64_west.wav
 street:waverly street,Waverly Street,street_waverly_street.wav
 street:brighton avenue,Brighton Avenue,street_brighton_avenue.wav
 street:harvard avenue,Harvard Avenue,street_harvard_avenue.wav
@@ -217,6 +353,10 @@ street:alford street,Alford Street,street_alford_street.wav
 street:rutherford avenue,Rutherford Avenue,street_rutherford_avenue.wav
 street:north beacon street,North Beacon Street,street_north_beacon_street.wav
 street:route 99,Route 99,street_route_99.wav
+street:route 99 north,Route 99 North,street_route_99_north.wav
+street:route 99 south,Route 99 South,street_route_99_south.wav
+street:route 99 east,Route 99 East,street_route_99_east.wav
+street:route 99 west,Route 99 West,street_route_99_west.wav
 street:harvard street,Harvard Street,street_harvard_street.wav
 street:leo m birmingham parkway,Leo M Birmingham Parkway,street_leo_m_birmingham_parkway.wav
 street:austin street,Austin Street,street_austin_street.wav
@@ -254,6 +394,10 @@ street:kneeland street,Kneeland Street,street_kneeland_street.wav
 street:summer street,Summer Street,street_summer_street.wav
 street:post office square,Post Office Square,street_post_office_square.wav
 street:route 38,Route 38,street_route_38.wav
+street:route 38 north,Route 38 North,street_route_38_north.wav
+street:route 38 south,Route 38 South,street_route_38_south.wav
+street:route 38 east,Route 38 East,street_route_38_east.wav
+street:route 38 west,Route 38 West,street_route_38_west.wav
 street:pearl street,Pearl Street,street_pearl_street.wav
 street:albany street,Albany Street,street_albany_street.wav
 street:city hall mall,City Hall Mall,street_city_hall_mall.wav
@@ -324,7 +468,15 @@ street:franklin park circle,Franklin Park Circle,street_franklin_park_circle.wav
 street:linden street,Linden Street,street_linden_street.wav
 street:skillings road,Skillings Road,street_skillings_road.wav
 street:route 225,Route 225,street_route_225.wav
+street:route 225 north,Route 225 North,street_route_225_north.wav
+street:route 225 south,Route 225 South,street_route_225_south.wav
+street:route 225 east,Route 225 East,street_route_225_east.wav
+street:route 225 west,Route 225 West,street_route_225_west.wav
 street:route 4,Route 4,street_route_4.wav
+street:route 4 north,Route 4 North,street_route_4_north.wav
+street:route 4 south,Route 4 South,street_route_4_south.wav
+street:route 4 east,Route 4 East,street_route_4_east.wav
+street:route 4 west,Route 4 West,street_route_4_west.wav
 street:lynn street,Lynn Street,street_lynn_street.wav
 street:beach street,Beach Street,street_beach_street.wav
 street:belgrade avenue,Belgrade Avenue,street_belgrade_avenue.wav
@@ -352,6 +504,10 @@ street:fletcher avenue,Fletcher Avenue,street_fletcher_avenue.wav
 street:highland avenue,Highland Avenue,street_highland_avenue.wav
 street:brook road,Brook Road,street_brook_road.wav
 street:route 109,Route 109,street_route_109.wav
+street:route 109 north,Route 109 North,street_route_109_north.wav
+street:route 109 south,Route 109 South,street_route_109_south.wav
+street:route 109 east,Route 109 East,street_route_109_east.wav
+street:route 109 west,Route 109 West,street_route_109_west.wav
 street:spring street,Spring Street,street_spring_street.wav
 street:winter street,Winter Street,street_winter_street.wav
 street:central street,Central Street,street_central_street.wav
@@ -376,6 +532,10 @@ street:west water street,West Water Street,street_west_water_street.wav
 street:north avenue,North Avenue,street_north_avenue.wav
 street:chapel street,Chapel Street,street_chapel_street.wav
 street:route 135,Route 135,street_route_135.wav
+street:route 135 north,Route 135 North,street_route_135_north.wav
+street:route 135 south,Route 135 South,street_route_135_south.wav
+street:route 135 east,Route 135 East,street_route_135_east.wav
+street:route 135 west,Route 135 West,street_route_135_west.wav
 street:walnut street,Walnut Street,street_walnut_street.wav
 street:veterans of foreign wars parkway rotary,Veterans Of Foreign Wars Parkway Rotary,street_veterans_of_foreign_wars_parkway_rotary.wav
 street:dedham avenue,Dedham Avenue,street_dedham_avenue.wav
@@ -410,10 +570,22 @@ street:exchange street,Exchange Street,street_exchange_street.wav
 street:broad street,Broad Street,street_broad_street.wav
 street:lynnfield street,Lynnfield Street,street_lynnfield_street.wav
 street:route 129a,Route 129A,street_route_129a.wav
+street:route 129a north,Route 129A North,street_route_129a_north.wav
+street:route 129a south,Route 129A South,street_route_129a_south.wav
+street:route 129a east,Route 129A East,street_route_129a_east.wav
+street:route 129a west,Route 129A West,street_route_129a_west.wav
 street:independence avenue,Independence Avenue,street_independence_avenue.wav
 street:route 53,Route 53,street_route_53.wav
+street:route 53 north,Route 53 North,street_route_53_north.wav
+street:route 53 south,Route 53 South,street_route_53_south.wav
+street:route 53 east,Route 53 East,street_route_53_east.wav
+street:route 53 west,Route 53 West,street_route_53_west.wav
 street:lewis street,Lewis Street,street_lewis_street.wav
 street:route 37,Route 37,street_route_37.wav
+street:route 37 north,Route 37 North,street_route_37_north.wav
+street:route 37 south,Route 37 South,street_route_37_south.wav
+street:route 37 east,Route 37 East,street_route_37_east.wav
+street:route 37 west,Route 37 West,street_route_37_west.wav
 street:richard b wigglesworth circle,Richard B Wigglesworth Circle,street_richard_b_wigglesworth_circle.wav
 street:condon circle,Condon Circle,street_condon_circle.wav
 street:ocean street,Ocean Street,street_ocean_street.wav
@@ -424,6 +596,10 @@ street:boston-providence turnpike,Boston-providence Turnpike,street_boston_provi
 street:boston road,Boston Road,street_boston_road.wav
 street:concord road,Concord Road,street_concord_road.wav
 street:route 126,Route 126,street_route_126.wav
+street:route 126 north,Route 126 North,street_route_126_north.wav
+street:route 126 south,Route 126 South,street_route_126_south.wav
+street:route 126 east,Route 126 East,street_route_126_east.wav
+street:route 126 west,Route 126 West,street_route_126_west.wav
 street:east central street,East Central Street,street_east_central_street.wav
 street:walden street,Walden Street,street_walden_street.wav
 street:920n,920N,street_920n.wav
@@ -431,6 +607,10 @@ street:union street rotary,Union Street Rotary,street_union_street_rotary.wav
 street:lincoln street,Lincoln Street,street_lincoln_street.wav
 street:cochituate road,Cochituate Road,street_cochituate_road.wav
 street:route 27,Route 27,street_route_27.wav
+street:route 27 north,Route 27 North,street_route_27_north.wav
+street:route 27 south,Route 27 South,street_route_27_south.wav
+street:route 27 east,Route 27 East,street_route_27_east.wav
+street:route 27 west,Route 27 West,street_route_27_west.wav
 street:old sudbury road,Old Sudbury Road,street_old_sudbury_road.wav
 street:910n,910N,street_910n.wav
 street:newburyport turnpike,Newburyport Turnpike,street_newburyport_turnpike.wav
@@ -445,6 +625,10 @@ street:broad cove road,Broad Cove Road,street_broad_cove_road.wav
 street:west central street,West Central Street,street_west_central_street.wav
 street:county street,County Street,street_county_street.wav
 street:route 18,Route 18,street_route_18.wav
+street:route 18 north,Route 18 North,street_route_18_north.wav
+street:route 18 south,Route 18 South,street_route_18_south.wav
+street:route 18 east,Route 18 East,street_route_18_east.wav
+street:route 18 west,Route 18 West,street_route_18_west.wav
 street:canal street,Canal Street,street_canal_street.wav
 street:otis street,Otis Street,street_otis_street.wav
 street:north court street,North Court Street,street_north_court_street.wav
@@ -454,6 +638,10 @@ street:speen street,Speen Street,street_speen_street.wav
 street:rotary circle,Rotary Circle,street_rotary_circle.wav
 street:mazzeo drive,Mazzeo Drive,street_mazzeo_drive.wav
 street:route 139,Route 139,street_route_139.wav
+street:route 139 north,Route 139 North,street_route_139_north.wav
+street:route 139 south,Route 139 South,street_route_139_south.wav
+street:route 139 east,Route 139 East,street_route_139_east.wav
+street:route 139 west,Route 139 West,street_route_139_west.wav
 street:warren street,Warren Street,street_warren_street.wav
 street:justice cushing way,Justice Cushing Way,street_justice_cushing_way.wav
 street:ballardvale street,Ballardvale Street,street_ballardvale_street.wav
@@ -462,6 +650,10 @@ street:norman street,Norman Street,street_norman_street.wav
 street:lindelof avenue,Lindelof Avenue,street_lindelof_avenue.wav
 street:575e,575E,street_575e.wav
 street:route 130,Route 130,street_route_130.wav
+street:route 130 north,Route 130 North,street_route_130_north.wav
+street:route 130 south,Route 130 South,street_route_130_south.wav
+street:route 130 east,Route 130 East,street_route_130_east.wav
+street:route 130 west,Route 130 West,street_route_130_west.wav
 street:700e,700E,street_700e.wav
 street:cummings street,Cummings Street,street_cummings_street.wav
 street:ocean avenue,Ocean Avenue,street_ocean_avenue.wav
@@ -482,6 +674,10 @@ street:plymouth street,Plymouth Street,street_plymouth_street.wav
 street:south franklin street,South Franklin Street,street_south_franklin_street.wav
 street:500e,500E,street_500e.wav
 street:route 119,Route 119,street_route_119.wav
+street:route 119 north,Route 119 North,street_route_119_north.wav
+street:route 119 south,Route 119 South,street_route_119_south.wav
+street:route 119 east,Route 119 East,street_route_119_east.wav
+street:route 119 west,Route 119 West,street_route_119_west.wav
 street:850n,850N,street_850n.wav
 street:coney street,Coney Street,street_coney_street.wav
 street:elliott street,Elliott Street,street_elliott_street.wav
@@ -507,6 +703,10 @@ street:chelmsford road,Chelmsford Road,street_chelmsford_road.wav
 street:upland road,Upland Road,street_upland_road.wav
 street:anne street,Anne Street,street_anne_street.wav
 street:route 117,Route 117,street_route_117.wav
+street:route 117 north,Route 117 North,street_route_117_north.wav
+street:route 117 south,Route 117 South,street_route_117_south.wav
+street:route 117 east,Route 117 East,street_route_117_east.wav
+street:route 117 west,Route 117 West,street_route_117_west.wav
 street:randolph street,Randolph Street,street_randolph_street.wav
 street:acton street,Acton Street,street_acton_street.wav
 street:richard fitts drive,Richard Fitts Drive,street_richard_fitts_drive.wav
@@ -530,6 +730,10 @@ street:andover bypass,Andover Bypass,street_andover_bypass.wav
 street:bartlett street,Bartlett Street,street_bartlett_street.wav
 street:chelmsford street,Chelmsford Street,street_chelmsford_street.wav
 street:route 110,Route 110,street_route_110.wav
+street:route 110 north,Route 110 North,street_route_110_north.wav
+street:route 110 south,Route 110 South,street_route_110_south.wav
+street:route 110 east,Route 110 East,street_route_110_east.wav
+street:route 110 west,Route 110 West,street_route_110_west.wav
 street:webster street,Webster Street,street_webster_street.wav
 street:west union street,West Union Street,street_west_union_street.wav
 street:brockton avenue,Brockton Avenue,street_brockton_avenue.wav
@@ -569,6 +773,10 @@ street:rourke bridge,Rourke Bridge,street_rourke_bridge.wav
 street:aiken street,Aiken Street,street_aiken_street.wav
 street:pawtucket boulevard,Pawtucket Boulevard,street_pawtucket_boulevard.wav
 street:route 113,Route 113,street_route_113.wav
+street:route 113 north,Route 113 North,street_route_113_north.wav
+street:route 113 south,Route 113 South,street_route_113_south.wav
+street:route 113 east,Route 113 East,street_route_113_east.wav
+street:route 113 west,Route 113 West,street_route_113_west.wav
 street:university avenue,University Avenue,street_university_avenue.wav
 street:county road 1150,County Road 1150,street_county_road_1150.wav
 street:plain street,Plain Street,street_plain_street.wav
@@ -577,11 +785,23 @@ street:colonial avenue,Colonial Avenue,street_colonial_avenue.wav
 street:mammoth road,Mammoth Road,street_mammoth_road.wav
 street:granger boulevard,Granger Boulevard,street_granger_boulevard.wav
 street:route 441,Route 441,street_route_441.wav
+street:route 441 north,Route 441 North,street_route_441_north.wav
+street:route 441 south,Route 441 South,street_route_441_south.wav
+street:route 441 east,Route 441 East,street_route_441_east.wav
+street:route 441 west,Route 441 West,street_route_441_west.wav
 street:vigo street,Vigo Street,street_vigo_street.wav
 street:killam hill road,Killam Hill Road,street_killam_hill_road.wav
 street:route 97,Route 97,street_route_97.wav
+street:route 97 north,Route 97 North,street_route_97_north.wav
+street:route 97 south,Route 97 South,street_route_97_south.wav
+street:route 97 east,Route 97 East,street_route_97_east.wav
+street:route 97 west,Route 97 West,street_route_97_west.wav
 street:illinois route 33,Illinois Route 33,street_illinois_route_33.wav
 street:route 33,Route 33,street_route_33.wav
+street:route 33 north,Route 33 North,street_route_33_north.wav
+street:route 33 south,Route 33 South,street_route_33_south.wav
+street:route 33 east,Route 33 East,street_route_33_east.wav
+street:route 33 west,Route 33 West,street_route_33_west.wav
 street:1200e,1200E,street_1200e.wav
 street:west main street,West Main Street,street_west_main_street.wav
 street:cornet stetson road,Cornet Stetson Road,street_cornet_stetson_road.wav
@@ -589,15 +809,27 @@ street:milford street,Milford Street,street_milford_street.wav
 street:north bedford street,North Bedford Street,street_north_bedford_street.wav
 street:lakeside avenue,Lakeside Avenue,street_lakeside_avenue.wav
 street:route 85,Route 85,street_route_85.wav
+street:route 85 north,Route 85 North,street_route_85_north.wav
+street:route 85 south,Route 85 South,street_route_85_south.wav
+street:route 85 east,Route 85 East,street_route_85_east.wav
+street:route 85 west,Route 85 West,street_route_85_west.wav
 street:hudson street,Hudson Street,street_hudson_street.wav
 street:county road,County Road,street_county_road.wav
 street:groton road,Groton Road,street_groton_road.wav
 street:route 40,Route 40,street_route_40.wav
+street:route 40 north,Route 40 North,street_route_40_north.wav
+street:route 40 south,Route 40 South,street_route_40_south.wav
+street:route 40 east,Route 40 East,street_route_40_east.wav
+street:route 40 west,Route 40 West,street_route_40_west.wav
 street:ayer road,Ayer Road,street_ayer_road.wav
 street:route 85 connector,Route 85 Connector,street_route_85_connector.wav
 street:1900e,1900E,street_1900e.wav
 street:hartford avenue,Hartford Avenue,street_hartford_avenue.wav
 street:route 14,Route 14,street_route_14.wav
+street:route 14 north,Route 14 North,street_route_14_north.wav
+street:route 14 south,Route 14 South,street_route_14_south.wav
+street:route 14 east,Route 14 East,street_route_14_east.wav
+street:route 14 west,Route 14 West,street_route_14_west.wav
 street:pratt street,Pratt Street,street_pratt_street.wav
 street:coolidge street,Coolidge Street,street_coolidge_street.wav
 street:eastman street,Eastman Street,street_eastman_street.wav
@@ -775,6 +1007,10 @@ street:hotel drive,Hotel Drive,street_hotel_drive.wav
 street:neptune road,Neptune Road,street_neptune_road.wav
 street:shute street,Shute Street,street_shute_street.wav
 street:route 145,Route 145,street_route_145.wav
+street:route 145 north,Route 145 North,street_route_145_north.wav
+street:route 145 south,Route 145 South,street_route_145_south.wav
+street:route 145 east,Route 145 East,street_route_145_east.wav
+street:route 145 west,Route 145 West,street_route_145_west.wav
 street:park avenue circle,Park Avenue Circle,street_park_avenue_circle.wav
 street:park avenue,Park Avenue,street_park_avenue.wav
 street:babe ruth park drive,Babe Ruth Park Drive,street_babe_ruth_park_drive.wav
@@ -1026,6 +1262,10 @@ street:west shore drive,West Shore Drive,street_west_shore_drive.wav
 street:george washington boulevard,George Washington Boulevard,street_george_washington_boulevard.wav
 street:bay street,Bay Street,street_bay_street.wav
 street:route 228,Route 228,street_route_228.wav
+street:route 228 north,Route 228 North,street_route_228_north.wav
+street:route 228 south,Route 228 South,street_route_228_south.wav
+street:route 228 east,Route 228 East,street_route_228_east.wav
+street:route 228 west,Route 228 West,street_route_228_west.wav
 street:sylvan street,Sylvan Street,street_sylvan_street.wav
 street:spaulding street,Spaulding Street,street_spaulding_street.wav
 street:west street connector,West Street Connector,street_west_street_connector.wav
@@ -1043,6 +1283,10 @@ street:old middlesex turnpike,Old Middlesex Turnpike,street_old_middlesex_turnpi
 street:rockland street,Rockland Street,street_rockland_street.wav
 street:fisher street,Fisher Street,street_fisher_street.wav
 street:route 35,Route 35,street_route_35.wav
+street:route 35 north,Route 35 North,street_route_35_north.wav
+street:route 35 south,Route 35 South,street_route_35_south.wav
+street:route 35 east,Route 35 East,street_route_35_east.wav
+street:route 35 west,Route 35 West,street_route_35_west.wav
 street:landham road,Landham Road,street_landham_road.wav
 street:derby street,Derby Street,street_derby_street.wav
 street:liberty hill avenue,Liberty Hill Avenue,street_liberty_hill_avenue.wav
@@ -1093,7 +1337,15 @@ street:gregory street,Gregory Street,street_gregory_street.wav
 street:westford road,Westford Road,street_westford_road.wav
 street:old maple street,Old Maple Street,street_old_maple_street.wav
 street:route 127,Route 127,street_route_127.wav
+street:route 127 north,Route 127 North,street_route_127_north.wav
+street:route 127 south,Route 127 South,street_route_127_south.wav
+street:route 127 east,Route 127 East,street_route_127_east.wav
+street:route 127 west,Route 127 West,street_route_127_west.wav
 street:route 22,Route 22,street_route_22.wav
+street:route 22 north,Route 22 North,street_route_22_north.wav
+street:route 22 south,Route 22 South,street_route_22_south.wav
+street:route 22 east,Route 22 East,street_route_22_east.wav
+street:route 22 west,Route 22 West,street_route_22_west.wav
 street:forest avenue extension,Forest Avenue Extension,street_forest_avenue_extension.wav
 street:forest avenue,Forest Avenue,street_forest_avenue.wav
 street:whipple road,Whipple Road,street_whipple_road.wav
@@ -1105,6 +1357,10 @@ street:edgell road,Edgell Road,street_edgell_road.wav
 street:lowell junction road,Lowell Junction Road,street_lowell_junction_road.wav
 street:bullard street,Bullard Street,street_bullard_street.wav
 street:route 115,Route 115,street_route_115.wav
+street:route 115 north,Route 115 North,street_route_115_north.wav
+street:route 115 south,Route 115 South,street_route_115_south.wav
+street:route 115 east,Route 115 East,street_route_115_east.wav
+street:route 115 west,Route 115 West,street_route_115_west.wav
 street:mckay street,Mckay Street,street_mckay_street.wav
 street:west high street,West High Street,street_west_high_street.wav
 street:east high street,East High Street,street_east_high_street.wav
@@ -1113,6 +1369,10 @@ street:wenham street,Wenham Street,street_wenham_street.wav
 street:dover road,Dover Road,street_dover_road.wav
 street:hale street,Hale Street,street_hale_street.wav
 street:route 58,Route 58,street_route_58.wav
+street:route 58 north,Route 58 North,street_route_58_north.wav
+street:route 58 south,Route 58 South,street_route_58_south.wav
+street:route 58 east,Route 58 East,street_route_58_east.wav
+street:route 58 west,Route 58 West,street_route_58_west.wav
 street:dykeman way,Dykeman Way,street_dykeman_way.wav
 street:edward s harrison boulevard,Edward S Harrison Boulevard,street_edward_s_harrison_boulevard.wav
 street:colon street,Colon Street,street_colon_street.wav
