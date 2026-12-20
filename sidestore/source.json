@@ -23,7 +23,14 @@
           "size": 425998,
           "minOSVersion": "17.0"
         }
-      ]
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "Freeman Nav keeps guiding you when the screen is off or another app is open.",
+          "NSLocationWhenInUseUsageDescription": "Freeman Nav uses your location to give turn-by-turn directions."
+        }
+      }
     }
   ]
 }

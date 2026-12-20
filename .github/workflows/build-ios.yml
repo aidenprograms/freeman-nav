@@ -56,17 +56,22 @@ jobs:
           name: build-log
           path: ios/build.log
 
+      # Reads version and permissions from the built app. Runs before the release so that an
+      # invalid source never leaves a release behind that AltStore can't install.
+      - name: Update AltStore/SideStore source
+        run: |
+          python3 scripts/update_sidestore_source.py --repo "${{ github.repository }}" \
+            --app ios/Payload/FreemanNav.app --ipa ios/FreemanNav.ipa \
+            --url "https://github.com/${{ github.repository }}/releases/download/v$VERSION/FreemanNav.ipa" \
+            --expect-version "$VERSION" --expect-build "${{ github.run_number }}"
+
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v$VERSION" ios/FreemanNav.ipa --title "Freeman Nav $VERSION" --notes "Build from ${{ github.sha }}"
 
-      - name: Update SideStore source
+      - name: Commit AltStore/SideStore source
         run: |
-          SIZE=$(stat -f%z ios/FreemanNav.ipa)
-          python3 scripts/update_sidestore_source.py --repo "${{ github.repository }}" --version "$VERSION" \
-            --build "${{ github.run_number }}" --size "$SIZE" \
-            --url "https://github.com/${{ github.repository }}/releases/download/v$VERSION/FreemanNav.ipa"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sidestore/source.json
