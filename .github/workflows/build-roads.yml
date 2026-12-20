@@ -28,6 +28,9 @@ jobs:
       - name: Build roads.sqlite
         run: python data/build_roads.py data/cache/*.osm.pbf
 
+      - name: Check known roads in the real database
+        run: python -m pytest data/check_real_db.py -q
+
       - name: Coverage report
         run: python data/coverage.py
 

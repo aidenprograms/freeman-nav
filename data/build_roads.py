@@ -185,7 +185,7 @@ def build(inputs: list[pathlib.Path], out: pathlib.Path, cfg: dict) -> dict:
         print(f"reading {path.name}", file=sys.stderr)
         h.apply_file(str(path), locations=True, idx="flex_mem")
     h.flush()
-    db.executescript("CREATE INDEX seg_start ON segments(start_node); CREATE INDEX seg_end ON segments(end_node);")
+    # No node-id indexes: the app only queries through the R-tree, and they added ~50 MB to the download.
     meta = {
         "schema_version": str(SCHEMA_VERSION),
         "built_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
