@@ -1,0 +1,29 @@
+{
+  "name": "Freeman Nav",
+  "identifier": "com.aidenmcbroom.freemannav.source",
+  "sourceURL": "https://raw.githubusercontent.com/aidenprograms/freeman-nav/main/sidestore/source.json",
+  "iconURL": "https://raw.githubusercontent.com/aidenprograms/freeman-nav/main/sidestore/icon.png",
+  "news": [],
+  "apps": [
+    {
+      "name": "Freeman Nav",
+      "bundleIdentifier": "com.aidenmcbroom.freemannav",
+      "developerName": "Aiden McBroom",
+      "subtitle": "Personal turn-by-turn navigation",
+      "localizedDescription": "Apple Maps routing with OpenStreetMap lane guidance and speed limits, plus live ETA sharing.",
+      "iconURL": "https://raw.githubusercontent.com/aidenprograms/freeman-nav/main/sidestore/icon.png",
+      "tintColor": "#10523A",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "buildVersion": "1",
+          "date": "2026-12-20T04:41:29Z",
+          "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.1/FreemanNav.ipa",
+          "size": 425998,
+          "minOSVersion": "17.0"
+        }
+      ]
+    }
+  ]
+}
