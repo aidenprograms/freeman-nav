@@ -6,15 +6,14 @@ on:
 
 jobs:
   navcore-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: this image ships with Swift preinstalled
     steps:
       - uses: actions/checkout@v4
-      - uses: swift-actions/setup-swift@v2
-        with:
-          swift-version: "6.1"
       - name: NavCore tests (Linux)
         working-directory: NavCore
-        run: swift test
+        run: |
+          swift --version
+          swift test
 
   navcore-macos:
     runs-on: macos-latest
