@@ -42,7 +42,7 @@ public struct RoadSegment: Sendable, Equatable, Hashable {
     public func entryNode(forward: Bool) -> Int64 { forward ? startNode : endNode }
 }
 
-/// Read access to the road database. The app implements this over SQLite (SQLiteRoadSource);
+/// Read access to the road database. The app implements this over SQLite (RoadFiles.swift);
 /// tests use InMemoryRoadSource.
 public protocol RoadSource: Sendable {
     func segments(near c: Coordinate, radius: Double) -> [RoadSegment]

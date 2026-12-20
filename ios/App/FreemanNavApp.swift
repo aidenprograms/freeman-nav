@@ -20,11 +20,11 @@ enum BuildConfig {
               !v.isEmpty, !v.hasPrefix("$(") else { return nil }
         return v
     }
-    /// "owner/repo" of the GitHub repository, used for the road database download.
+    /// "owner/repo" of the GitHub repository, used for road data downloads.
     static var gitHubRepo: String? { string("FNGitHubRepo") }
     /// Base URL of the shared-ETA Cloudflare Worker, e.g. https://freeman-eta.<you>.workers.dev
     static var etaServerURL: URL? { string("FNETAServerURL").flatMap(URL.init(string:)) }
-    static var roadsDatabaseURL: URL? {
-        gitHubRepo.flatMap { URL(string: "https://github.com/\($0)/releases/download/roads-latest/roads.sqlite") }
+    static var roadPacksURL: URL? {
+        gitHubRepo.flatMap { URL(string: "https://github.com/\($0)/releases/download/roads-v2/") }
     }
 }

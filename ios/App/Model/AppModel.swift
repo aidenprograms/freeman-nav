@@ -13,7 +13,7 @@ final class AppModel {
     let location = LocationService()
     let search = SearchService()
     let favorites = FavoritesStore()
-    let roads = RoadDatabase()
+    let roads = RoadLibrary()
     let share = ShareETAService()
     let voicePack = VoicePackStore()
 
@@ -45,7 +45,7 @@ final class AppModel {
         }
         location.requestPermission()
         roads.load()
-        if case .missing = roads.status { await roads.download() }
+        if roads.base == nil { await roads.downloadBase() }
     }
 
     // MARK: search -> preview

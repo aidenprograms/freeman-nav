@@ -17,13 +17,7 @@ struct SettingsView: View {
                         .onChange(of: speedChime) { _, v in model.speedChimeEnabled = v }
                 }
 
-                Section {
-                    roadStatus
-                    Button("Download again (Wi-Fi)") { Task { await model.roads.download() } }
-                    Button("Download again (cellular OK)") { Task { await model.roads.download(allowCellular: true) } }
-                } header: { Text("Speed limits & lane data") } footer: {
-                    Text("From OpenStreetMap. Gray “~” limits are estimates from the road type. Road signs always win.")
-                }
+                RoadDataSection(roads: model.roads)
 
                 Section("Favorites") {
                     if model.favorites.items.isEmpty {
@@ -49,15 +43,6 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-        }
-    }
-
-    @ViewBuilder private var roadStatus: some View {
-        switch model.roads.status {
-        case .missing: LabeledContent("Status", value: "Not downloaded")
-        case .downloading: HStack { Text("Downloading…"); Spacer(); ProgressView() }
-        case .ready(let built): LabeledContent("Status", value: "Ready · built \(built.prefix(10))")
-        case .failed(let msg): Text(msg).foregroundStyle(.red).font(.footnote)
         }
     }
 }
