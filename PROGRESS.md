@@ -9,7 +9,7 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 | Guidance engine (instruction parser, step tracker, off-route, announcement timing, phrase tokens, street-name normalizer) | `NavCore/` | **Tested.** 34 XCTest cases pass on Linux (Swift 6.1), including simulated drives: city turns, chained turns, missed turn → off-route, reroute, GPS jitter (5 seeds), tunnel gap, highway exit tiers, roundabout, parking-lot start |
 | Map matcher, lane advisor, speed-limit resolver | `NavCore/Sources/NavCore/Roads/` | **Tested** (in the same 34) |
 | OSM road database pipeline | `data/` | **Tested.** 6 pytest cases on a sample map file. Also built from the real MA/IL extracts and checked by `data/check_real_db.py` |
-| Shared-ETA server | `share-eta/` | **Tested.** 9 Vitest cases in the real Workers runtime; type check clean. **Not deployed** |
+| Shared-ETA server | `share-eta/` | **Tested.** 9 Vitest cases in the real Workers runtime; type check clean. **Deployed** 2026-12-20 |
 | iOS app (map, search, favorites, route preview with Look Around, turn-by-turn screen, lane strip, speed sign, rerouting, ETA refresh, share ETA, settings, debug log, road DB download) | `ios/` | **Runs on Aiden's phone** (map, search and road download confirmed). Turn-by-turn not yet driven |
 | CI | `.github/workflows/` | **Working.** All three workflows are green |
 | SideStore source generator | `scripts/update_sidestore_source.py` | Tested locally |
@@ -21,16 +21,21 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 - **Built:** public repo `aidenprograms/freeman-nav`; release `v1.0.1` with `FreemanNav.ipa`; `sidestore/source.json`.
 - **Tested:** all four Tests jobs are green (34 NavCore tests on Linux and macOS, 6 pipeline, 9 Worker). The iOS app compiled on its first CI run with no code changes.
 - **Fixed:** the Linux job now uses the Swift preinstalled on `ubuntu-24.04` (`setup-swift` doesn't support Ubuntu 26.04); `share-eta/package-lock.json` was out of sync for `npm ci`.
-- **Phone install (2026-12-20):** Aiden installed 1.0.1 with **AltStore Classic** (not SideStore) and confirmed the map, search and road data work. `source.json` now has `appPermissions`, read from the built app by CI; that CI path has not run yet.
+- **Phone install (2026-12-20):** Aiden installed 1.0.1 with **AltStore Classic** (not SideStore) and confirmed the map, search and road data work. `source.json` now has `appPermissions`, read from the built app by CI; that CI path ran for the first time on 1.0.2 and worked.
 
 ### Phase 2: road database (2026-12-19)
 - **Built:** `roads.sqlite` from the real MA and IL extracts, on the `roads-latest` release (1,883,743 segments, 270 MB). Dropped two unused node-id indexes to get it down from 319 MB; no roads removed.
 - **Tested:** `data/check_real_db.py` (7 checks on known roads) passes and now runs before every publish.
 - **Left:** the Indiana half of the Mount Carmel circle has no data, because only MA and IL are in `config/regions.yaml`. Adding `indiana` is Aiden's call; it will make the database larger, and the publish check fails above 300 MB.
 
+### Phase 5: Shared ETA (2026-12-20)
+- **Built:** `freeman-eta` deployed at `https://freeman-eta.freeman-nav-share-eta.workers.dev`; `ETA_SERVER_URL` repo variable set; app 1.0.2 built with it.
+- **Tested:** 9 Worker tests; a scripted trip on the live server (updates, wrong token, viewer page, arrival). The 30-minute idle expiry check on the live server was still running when this was written.
+- **Left:** Aiden updates to 1.0.2 and tries Share ETA from the phone.
+
 ## Next steps for Claude Code (in order)
 
-Steps 1-5 are done. **Next: step 6 (HUMAN GATE: `npx wrangler login`, then approve the deploy).**
+Steps 1-5 are done. Step 6 is deployed and 1.0.2 is released. **Next: step 7 (HUMAN GATE: test drive).**
 
 Road-data expansion (dry run only, nothing published): `measure-road-sizes.yml` measures a highways-only base and
 per-state packs for 26 areas (IL and every state east and south of it, without AR and LA). Aiden's cap for the first
