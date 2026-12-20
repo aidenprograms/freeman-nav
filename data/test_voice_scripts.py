@@ -27,6 +27,17 @@ def test_priorities():
     assert [ep.priority(h) for h in ("motorway_link", "trunk", "primary", "secondary_link", "tertiary", "residential")] == [1, 2, 3, 4, 5, 6]
 
 
+def test_route_numbers_get_directions_right_after_them():
+    rows = [("street:interstate 93", "Interstate 93", 1), ("street:u.s. 20", "U.S. 20", 2), ("street:route 2a", "Route 2A", 3),
+            ("street:interstate 495", "Interstate 495", 3), ("street:elm street", "Elm Street", 6), ("street:interstate 93 south", "Interstate 93 South", 6)]
+    out = ep.with_directions(rows)
+    assert out[:3] == [("street:interstate 93", "Interstate 93", 1), ("street:interstate 93 north", "Interstate 93 North", 1),
+                       ("street:interstate 93 south", "Interstate 93 South", 1)]
+    assert [r[0] for r in out[3:6]] == ["street:u.s. 20", "street:u.s. 20 east", "street:u.s. 20 west"]
+    assert sum(r[0].startswith("street:route 2a ") for r in out) == sum(r[0].startswith("street:interstate 495 ") for r in out) == 4
+    assert out[-1][0] == "street:elm street" and len({r[0] for r in out}) == len(out)
+
+
 def test_wav_names_are_unique_and_do_not_depend_on_order():
     rows = [("street:o'neil road", "O'neil Road", 1), ("street:o neil road", "O Neil Road", 2), ("street:route 2a", "Route 2A", 3)]
     assert [r[2] for r in ep.wav_names(rows)] == ["street_o_neil_road.wav", "street_o_neil_road_2.wav", "street_route_2a.wav"]
