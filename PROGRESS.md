@@ -8,14 +8,29 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 |---|---|---|
 | Guidance engine (instruction parser, step tracker, off-route, announcement timing, phrase tokens, street-name normalizer) | `NavCore/` | **Tested.** 34 XCTest cases pass on Linux (Swift 6.1), including simulated drives: city turns, chained turns, missed turn → off-route, reroute, GPS jitter (5 seeds), tunnel gap, highway exit tiers, roundabout, parking-lot start |
 | Map matcher, lane advisor, speed-limit resolver | `NavCore/Sources/NavCore/Roads/` | **Tested** (in the same 34) |
-| OSM road database pipeline | `data/` | **Tested.** 6 pytest cases on a sample map file. **Not yet run on the real MA/IL extracts** (the Claude app workspace can't download them; `build-roads.yml` does it) |
+| OSM road database pipeline | `data/` | **Tested.** 6 pytest cases on a sample map file. Also built from the real MA/IL extracts and checked by `data/check_real_db.py` |
 | Shared-ETA server | `share-eta/` | **Tested.** 9 Vitest cases in the real Workers runtime; type check clean. **Not deployed** |
-| iOS app (map, search, favorites, route preview with Look Around, turn-by-turn screen, lane strip, speed sign, rerouting, ETA refresh, share ETA, settings, debug log, road DB download) | `ios/` | **Not compiled.** Every file passes a Swift syntax check. Expect a few compile errors on the first CI build. Fix them in CI. |
-| CI | `.github/workflows/` | Written, never run |
+| iOS app (map, search, favorites, route preview with Look Around, turn-by-turn screen, lane strip, speed sign, rerouting, ETA refresh, share ETA, settings, debug log, road DB download) | `ios/` | **Compiles in CI.** Not yet run on a phone |
+| CI | `.github/workflows/` | **Working.** All three workflows are green |
 | SideStore source generator | `scripts/update_sidestore_source.py` | Tested locally |
 | App icon | `ios/App/Assets.xcassets` | Done |
 
+## Phase log
+
+### Phase 1: repo and CI (2026-12-19)
+- **Built:** public repo `aidenprograms/freeman-nav`; release `v1.0.1` with `FreemanNav.ipa`; `sidestore/source.json`.
+- **Tested:** all four Tests jobs are green (34 NavCore tests on Linux and macOS, 6 pipeline, 9 Worker). The iOS app compiled on its first CI run with no code changes.
+- **Fixed:** the Linux job now uses the Swift preinstalled on `ubuntu-24.04` (`setup-swift` doesn't support Ubuntu 26.04); `share-eta/package-lock.json` was out of sync for `npm ci`.
+- **Left:** install on the phone (HUMAN GATE, step 5). The app has never been run on a device.
+
+### Phase 2: road database (2026-12-19)
+- **Built:** `roads.sqlite` from the real MA and IL extracts, on the `roads-latest` release (1,883,743 segments, 270 MB). Dropped two unused node-id indexes to get it down from 319 MB; no roads removed.
+- **Tested:** `data/check_real_db.py` (7 checks on known roads) passes and now runs before every publish.
+- **Left:** the Indiana half of the Mount Carmel circle has no data, because only MA and IL are in `config/regions.yaml`. Adding `indiana` is Aiden's call; it will make the database larger, and the publish check fails above 300 MB.
+
 ## Next steps for Claude Code (in order)
+
+Steps 1-4 are done. **Next: step 5 (HUMAN GATE).**
 
 1. **Repo.** `git init`; run `git status` and check that nothing under `voice/` except `AUDIO_SPEC.md` is staged. Then commit.
    **HUMAN GATE:** ask before `gh repo create freeman-nav --public --source . --push`.
