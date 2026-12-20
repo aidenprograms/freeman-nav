@@ -1,10 +1,11 @@
 # PROGRESS: Freeman Nav
 
 ## Waiting on Aiden (morning of 2026-12-20)
-1. Update to **1.0.3** in AltStore. While parked: share an ETA, end the trip early, and check that the link says "Trip ended at ...".
-2. When the WAVs are ready: `python3 scripts/build_voicepack.py FOLDER --name "Narrator v1"`, then the listening check in `voice/qa.html` (**HUMAN GATE**), then import in Settings.
-3. Test drive (**HUMAN GATE**, step 7).
-4. Decide: OK to build the road-data expansion (154 MB first download)? Add direction variants ("Interstate 93 North") before streets are recorded?
+1. Update to **1.0.4** in AltStore. On Wi-Fi, keep it open while the highways file (155 MB) downloads, then try a state pack in Settings -> State packs. The old road data stays on the phone and in use.
+2. While parked: share an ETA, end the trip early, and check that the link says "Trip ended at ...".
+3. When the WAVs are ready: `python3 scripts/build_voicepack.py FOLDER --name "Narrator v1"`, then the listening check in `voice/qa.html` (**HUMAN GATE**), then import in Settings.
+4. Test drive (**HUMAN GATE**, step 7).
+5. After testing 1.0.4: say whether to retire `roads-latest` (the old `roads.sqlite`). It stays live until then.
 
 ## Starting state (written in the Claude app, 2026-12-19)
 
@@ -56,13 +57,20 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
   - Silence in the WAVs is reported but not cut unless `--trim-silence` is given.
   - A trip keeps the voice it started with.
   - New dependency: ZIPFoundation 0.9.19 (MIT), because iOS has no public unzip API.
-- **Known gap:** Apple's directions say "I-93 N" (key `street:interstate 93 north`), but OSM route numbers have no direction, so `streets.csv` has no such keys. Those names would be left out. Fix before recording streets: add direction variants, or fall back to the plain route number.
+- **Street directions (done later the same day):** Apple says "I-93 N", OSM only "I 93", so `scripts/export_voice_lists.py` adds the direction after each route number. One- and two-digit Interstates and US routes get their two directions (odd = north/south, even = east/west); other routes get all four, because state routes don't follow that rule. 260 rows added, 30,103 in total.
 - **Released:** app 1.0.3.
 - **Left:** the WAVs, then the **HUMAN GATE** listening check in `voice/qa.html`, then import on the phone.
 
-### Road-data expansion: sizes (2026-12-20, dry run only)
-- 26 areas in the compact draft format: highways-only base **154 MB** (96 MB gzipped; cap 500 MB), state packs 2-125 MB, 1.4 GB for all. Every file decoded back to exactly today's data.
-- **Left:** Aiden's OK on the sizes before the app or `build-roads.yml` change.
+### Road-data expansion (2026-12-20)
+- **Built:** release `roads-v2` (`build-road-packs.yml`, monthly): highways for 26 areas (155 MB), one full pack per state (2-126 MB) and `roads-index.json`. App: `RoadLibrary`, `RoadFiles`, Settings -> State packs, updates, resumed downloads, SHA-256 check.
+- **`roads-latest` is unchanged** and still rebuilt monthly; app 1.0.3 and older use it.
+- **Tested:** every row of every file is compared with the source before publishing. On the Mac, the app's own code gave the same roads as the old format at 20,000 places and the same limit at 3,000 Boston spots, and downloaded, verified, reloaded and removed files from the live release. Not yet tried on a phone.
+- **Decisions:**
+  - The phone keeps using its old `roads.sqlite` next to the new files, because the highways file alone would lose the local streets. Swipe to remove it in Settings.
+  - With only highways known, a road must be within 12 m (normally 25 m), so a frontage road doesn't get the highway's limit. Between 12 m and 25 m it shows nothing.
+  - Downloads run only while the app is open. Cellular is off unless switched on in Settings.
+  - If any state fails to build, nothing is published and the previous month's files stay.
+- **Known issue:** some GitHub machines can't reach Geofabrik, so a run may need "Re-run failed jobs" (5 of 26 states on the first try).
 
 ## Next steps for Claude Code (in order)
 
