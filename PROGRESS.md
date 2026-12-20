@@ -10,7 +10,7 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 | Map matcher, lane advisor, speed-limit resolver | `NavCore/Sources/NavCore/Roads/` | **Tested** (in the same 34) |
 | OSM road database pipeline | `data/` | **Tested.** 6 pytest cases on a sample map file. Also built from the real MA/IL extracts and checked by `data/check_real_db.py` |
 | Shared-ETA server | `share-eta/` | **Tested.** 9 Vitest cases in the real Workers runtime; type check clean. **Not deployed** |
-| iOS app (map, search, favorites, route preview with Look Around, turn-by-turn screen, lane strip, speed sign, rerouting, ETA refresh, share ETA, settings, debug log, road DB download) | `ios/` | **Compiles in CI.** Not yet run on a phone |
+| iOS app (map, search, favorites, route preview with Look Around, turn-by-turn screen, lane strip, speed sign, rerouting, ETA refresh, share ETA, settings, debug log, road DB download) | `ios/` | **Runs on Aiden's phone** (map, search and road download confirmed). Turn-by-turn not yet driven |
 | CI | `.github/workflows/` | **Working.** All three workflows are green |
 | SideStore source generator | `scripts/update_sidestore_source.py` | Tested locally |
 | App icon | `ios/App/Assets.xcassets` | Done |
@@ -21,7 +21,7 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 - **Built:** public repo `aidenprograms/freeman-nav`; release `v1.0.1` with `FreemanNav.ipa`; `sidestore/source.json`.
 - **Tested:** all four Tests jobs are green (34 NavCore tests on Linux and macOS, 6 pipeline, 9 Worker). The iOS app compiled on its first CI run with no code changes.
 - **Fixed:** the Linux job now uses the Swift preinstalled on `ubuntu-24.04` (`setup-swift` doesn't support Ubuntu 26.04); `share-eta/package-lock.json` was out of sync for `npm ci`.
-- **Left:** install on the phone (HUMAN GATE, step 5). The app has never been run on a device.
+- **Phone install (2026-12-20):** Aiden installed 1.0.1 with **AltStore Classic** (not SideStore) and confirmed the map, search and road data work. `source.json` now has `appPermissions`, read from the built app by CI; that CI path has not run yet.
 
 ### Phase 2: road database (2026-12-19)
 - **Built:** `roads.sqlite` from the real MA and IL extracts, on the `roads-latest` release (1,883,743 segments, 270 MB). Dropped two unused node-id indexes to get it down from 319 MB; no roads removed.
@@ -30,7 +30,11 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 
 ## Next steps for Claude Code (in order)
 
-Steps 1-4 are done. **Next: step 5 (HUMAN GATE).**
+Steps 1-5 are done. **Next: step 6 (HUMAN GATE: `npx wrangler login`, then approve the deploy).**
+
+Road-data expansion (dry run only, nothing published): `measure-road-sizes.yml` measures a highways-only base and
+per-state packs for 26 areas (IL and every state east and south of it, without AR and LA). Aiden's cap for the first
+download is 500 MB. The app and `build-roads.yml` don't change until Aiden has seen the sizes.
 
 1. **Repo.** `git init`; run `git status` and check that nothing under `voice/` except `AUDIO_SPEC.md` is staged. Then commit.
    **HUMAN GATE:** ask before `gh repo create freeman-nav --public --source . --push`.
