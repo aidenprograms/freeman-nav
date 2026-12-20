@@ -1,0 +1,95 @@
+name: Build road packs
+
+# Publishes the roads-v2 release: a highways-only base, one full-detail pack per state, and
+# roads-index.json, which tells the app what to download. It never touches roads-latest, the release
+# that app 1.0.3 and older use. Nothing is published unless every state built; re-run a failed state
+# on its own ("Re-run failed jobs") and the release job follows.
+on:
+  schedule:
+    - cron: "17 7 4 * *"   # monthly, on the 4th
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["data/road_packs.py", "data/build_roads.py", "config/road_packs.yaml", ".github/workflows/build-road-packs.yml"]
+
+permissions:
+  contents: read
+
+concurrency: road-packs
+
+jobs:
+  states:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: python3 -c "import json,yaml; print('list=' + json.dumps(list(yaml.safe_load(open('config/road_packs.yaml'))['states'])))" >> "$GITHUB_OUTPUT"
+
+  state:
+    needs: states
+    name: ${{ matrix.state }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6   # go easy on Geofabrik's free download server
+      matrix:
+        state: ${{ fromJSON(needs.states.outputs.list) }}
+    env:
+      STATE: ${{ matrix.state }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r data/requirements.txt
+      - name: Download OpenStreetMap extract
+        run: curl -sSfL --retry 8 --retry-delay 30 --retry-all-errors -o "$RUNNER_TEMP/$STATE.osm.pbf" "https://download.geofabrik.de/north-america/us/$STATE-latest.osm.pbf"
+      - name: Build and check every row
+        run: python data/road_packs.py state "$STATE" "$RUNNER_TEMP/$STATE.osm.pbf" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roads-${{ matrix.state }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 3
+          overwrite: true
+          if-no-files-found: error
+
+  release:
+    needs: state
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r data/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: roads-*
+          merge-multiple: true
+          path: in
+      - name: Combine, check sizes and write the index
+        shell: bash   # pipefail
+        run: python data/road_packs.py release in out | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish to the roads-v2 release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view roads-v2 >/dev/null 2>&1 || gh release create roads-v2 --latest=false \
+            --title "Road packs" \
+            --notes "Speed limits and lane data by state, for Freeman Nav 1.0.4 and later (© OpenStreetMap contributors, ODbL). Rebuilt monthly."
+          gh release download roads-v2 -p roads-index.json -O old-index.json || echo '{"files": []}' > old-index.json
+          gh release upload roads-v2 out/*.sqlite --clobber
+          gh release upload roads-v2 out/roads-index.json --clobber
+          # Keep the previous set for downloads already under way; drop anything older.
+          python -c "import json; print(*{f['file'] for i in ('old-index.json', 'out/roads-index.json') for f in json.load(open(i))['files']}, 'roads-index.json', sep='\n')" > keep.txt
+          gh release view roads-v2 --json assets --jq '.assets[].name' | { grep -vxFf keep.txt || true; } | while read -r name; do
+            gh release delete-asset roads-v2 "$name" --yes
+          done

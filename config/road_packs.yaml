@@ -1,0 +1,31 @@
+# Areas in the road-data release (tag roads-v2): one full-detail pack each, and all of them in the
+# highways-only base. Keys are Geofabrik's names. Adding one is all it takes to get a new pack.
+states:
+  illinois: Illinois
+  indiana: Indiana
+  ohio: Ohio
+  michigan: Michigan
+  kentucky: Kentucky
+  tennessee: Tennessee
+  mississippi: Mississippi
+  alabama: Alabama
+  georgia: Georgia
+  florida: Florida
+  south-carolina: South Carolina
+  north-carolina: North Carolina
+  virginia: Virginia
+  west-virginia: West Virginia
+  maryland: Maryland
+  delaware: Delaware
+  district-of-columbia: Washington, D.C.
+  pennsylvania: Pennsylvania
+  new-jersey: New Jersey
+  new-york: New York
+  connecticut: Connecticut
+  rhode-island: Rhode Island
+  massachusetts: Massachusetts
+  vermont: Vermont
+  new-hampshire: New Hampshire
+  maine: Maine
+base_classes: [motorway, motorway_link, trunk, trunk_link, primary, primary_link]
+max_base_mb: 500
