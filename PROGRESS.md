@@ -33,6 +33,30 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 - **Tested:** 9 Worker tests; a scripted trip on the live server (updates, wrong token, viewer page, arrival). The 30-minute idle expiry check on the live server was still running when this was written.
 - **Left:** Aiden updates to 1.0.2 and tries Share ETA from the phone.
 
+### Phase 5 follow-up: trips that end early (2026-12-20)
+- **Built:** the shared link says "Arrived ✓" only if guidance reported arrival or the car is within 75 m of the destination. Otherwise it says "Trip ended at/near <place>", using the closest place within 50 m, else the street address. Only that label is stored, never coordinates.
+- **Tested:** 7 new Worker tests, 8 new NavCore tests (`TripEndTests`), and the page in a browser. The MapKit lookup only runs on a phone, so it hasn't been tried.
+- **Decision:** the route's end point counts as the destination too, because a big place's map pin can be far from where its route stops.
+- **Decision:** the place lookup gives up after 8 s and sends plain "Trip ended", so a slow lookup can't keep the location online.
+- The live 30-minute idle expiry check passed.
+
+### Phase 6, app side: voice pack (2026-12-20)
+- **Built:** `scripts/build_voicepack.py` (WAV folder -> `voice/out/voicepack.zip`, 12% faster with pitch kept), Settings -> Import Voice Pack, `VoicePackNarrator`, `voice/qa.html`, `voice/VOICEPACK_FORMAT.md`, and the recording lists `voice/phrases_priority.csv` (244 rows) and `voice/streets.csv` (29,843 rows). Both lists come from `scripts/export_voice_lists.py`.
+- **Tested:** NavCore and Python tests in CI. A fake pack made outside the repo with the Mac's voice went through the builder, the app's importer (run on the Mac; five broken packs rejected) and the listening page. Playback on a phone is untested.
+- **Decisions:**
+  - One bad clip rejects the whole pack and keeps the old one. Missing phrases are allowed and counted in Settings.
+  - Two phrases sharing one file is an error, because "left" could then play for "right".
+  - Clips are scheduled with `AVAudioPlayer` on the audio clock instead of `AVQueuePlayer`, so the 60 ms gaps are exact.
+  - Silence in the WAVs is reported but not cut unless `--trim-silence` is given.
+  - A trip keeps the voice it started with.
+  - New dependency: ZIPFoundation 0.9.19 (MIT), because iOS has no public unzip API.
+- **Known gap:** Apple's directions say "I-93 N" (key `street:interstate 93 north`), but OSM route numbers have no direction, so `streets.csv` has almost no such keys. Those names would be left out. Fix before recording streets: add direction variants, or fall back to the plain route number.
+- **Left:** the WAVs, then the **HUMAN GATE** listening check in `voice/qa.html`, then import on the phone.
+
+### Road-data expansion: sizes (2026-12-20, dry run only)
+- 26 areas in the compact draft format: highways-only base **154 MB** (96 MB gzipped; cap 500 MB), state packs 2-125 MB, 1.4 GB for all. Every file decoded back to exactly today's data.
+- **Left:** Aiden's OK on the sizes before the app or `build-roads.yml` change.
+
 ## Next steps for Claude Code (in order)
 
 Steps 1-5 are done. Step 6 is deployed and 1.0.2 is released. **Next: step 7 (HUMAN GATE: test drive).**
