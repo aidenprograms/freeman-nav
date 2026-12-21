@@ -2,7 +2,7 @@
 
 ## Waiting on Aiden (morning of 2026-12-20)
 1. Update to **1.0.4** in AltStore. On Wi-Fi, keep it open while the highways file (155 MB) downloads, then try a state pack in Settings -> State packs. The old road data stays on the phone and in use.
-2. While parked: share an ETA, end the trip early, and check that the link says "Trip ended at ...".
+2. ~~Parked Share ETA test~~: passed on 1.0.4 (2026-12-20): share button, pre-filled text, live map with car and ETA, "Trip ended at <place>" after ending early.
 3. When the WAVs are ready: `python3 scripts/build_voicepack.py FOLDER --name "Narrator v1"`, then the listening check in `voice/qa.html` (**HUMAN GATE**), then import in Settings.
 4. Test drive (**HUMAN GATE**, step 7).
 5. After testing 1.0.4: say whether to retire `roads-latest` (the old `roads.sqlite`). It stays live until then.
