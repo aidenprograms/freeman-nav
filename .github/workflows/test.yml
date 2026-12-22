@@ -16,7 +16,7 @@ jobs:
           swift test
 
   navcore-macos:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # Apple-silicon machines were short on 2026-12-22; Intel is a separate free pool
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -29,7 +29,7 @@ jobs:
   # Branches only: compiles the app without publishing. On main, build-ios.yml does the real build.
   app-compiles:
     if: github.ref != 'refs/heads/main'
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # Apple-silicon machines were short on 2026-12-22; Intel is a separate free pool
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
