@@ -93,7 +93,8 @@ private struct RouteRow: View {
                         }
                     }
                     Text("Arrive \(Format.clock(Date().addingTimeInterval(route.expectedTravelTime))) · \(Format.distance(route.distance))\(route.name.isEmpty ? "" : " · via \(route.name)")")
-                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)   // at large text, wrap instead of cutting off
                 }
                 Spacer(minLength: 0)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")

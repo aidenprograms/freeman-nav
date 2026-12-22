@@ -49,7 +49,8 @@ struct DrivingCamera: Equatable {
         var target = min(Self.maxDistance, max(Self.minDistance, Self.minDistance + speed * 28))
         var pitch = Self.pitch
         if let d = toManeuver, d < 400 {
-            target = min(target, Self.minDistance * 0.85 + d * 0.8)
+            // Close enough that the turn stays on screen below the banner (seen in the 2026-12-22 screenshots).
+            target = min(target, Self.minDistance + d * 1.2)
             pitch = Self.turnPitch
         }
         // Zoom eases toward the target so a speed change doesn't pump the map in and out.
