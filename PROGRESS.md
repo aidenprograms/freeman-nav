@@ -101,9 +101,32 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
 - **Known limits:** at the largest text sizes the route card shows only the chosen route; the others are still tappable on the map. Map tiles in the simulator are Apple's, so they can differ slightly from a phone.
 - **CI:** GitHub's Apple-silicon macOS machines were short on 2026-12-22, and runs were cancelled before they started. All macOS jobs now run on `macos-15-intel`, a separate free pool. They are slower but start right away. Switch back to `macos-latest` when that pool recovers.
 
-## Next steps for Claude Code (in order)
+### Release 2 of 3: tolls and travel modes (2026-12-23, app 1.0.8)
+- **Safety fix (affects every release up to 1.0.7):** MapKit's step polyline is the road *leading up to* that step's maneuver, which happens at the polyline's **end**. NavCore assumed the start. The effect: each maneuver was placed one turn early, and the left/right check compared it with the previous turn's angle, so it could flip sides. Example: "Turn left onto Brookline Ave" became a right.
+  - **Found** by saving route data from the screenshot job (`Demo.dumpRoute`) and comparing bearings with real Boston streets. "Turn right onto Berkeley St" came with 839 m of Beacon St, and the next 62 m step was Berkeley St itself.
+  - **Fixed** with `NavRoute.fromMapKit`, which the app now uses. `MapKitStepsTests` came first: synthetic routes shaped like the Boston ones, with no Apple data in the repo.
+  - **Checked** on three real routes (39 steps): 0 side corrections and 0 shape-only guesses. Before the fix: 3 flipped sides and 7 guesses.
+- **Walking wording:** "Take a left/right", "Take a slight … turn", "Walk over the bridge, …" and "Proceed to the route" are now parsed.
+- **Tolls:**
+  - An Avoid Tolls setting plus a per-trip switch on the route card.
+  - `TollAdvice` compares the fastest route with the fastest toll-free one ("Avoiding tolls adds 6 min"). If there's no toll-free route, the card warns, and so does the trip bar during the trip.
+  - Reroutes keep the trip's choice. Routes with tolls get a "Tolls" tag.
+- **Modes:** a Drive / Walk / Ride picker with each mode's time. Transit is hidden until release 3.
+- **Walking:**
+  - Uses `GuidanceConfig.walking`: one "In 300 feet" heads-up, then the turn said about 20 m before the corner.
+  - Off-route uses wider heading tolerance and time away from the route. An implausible forward jump in GPS position (a noisy fix near a corner) is held back unless three fixes agree.
+  - No lanes, speed limits or speed display. Location runs in fitness mode.
+  - Tested by `SimulatedWalkTests`: noisy GPS, no heading, waiting at a crosswalk, going the wrong way, GPS gaps, running.
+- **Ride:** opens Uber's universal link (`m.uber.com/ul/?action=setPickup…`, Uber developer docs) or Lyft's `lyft://ridetype?id=lyft&destination[…]` (as built by Lyft's own iOS SDK). The Lyft link falls back to the App Store. No prices, no pickup times, no API keys.
+- **Also:** the turn banner never shows Apple's raw text when it mentions a side. It shows the parsed maneuver, so the words can't contradict the arrow. The route card scrolls at the largest text sizes. Alternate-route labels that would overlap are dropped.
+- **Decisions:**
+  - Ride shows the driving time as "~N min" and nothing about price.
+  - Walking keeps the last-used mode for the next destination.
+  - With Avoid Tolls on, the card lists only toll-free routes.
 
-Steps 1-6 are done and 1.0.6 is the latest app (record your own voice); the redesign will be 1.0.7. **Next: release 2 of 3 (tolls and travel modes), then release 3 (transit), then step 7 (HUMAN GATE: test drive).**
+
+
+Steps 1-6 are done. 1.0.7 is the redesign; 1.0.8 is release 2 (tolls, modes, walking) with the MapKit step fix. **Next: Aiden tests 1.0.8, then release 3 (transit), then step 7 (HUMAN GATE: test drive).**
 
 1. **Repo.** `git init`; run `git status` and check that nothing under `voice/` except `AUDIO_SPEC.md` is staged. Then commit.
    **HUMAN GATE:** ask before `gh repo create freeman-nav --public --source . --push`.
