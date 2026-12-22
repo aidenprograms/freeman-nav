@@ -97,7 +97,9 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
   - The turn banner is solid sign green, not glass, so it stays readable in sunlight.
   - The route is blue and the brand color green, so the route doesn't blend into parks.
   - An estimated speed limit has a dashed gray border, a "~" and the word ESTIMATE.
-- **Known issue:** GitHub's macOS machines were short on capacity on 2026-12-22, and several runs were cancelled before they started. Re-running them works eventually.
+- **Screenshot review:** three rounds. Fixed: the car was off screen, the estimated sign overflowed, the arrival screen still showed the turn banner, route labels overlapped, green text was too dark at night, the recorder's "left"/"right" was smaller than the rest of the phrase, the trip bar was cramped at large text, the next turn hid under the banner, and route rows were cut off at large text.
+- **Known limits:** at the largest text sizes the route card shows only the chosen route; the others are still tappable on the map. Map tiles in the simulator are Apple's, so they can differ slightly from a phone.
+- **CI:** GitHub's Apple-silicon macOS machines were short on 2026-12-22, and runs were cancelled before they started. All macOS jobs now run on `macos-15-intel`, a separate free pool. They are slower but start right away. Switch back to `macos-latest` when that pool recovers.
 
 ## Next steps for Claude Code (in order)
 
