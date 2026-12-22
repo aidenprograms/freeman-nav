@@ -29,9 +29,16 @@ xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --
 shoot() {   # appearance scenario [suffix]
   xcrun simctl ui "$UDID" appearance "$1"
   xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -demo "$2" >/dev/null
-  sleep 14   # routes, Look Around and map tiles load from Apple
-  xcrun simctl io "$UDID" screenshot --type=png "$OUT/$2-$1${3:-}.png" >/dev/null
-  echo "saved $2-$1${3:-}"
+  local file="$OUT/$2-$1${3:-}.png"
+  sleep 18   # routes, Look Around and map tiles load from Apple
+  # A blank screen (app still starting, slow machine) makes a tiny PNG: wait and take it again.
+  for attempt in 1 2 3 4; do
+    xcrun simctl io "$UDID" screenshot --type=png "$file" >/dev/null
+    [ "$(stat -f %z "$file")" -gt 150000 ] && break
+    echo "  $2-$1${3:-} looks blank, retrying"
+    sleep 10
+  done
+  echo "saved $2-$1${3:-} ($(stat -f %z "$file") bytes)"
 }
 
 for appearance in light dark; do
