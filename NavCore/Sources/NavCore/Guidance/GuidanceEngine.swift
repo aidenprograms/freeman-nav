@@ -36,7 +36,37 @@ public struct GuidanceConfig: Sendable {
     public var chainDistance = 300.0
     /// The city quarter-mile heads-up is given only if the turn is more than this many seconds away.
     public var cityEarlyMinSeconds = 30.0
+    /// Heads-up distances below highway speed, and at highway speed.
+    public var cityEarlyTiers: [DistanceTier] = [.quarterMile]
+    public var highwayEarlyTiers: [DistanceTier] = [.twoMiles, .oneMile, .quarterMile]
+    /// If set, a fix that moves progress further ahead than this (plus the distance the speed
+    /// allows) is held back until `jumpConfirmFixes` fixes in a row agree. Off for driving.
+    public var maxForwardJump: Double? = nil
+    public var jumpConfirmFixes = 3
     public init() {}
+
+    /// On foot: one "In 300 feet" heads-up, then the turn itself about 15-20 m before the corner.
+    /// Walkers are slow and their GPS heading is noisy, so off-route needs a wider heading
+    /// difference and leans on time spent away from the route. Uses only the recorded phrases.
+    public static var walking: GuidanceConfig {
+        var c = GuidanceConfig()
+        c.stepPassedMargin = 10
+        c.offRouteDistance = 35
+        c.offRouteHeadingDiff = 90
+        c.offRouteSustainedSeconds = 15
+        c.rerouteMinInterval = 20
+        c.joinGraceSeconds = 60
+        c.arrivalRadius = 20
+        c.townLeadTime = 8
+        c.highwayLeadTime = 8
+        c.highwaySpeed = .infinity          // never the highway tiers on foot
+        c.chainDistance = 40
+        c.cityEarlyTiers = [.ft300]
+        c.highwayEarlyTiers = []
+        // Near a corner, one noisy fix can sit closer to the next street than to this one.
+        c.maxForwardJump = 20
+        return c
+    }
 }
 
 public enum AnnouncementKind: String, Sendable, Equatable { case early, final, system }
@@ -83,6 +113,7 @@ public struct GuidanceEngine: Sendable {
     private var finalDone: Set<Int> = []
     private var offCount = 0
     private var offSince: Double?
+    private var heldJumps = 0
     private var lastReroute: Double?
     private var lastFixTime: Double?
     private var startTime: Double?
@@ -104,7 +135,7 @@ public struct GuidanceEngine: Sendable {
         state.remainingTime = route.expectedTravelTime
         state.distanceToManeuver = route.steps.indices.contains(state.upcomingStep) ? route.steps[state.upcomingStep].maneuverDistance : 0
         earlyDone = [:]; finalDone = []
-        offCount = 0; offSince = nil; joinedRoute = false
+        offCount = 0; offSince = nil; joinedRoute = false; heldJumps = 0
         remainingTimeBase = (route.length, route.expectedTravelTime)
     }
 
@@ -179,6 +210,16 @@ public struct GuidanceEngine: Sendable {
         }
         if far { return events }   // waiting to confirm; don't advance on a doubtful fix
 
+        // 2b. Hold back an implausible jump ahead (walking), unless it keeps happening.
+        if let cap = config.maxForwardJump {
+            let allowed = cap + max(state.speed, fix.speed ?? 0) * dt * 2
+            if proj.distanceAlong - state.distanceAlong > allowed && heldJumps + 1 < config.jumpConfirmFixes {
+                heldJumps += 1
+                return events
+            }
+            heldJumps = 0
+        }
+
         // 3. Progress and speed.
         let along = max(state.distanceAlong, proj.distanceAlong)
         let measured = fix.speed ?? (dt > 0 ? (along - state.distanceAlong) / dt : state.speed)
@@ -239,7 +280,7 @@ public struct GuidanceEngine: Sendable {
         }
 
         if step.maneuver.kind != .arrive {
-            let tiers: [DistanceTier] = highway ? [.twoMiles, .oneMile, .quarterMile] : [.quarterMile]
+            let tiers = highway ? config.highwayEarlyTiers : config.cityEarlyTiers
             var done = earlyDone[u, default: []]
             for tier in tiers where !done.contains(tier) {
                 if d > tier.meters + v * 1.5 { continue }          // not there yet
