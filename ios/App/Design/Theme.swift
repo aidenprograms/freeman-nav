@@ -26,6 +26,8 @@ enum Theme {
 
     /// Highway-sign green: the guidance banner and the primary action. Darker at night so it doesn't glare.
     static let signGreen = Color(light: Color(red: 0.0, green: 0.42, blue: 0.25), dark: Color(red: 0.0, green: 0.33, blue: 0.20))
+    /// Text, icons and controls in the brand color. Brighter at night so it stays readable on dark glass.
+    static let accent = Color(light: Color(red: 0.0, green: 0.42, blue: 0.25), dark: Color(red: 0.36, green: 0.86, blue: 0.56))
     /// The lane band under the banner.
     static let signGreenDeep = Color(light: Color(red: 0.0, green: 0.33, blue: 0.19), dark: Color(red: 0.0, green: 0.25, blue: 0.15))
     /// The route on the map: a strong blue that stays clear of parks, water and traffic colors.

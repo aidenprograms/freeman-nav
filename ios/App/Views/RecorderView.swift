@@ -8,7 +8,6 @@ func sideColored(_ text: String) -> AttributedString {
         var from = s.startIndex
         while let r = s[from...].range(of: word, options: .caseInsensitive) {
             s[r].foregroundColor = color
-            s[r].font = .body.bold()
             from = r.upperBound
         }
     }
@@ -77,7 +76,7 @@ struct RecorderView: View {
                                 Spacer()
                                 if let take = rec.take(t.key) {
                                     Image(systemName: take.warnings.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                                        .foregroundStyle(take.warnings.isEmpty ? Theme.signGreen : .orange)
+                                        .foregroundStyle(take.warnings.isEmpty ? Theme.accent : .orange)
                                 }
                             }
                         }
@@ -130,7 +129,7 @@ struct TakeView: View {
             VStack(spacing: Theme.Space.s) {
                 Text("\(group(key)) · \(index + 1) of \(RecordingProgress.order.count)")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                ProgressView(value: Double(index + 1), total: Double(RecordingProgress.order.count)).tint(Theme.signGreen)
+                ProgressView(value: Double(index + 1), total: Double(RecordingProgress.order.count)).tint(Theme.accent)
             }
             Text(sideColored(token.text))
                 .font(.system(.largeTitle, design: .rounded).weight(.bold))
@@ -165,7 +164,7 @@ struct TakeView: View {
                 Button(rec.state == .playing ? "Stop" : String(format: "Play back (%.1f s)", take.seconds)) {
                     rec.state == .playing ? rec.stopPlaying() : rec.play(key)
                 }
-                .buttonStyle(.secondary(Theme.signGreen))
+                .buttonStyle(.secondary(Theme.accent))
                 .disabled(!(rec.state == .idle || rec.state == .playing))
             }
 

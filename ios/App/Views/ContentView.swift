@@ -143,9 +143,8 @@ struct ContentView: View {
         }
         // Every route gets a time label on the map; tapping one picks it.
         ForEach(model.routes.indices, id: \.self) { i in
-            let coords = model.routes[i].polyline.coordinateList
-            if !coords.isEmpty {
-                Annotation(Format.duration(model.routes[i].expectedTravelTime), coordinate: coords[coords.count * (i + 2) / (model.routes.count + 3)], anchor: .bottom) {
+            if let spot = labelSpot(for: i) {
+                Annotation(Format.duration(model.routes[i].expectedTravelTime), coordinate: spot, anchor: .bottom) {
                     RouteTimeLabel(time: model.routes[i].expectedTravelTime, selected: i == model.selectedRouteIndex) {
                         model.selectedRouteIndex = i
                     }
@@ -153,6 +152,24 @@ struct ContentView: View {
                 .annotationTitles(.hidden)
             }
         }
+    }
+
+    /// The chosen route's label sits 40% along it; each other route's label sits where that route is
+    /// farthest from the chosen one, so labels don't land on top of each other.
+    private func labelSpot(for i: Int) -> CLLocationCoordinate2D? {
+        let coords = model.routes[i].polyline.coordinateList
+        guard !coords.isEmpty else { return nil }
+        guard i != model.selectedRouteIndex, let chosen = model.selectedRoute?.polyline.coordinateList, !chosen.isEmpty else {
+            return coords[coords.count * 2 / 5]
+        }
+        let stride = max(1, chosen.count / 200)
+        let reference = Swift.stride(from: 0, to: chosen.count, by: stride).map { MKMapPoint(chosen[$0]) }
+        let candidates = coords.indices.dropFirst(coords.count / 10).dropLast(coords.count / 10)
+        let best = candidates.max { a, b in
+            let pa = MKMapPoint(coords[a]), pb = MKMapPoint(coords[b])
+            return reference.map { $0.distance(to: pa) }.min()! < reference.map { $0.distance(to: pb) }.min()!
+        }
+        return coords[best ?? coords.count / 2]
     }
 
     /// Snapped to the route while on it, so the arrow rides the line instead of jittering beside it.

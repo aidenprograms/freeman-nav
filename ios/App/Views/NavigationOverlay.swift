@@ -10,8 +10,10 @@ struct NavigationOverlay: View {
 
     var body: some View {
         VStack(spacing: Theme.Space.s) {
-            ManeuverBanner(session: session)
-            if session.isRerouting {
+            if !session.hasArrived { ManeuverBanner(session: session) }
+            if session.hasArrived {
+                EmptyView()
+            } else if session.isRerouting {
                 Label("Rerouting…", systemImage: "arrow.triangle.2.circlepath")
                     .font(.headline)
                     .padding(.horizontal, Theme.Space.l).frame(minHeight: Theme.minTarget)
@@ -27,7 +29,7 @@ struct NavigationOverlay: View {
             }
             Spacer()
             HStack(alignment: .bottom, spacing: Theme.Space.m) {
-                SpeedCluster(result: session.speedLimit, currentMph: session.currentSpeedMph)
+                if !session.hasArrived { SpeedCluster(result: session.speedLimit, currentMph: session.currentSpeedMph) }
                 Spacer()
                 if !following {
                     Button(action: recenter) {
@@ -210,9 +212,10 @@ struct SpeedLimitSign: View {
         VStack(spacing: 0) {
             Text("SPEED\nLIMIT").font(.system(size: width * 0.15, weight: .heavy)).multilineTextAlignment(.center).lineSpacing(-2)
             Text(estimated ? "~\(result.mph)" : "\(result.mph)")
-                .font(.system(size: width * 0.5, weight: .heavy, design: .rounded))
+                .font(.system(size: width * (estimated ? 0.4 : 0.5), weight: .heavy, design: .rounded))
                 .monospacedDigit()
-                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
             if estimated {
                 Text("ESTIMATE").font(.system(size: width * 0.12, weight: .heavy))
             }
@@ -253,10 +256,13 @@ struct CurrentSpeed: View {
 
 struct TripBar: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let session: NavigationSession
 
     var body: some View {
-        HStack(spacing: Theme.Space.l) {
+        // At accessibility text sizes the times get the full width and the buttons drop below them.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.m)) : AnyLayout(HStackLayout(spacing: Theme.Space.l))
+        layout {
             VStack(alignment: .leading, spacing: 0) {
                 Text(Format.clock(session.arrivalDate))
                     .font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
@@ -265,7 +271,9 @@ struct TripBar: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left")
-            Spacer(minLength: 0)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            HStack(spacing: Theme.Space.l) {
+            if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             if model.share.isAvailable {
                 Button { Task { await model.shareETA() } } label: {
                     Image(systemName: "person.wave.2.fill")
@@ -285,6 +293,7 @@ struct TripBar: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("End route")
+            }
         }
         .padding(.leading, Theme.Space.xl).padding(.trailing, Theme.Space.m).padding(.vertical, Theme.Space.m)
         .glassCard()

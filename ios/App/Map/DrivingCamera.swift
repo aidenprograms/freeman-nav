@@ -22,9 +22,9 @@ struct DrivingCamera: Equatable {
     static let maxDistance = 1_500.0
     static let pitch = 55.0
     static let turnPitch = 48.0
-    /// How far ahead of the car the view centers, as a share of the camera distance. This puts the car
-    /// about a third of the way up from the bottom at a 55 degree tilt.
-    static let lookAhead = 0.32
+    /// How far ahead of the car the view centers, as a share of the camera distance. At a 55 degree tilt this
+    /// puts the car about a third of the way up the screen, above the trip bar.
+    static let lookAhead = 0.15
     /// Heading smoothing per fix (0 = never turns, 1 = jumps).
     static let headingResponse = 0.45
 

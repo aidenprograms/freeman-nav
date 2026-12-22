@@ -103,9 +103,9 @@ struct FavoritesRow: View {
             Text("Favorites").font(.title3.weight(.bold))
             if model.favorites.items.isEmpty {
                 HStack(spacing: Theme.Space.m) {
-                    Image(systemName: "star").font(.title3).foregroundStyle(Theme.signGreen)
+                    Image(systemName: "star").font(.title3).foregroundStyle(Theme.accent)
                         .frame(width: tile, height: tile)
-                        .background(Theme.signGreen.opacity(0.14), in: Circle())
+                        .background(Theme.accent.opacity(0.14), in: Circle())
                     Text("Tap the star on a place's route card to keep it here.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }

@@ -88,7 +88,7 @@ private struct VoiceSection: View {
             if pack.manifest != nil {
                 Button("Remove voice pack", role: .destructive) { pack.remove() }.disabled(pack.isImporting)
             }
-            NavigationLink(value: SettingsPage.recorder) { Label("Record a voice pack", systemImage: "mic.fill") }
+            NavigationLink("Record a voice pack", value: SettingsPage.recorder)
                 .disabled(isNavigating)
             Picker("Street names", selection: Binding(get: { pack.streetNames }, set: { pack.streetNames = $0 })) {
                 Text("iPhone voice").tag(StreetNameVoice.iPhoneVoice)

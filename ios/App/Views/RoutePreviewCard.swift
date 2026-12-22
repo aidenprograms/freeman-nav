@@ -89,7 +89,7 @@ private struct RouteRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
                         Text(Format.duration(route.expectedTravelTime)).font(.title2.weight(.bold)).monospacedDigit()
                         if fastest {
-                            Text("Fastest").font(.caption.weight(.bold)).foregroundStyle(Theme.signGreen)
+                            Text("Fastest").font(.caption.weight(.bold)).foregroundStyle(Theme.accent)
                         }
                     }
                     Text("Arrive \(Format.clock(Date().addingTimeInterval(route.expectedTravelTime))) · \(Format.distance(route.distance))\(route.name.isEmpty ? "" : " · via \(route.name)")")
@@ -98,10 +98,10 @@ private struct RouteRow: View {
                 Spacer(minLength: 0)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(selected ? Theme.signGreen : Color.secondary.opacity(0.5))
+                    .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.5))
             }
             .padding(.horizontal, Theme.Space.m).padding(.vertical, Theme.Space.s + 2)
-            .background(selected ? Theme.signGreen.opacity(0.12) : .clear,
+            .background(selected ? Theme.accent.opacity(0.14) : .clear,
                         in: RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
         }
