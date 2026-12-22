@@ -85,13 +85,23 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
   - The speed-up is on by default.
   - "Export my voice pack" shares the built zip only if you tap it.
 
+### Release 1 of 3: visual redesign (2026-12-22)
+- **Built (app layer only):**
+  - `ios/App/Design/Theme.swift`: spacing, concentric continuous corners, colors and glass. iOS 26 uses `glassEffect`/`GlassEffectContainer`; iOS 17-25 uses system materials; Reduce Transparency gets opaque surfaces.
+  - `ios/App/Map/DrivingCamera.swift`: tilted 3D camera that follows heading, zooms with speed, tightens before turns and keeps the car in the lower third, with movement smoothed between GPS fixes. Panning stops following and shows Recenter.
+  - Route with an outline, round ends, a dimmed driven part and a marker at the next turn. Tappable time labels on every route in the preview. Muted map with no points of interest while driving.
+  - New search sheet (system glass, no custom background), favorites, route card, turn banner with lanes, "Then" pill, speed sign and current speed, trip bar, arrival card, recorder and settings.
+- **NavCore:** behavior unchanged. Added public initializers to `LaneInfo`, `LaneGuidance` and `SpeedLimitResult` so the app's sample data can build them.
+- **Screenshots:** `.github/workflows/screenshots.yml` runs `scripts/take_screenshots.sh`. It opens each main screen with sample data (`ios/App/Debug/Demo.swift`, debug builds only) in an iPhone 17 Pro simulator, light and dark, plus the largest text size.
+- **Decisions:**
+  - The turn banner is solid sign green, not glass, so it stays readable in sunlight.
+  - The route is blue and the brand color green, so the route doesn't blend into parks.
+  - An estimated speed limit has a dashed gray border, a "~" and the word ESTIMATE.
+- **Known issue:** GitHub's macOS machines were short on capacity on 2026-12-22, and several runs were cancelled before they started. Re-running them works eventually.
 
+## Next steps for Claude Code (in order)
 
-Steps 1-5 are done. Step 6 is deployed and 1.0.3 is released. **Next: step 7 (HUMAN GATE: test drive).**
-
-Road-data expansion (dry run only, nothing published): `measure-road-sizes.yml` measures a highways-only base and
-per-state packs for 26 areas (IL and every state east and south of it, without AR and LA). Aiden's cap for the first
-download is 500 MB. The app and `build-roads.yml` don't change until Aiden has seen the sizes.
+Steps 1-6 are done and 1.0.5 is the latest app. **Next: release 2 of 3 (tolls and travel modes), then release 3 (transit), then step 7 (HUMAN GATE: test drive).**
 
 1. **Repo.** `git init`; run `git status` and check that nothing under `voice/` except `AUDIO_SPEC.md` is staged. Then commit.
    **HUMAN GATE:** ask before `gh repo create freeman-nav --public --source . --push`.
