@@ -18,6 +18,20 @@ final class InstructionParserTests: XCTestCase {
         XCTAssertEqual(k("Make a U turn at Oak St").kind, .uTurn)
     }
 
+    /// Apple's walking wording, from real Boston walking routes (2026-12-23).
+    func testWalkingWording() {
+        XCTAssertEqual(k("Take a left").kind, .turnLeft)
+        XCTAssertEqual(k("Take a right onto Boylston St").kind, .turnRight)
+        XCTAssertEqual(k("Take a right onto Boylston St").street, "Boylston St")
+        XCTAssertEqual(k("Take a left onto Jersey St").street, "Jersey St")
+        XCTAssertEqual(k("Take a slight right turn").kind, .slightRight)
+        XCTAssertEqual(k("Take a slight left turn").kind, .slightLeft)
+        XCTAssertEqual(k("Take a sharp left").kind, .sharpLeft)
+        XCTAssertEqual(k("Walk over the bridge, Boylston St").kind, .continueStraight)
+        XCTAssertEqual(k("Proceed to the route").kind, .continueStraight)
+        XCTAssertFalse(InstructionParser.parse("Take a left", turnAngle: -80).usedAngleFallback)
+    }
+
     func testKeepExitMerge() {
         XCTAssertEqual(k("Keep left at the fork").kind, .keepLeft)
         XCTAssertEqual(k("Keep right to stay on I-93 N").kind, .keepRight)
