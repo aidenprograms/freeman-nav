@@ -31,6 +31,7 @@ shoot() {   # appearance scenario [suffix]
   xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -demo "$2" >/dev/null
   local file="$OUT/$2-$1${3:-}.png"
   sleep 18   # routes, Look Around and map tiles load from Apple
+  case "$2" in search|results|settings|recorder|take) ;; *) sleep 10 ;; esac   # screens that fetch routes
   # A blank screen (app still starting, slow machine) makes a tiny PNG: wait and take it again.
   for attempt in 1 2 3 4; do
     xcrun simctl io "$UDID" screenshot --type=png "$file" >/dev/null

@@ -155,15 +155,17 @@ struct ContentView: View {
         }
     }
 
-    /// Label spots by route index. An alternate whose label would land within 250 m of one
+    /// Label spots by route index. An alternate whose label would land too close to one
     /// already placed gets none (it's still tappable as a line and listed on the card).
     private func labelSpots() -> [Int: CLLocationCoordinate2D] {
         var placed: [Int: CLLocationCoordinate2D] = [:]
+        // "Too close" grows with the trip, since longer trips are shown zoomed out.
+        let minGap = max(300, (model.selectedRoute?.distance ?? 0) * 0.2)
         let order = [model.selectedRouteIndex] + model.routes.indices.filter { $0 != model.selectedRouteIndex }
         for i in order where model.routes.indices.contains(i) {
             guard let spot = labelSpot(for: i) else { continue }
             let p = MKMapPoint(spot)
-            if i != model.selectedRouteIndex, placed.values.contains(where: { MKMapPoint($0).distance(to: p) < 250 }) { continue }
+            if i != model.selectedRouteIndex, placed.values.contains(where: { MKMapPoint($0).distance(to: p) < minGap }) { continue }
             placed[i] = spot
         }
         return placed
