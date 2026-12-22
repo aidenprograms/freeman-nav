@@ -83,11 +83,15 @@ final class MapKitStepsTests: XCTestCase {
             let corner = route.steps[a.stepIndex].maneuverDistance
             XCTAssertLessThan(along, corner - 5, a.text)
             XCTAssertGreaterThan(along, corner - 250, "said too early: \(a.text)")
+            // Only this turn's own clause: ", then turn left" names the next turn's side.
+            let own = a.text.lowercased().components(separatedBy: ", then")[0]
             let side = route.steps[a.stepIndex].maneuver.kind.side
-            if side == .left { XCTAssertFalse(a.text.contains("right"), a.text) }
-            if side == .right { XCTAssertFalse(a.text.contains("left"), a.text) }
+            if side == .left { XCTAssertFalse(own.contains("right"), a.text) }
+            if side == .right { XCTAssertFalse(own.contains("left"), a.text) }
         }
         XCTAssertTrue(finals.contains { $0.1.text.contains("turn left onto Brookline Avenue") })
+        // Berkeley and Storrow are 60 m apart, so they're said together, sides in order.
+        XCTAssertTrue(finals.contains { $0.1.text.hasSuffix("turn right onto Berkeley Street, then turn left.") })
         XCTAssertEqual(log.offRouteCount, 0)
         XCTAssertTrue(log.arrived)
     }
