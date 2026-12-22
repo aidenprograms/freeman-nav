@@ -30,7 +30,7 @@ extension NavRoute {
     init(_ route: MKRoute) {
         let polylines = route.steps.map { $0.polyline.coordinateList.map { Coordinate($0) } }
         let texts = route.steps.map(\.instructions)
-        self = NavRoute.build(stepPolylines: polylines, instructions: texts, expectedTravelTime: route.expectedTravelTime)
+        self = NavRoute.fromMapKit(stepPolylines: polylines, instructions: texts, expectedTravelTime: route.expectedTravelTime)
     }
 }
 

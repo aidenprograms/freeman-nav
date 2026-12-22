@@ -55,13 +55,14 @@ public enum InstructionParser {
             m.kind = s == .left ? .sharpLeft : .sharpRight
         } else if let s = match(t, #"\b(slight|bear) (left|right)\b"#) {
             m.kind = s == .left ? .slightLeft : .slightRight
-        } else if let s = match(t, #"\bturn (left|right)\b"#) {
+        } else if let s = match(t, #"\b(?:turn|take a) (left|right)\b"#) {   // "Take a left" is Apple's walking wording
             m.kind = s == .left ? .turnLeft : .turnRight
         } else if let s = match(t, #"^(left|right) (onto|on|at|to)\b"#) {
             m.kind = s == .left ? .turnLeft : .turnRight
-        } else if t.hasPrefix("head ") || (isFirst && t.hasPrefix("start")) {
+        } else if t.hasPrefix("head ") || (isFirst && (t.hasPrefix("start") || t.hasPrefix("proceed to the route"))) {
             m.kind = .depart
-        } else if t.hasPrefix("continue") || t.hasPrefix("proceed") || t.contains("go straight") || t.hasPrefix("stay on") {
+        } else if t.hasPrefix("continue") || t.hasPrefix("proceed") || t.contains("go straight") || t.hasPrefix("stay on")
+                    || t.hasPrefix("walk ") {
             m.kind = .continueStraight
         }
 

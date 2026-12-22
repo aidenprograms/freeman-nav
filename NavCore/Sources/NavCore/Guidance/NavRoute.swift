@@ -33,9 +33,10 @@ public struct NavRoute: Sendable, Equatable {
     public var length: Double { polyline.length }
 
     /// Builds a route from MapKit step polylines and instruction strings.
+    /// Builds a route from steps whose polylines BEGIN at their maneuver point. For MapKit data use
+    /// `fromMapKit`, which converts MapKit's convention to this one.
     /// - Parameters:
-    ///   - stepPolylines: one coordinate list per MKRoute.Step, in order. Each step's polyline
-    ///     begins at that step's maneuver point (MapKit's convention).
+    ///   - stepPolylines: one coordinate list per step, in order, each starting at its maneuver.
     ///   - instructions: MKRoute.Step.instructions, same count.
     public static func build(stepPolylines: [[Coordinate]], instructions: [String], expectedTravelTime: Double) -> NavRoute {
         precondition(stepPolylines.count == instructions.count, "one instruction per step")
@@ -61,6 +62,22 @@ public struct NavRoute: Sendable, Equatable {
                                    usedAngleFallback: r.usedAngleFallback, sideDisagreement: r.sideDisagreement))
         }
         return NavRoute(polyline: line, steps: steps, expectedTravelTime: expectedTravelTime)
+    }
+
+    /// Builds a route from MKRoute.Step data. MapKit's convention, measured on real Boston drives and
+    /// walks (2026-12-23): each step's polyline is the road LEADING UP TO that step's maneuver, which
+    /// happens at the polyline's end. The first step is the start; the last ends at the destination.
+    /// (Until 1.0.7 the app read the steps the other way, which put each maneuver one turn early.)
+    public static func fromMapKit(stepPolylines: [[Coordinate]], instructions: [String], expectedTravelTime: Double) -> NavRoute {
+        let n = stepPolylines.count
+        guard n >= 2, n == instructions.count, let end = stepPolylines.last(where: { !$0.isEmpty })?.last else {
+            return build(stepPolylines: stepPolylines, instructions: instructions, expectedTravelTime: expectedTravelTime)
+        }
+        // Re-cut so that piece i starts at maneuver i: start -> maneuver 1, maneuver i -> maneuver i+1, then the arrival point.
+        var pieces: [[Coordinate]] = [stepPolylines[0] + stepPolylines[1]]
+        for i in 1..<(n - 1) { pieces.append(stepPolylines[i + 1]) }
+        pieces.append([end])
+        return build(stepPolylines: pieces, instructions: instructions, expectedTravelTime: expectedTravelTime)
     }
 
     /// Signed angle between the stretch before and the stretch after distance d. Positive = right.
