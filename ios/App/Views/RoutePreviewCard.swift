@@ -1,69 +1,62 @@
 import MapKit
 import SwiftUI
 
+/// The route card: where, which way, and Go.
 struct RoutePreviewCard: View {
     @Environment(AppModel.self) private var model
     @State private var showAddFavorite = false
     @State private var favoriteName = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: Theme.Space.l) {
+            HStack(alignment: .top, spacing: Theme.Space.m) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(model.destination?.name ?? "Destination").font(.title2.bold()).lineLimit(2)
+                    Text(model.destination?.name ?? "Destination").font(.title2.weight(.bold)).lineLimit(2)
                     if let addr = model.destination?.placemark.title {
                         Text(addr).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                     }
                 }
-                Spacer()
-                Button { favoriteName = model.destination?.name ?? ""; showAddFavorite = true } label: {
-                    Image(systemName: isFavorite ? "star.fill" : "star").font(.title3)
+                Spacer(minLength: 0)
+                CardIconButton(symbol: isFavorite ? "star.fill" : "star", label: isFavorite ? "In Favorites" : "Add to Favorites",
+                               tint: isFavorite ? .yellow : .primary) {
+                    favoriteName = model.destination?.name ?? ""
+                    showAddFavorite = true
                 }
                 .disabled(isFavorite)
-                Button { model.cancelPreview() } label: {
-                    Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary)
-                }
+                CardIconButton(symbol: "xmark", label: "Close") { model.cancelPreview() }
             }
 
             if let scene = model.lookAroundScene {
                 LookAroundPreview(initialScene: scene)
-                    .frame(height: 110)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .frame(height: 104)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
+                    .accessibilityLabel("Look Around preview")
             }
 
             if model.isLoadingRoutes {
-                ProgressView().frame(maxWidth: .infinity)
+                HStack(spacing: Theme.Space.s) {
+                    ProgressView()
+                    Text("Finding routes…").foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 64)
             } else {
-                ForEach(model.routes.indices, id: \.self) { i in
-                    let r = model.routes[i]
-                    Button { model.selectedRouteIndex = i } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(Format.duration(r.expectedTravelTime)).font(.title3.bold())
-                                Text("\(Format.distance(r.distance)) · \(r.name)")
-                                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                            Spacer()
-                            if i == model.selectedRouteIndex {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
-                            }
+                VStack(spacing: Theme.Space.xs) {
+                    ForEach(model.routes.indices, id: \.self) { i in
+                        RouteRow(route: model.routes[i], fastest: i == fastestIndex, selected: i == model.selectedRouteIndex) {
+                            model.selectedRouteIndex = i
                         }
-                        .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(i == model.selectedRouteIndex ? Color.blue.opacity(0.12) : Color.clear))
                     }
-                    .buttonStyle(.plain)
                 }
             }
 
             Button { model.startNavigation() } label: {
-                Text("Go").font(.title3.bold()).frame(maxWidth: .infinity).padding(.vertical, 12)
+                Label("Go", systemImage: "location.north.fill")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
+            .buttonStyle(.primary)
             .disabled(model.selectedRoute == nil)
         }
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .padding(Theme.Space.l)
+        .glassCard()
         .alert("Add to Favorites", isPresented: $showAddFavorite) {
             TextField("Name (e.g. Home)", text: $favoriteName)
             Button("Add") { addFavorite() }
@@ -71,6 +64,7 @@ struct RoutePreviewCard: View {
         }
     }
 
+    private var fastestIndex: Int? { model.routes.indices.min { model.routes[$0].expectedTravelTime < model.routes[$1].expectedTravelTime } }
     private var isFavorite: Bool { model.destination.flatMap { model.favorites.matching($0) } != nil }
 
     private func addFavorite() {
@@ -79,5 +73,60 @@ struct RoutePreviewCard: View {
         let name = favoriteName.trimmingCharacters(in: .whitespaces)
         model.favorites.add(Favorite(name: name.isEmpty ? (d.name ?? "Favorite") : name,
                                      latitude: c.latitude, longitude: c.longitude, address: d.placemark.title))
+    }
+}
+
+private struct RouteRow: View {
+    let route: MKRoute
+    let fastest: Bool
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Theme.Space.m) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
+                        Text(Format.duration(route.expectedTravelTime)).font(.title2.weight(.bold)).monospacedDigit()
+                        if fastest {
+                            Text("Fastest").font(.caption.weight(.bold)).foregroundStyle(Theme.signGreen)
+                        }
+                    }
+                    Text("Arrive \(Format.clock(Date().addingTimeInterval(route.expectedTravelTime))) · \(Format.distance(route.distance))\(route.name.isEmpty ? "" : " · via \(route.name)")")
+                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(selected ? Theme.signGreen : Color.secondary.opacity(0.5))
+            }
+            .padding(.horizontal, Theme.Space.m).padding(.vertical, Theme.Space.s + 2)
+            .background(selected ? Theme.signGreen.opacity(0.12) : .clear,
+                        in: RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Small round button inside a card: a quiet fill, never glass on glass.
+struct CardIconButton: View {
+    let symbol: String
+    let label: String
+    var tint: Color = .primary
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.bold))
+                .foregroundStyle(tint)
+                .frame(width: Theme.minTarget, height: Theme.minTarget)
+                .background(Color.primary.opacity(0.08), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }

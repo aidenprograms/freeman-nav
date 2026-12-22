@@ -4,12 +4,14 @@ public struct LaneInfo: Sendable, Equatable {
     /// OSM indications for this lane, e.g. ["through", "right"]. ["none"] when unmarked.
     public var indications: [String]
     public var recommended: Bool
+    public init(indications: [String], recommended: Bool) { self.indications = indications; self.recommended = recommended }
 }
 
 public struct LaneGuidance: Sendable, Equatable {
     /// Lanes left to right, as a driver sees them.
     public var lanes: [LaneInfo]
     public var sourceSegmentId: Int64
+    public init(lanes: [LaneInfo], sourceSegmentId: Int64) { self.lanes = lanes; self.sourceSegmentId = sourceSegmentId }
 }
 
 /// Lane guidance from OSM turn:lanes. Returns nil whenever data is missing or doesn't

@@ -5,6 +5,7 @@ public struct SpeedLimitResult: Sendable, Equatable {
     public var mph: Int
     public var source: Source
     public var segmentId: Int64
+    public init(mph: Int, source: Source, segmentId: Int64) { self.mph = mph; self.source = source; self.segmentId = segmentId }
 }
 
 /// Looks up the speed limit for the road under the car.

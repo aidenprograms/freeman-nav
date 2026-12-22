@@ -1,0 +1,44 @@
+name: Screenshots
+
+# Builds a debug app for the simulator, opens every main screen with sample data (ios/App/Debug/Demo.swift)
+# in light and dark mode, and saves the screenshots as an artifact. Publishes nothing.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ["ios/**", "scripts/take_screenshots.sh", ".github/workflows/screenshots.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: brew install xcodegen
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project FreemanNav.xcodeproj -scheme FreemanNav -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            GITHUB_REPO="${{ github.repository }}" ETA_SERVER_URL="${{ vars.ETA_SERVER_URL }}" build 2>&1 \
+            | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+      - name: Take screenshots
+        run: scripts/take_screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/FreemanNav.app shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+          retention-days: 14

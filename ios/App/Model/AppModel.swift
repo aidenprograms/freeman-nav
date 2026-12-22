@@ -25,6 +25,13 @@ final class AppModel {
     var session: NavigationSession?
     var errorMessage: String?
     var isLoadingRoutes = false
+    /// The car on the map: the latest fix (or the demo's).
+    var carLocation: CLLocation?
+    /// Search sheet height.
+    var searchDetent: PresentationDetent = .height(SearchPanel.collapsedHeight)
+    var showSettings = false
+    /// Screens pushed inside Settings (the demo opens the recorder this way).
+    var settingsPath: [SettingsPage] = []
 
     /// Pre-filled text to present after a trip link is created.
     var pendingShare: (recipients: [String], body: String)?
@@ -40,10 +47,21 @@ final class AppModel {
         location.onLocation = { [weak self] l in
             Task { @MainActor in
                 LocationServiceProxy.lastCoordinate = l.coordinate
+                #if DEBUG
+                if Demo.isRunning { return }
+                #endif
+                self?.carLocation = l
                 self?.session?.handle(location: l)
             }
         }
         location.requestPermission()
+        #if DEBUG
+        if let scenario = Demo.requested {
+            roads.load()
+            await Demo.run(scenario, model: self)
+            return
+        }
+        #endif
         roads.load()
         if roads.base == nil { await roads.downloadBase() }
     }
@@ -61,7 +79,7 @@ final class AppModel {
 
     func loadRoutes() async {
         guard let destination else { return }
-        guard let here = location.lastLocation?.coordinate else {
+        guard let here = (carLocation ?? location.lastLocation)?.coordinate else {
             errorMessage = "Waiting for your location."
             return
         }

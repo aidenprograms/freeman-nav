@@ -4,27 +4,43 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
+    @State private var driving = DrivingCamera()
+    /// While driving the camera follows the car until the user pans; Recenter brings it back.
+    @State private var following = true
+    @State private var lastFix = Date.distantPast
 
     var body: some View {
+        @Bindable var model = model
         ZStack {
             map
             switch model.phase {
             case .browsing:
                 EmptyView()
             case .preview:
-                VStack { Spacer(); RoutePreviewCard().padding(.horizontal, 12).padding(.bottom, 8) }
+                VStack {
+                    Spacer()
+                    RoutePreviewCard()
+                        .padding(.horizontal, Theme.Space.m)
+                        .padding(.bottom, Theme.Space.s)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             case .navigating:
-                if let s = model.session { NavigationOverlay(session: s) }
+                if let s = model.session {
+                    NavigationOverlay(session: s, following: following) { recenter() }
+                        .transition(.opacity)
+                }
             }
         }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: model.phase)
         .sheet(isPresented: Binding(get: { model.phase == .browsing }, set: { _ in })) {
+            // No custom background: on iOS 26 the system sheet is Liquid Glass.
             SearchPanel()
-                .presentationDetents([.height(96), .medium, .large])
+                .presentationDetents([.height(SearchPanel.collapsedHeight), .medium, .large], selection: $model.searchDetent)
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-                .presentationBackground(.regularMaterial)
-                .presentationCornerRadius(24)
                 .interactiveDismissDisabled()
+                .sheet(isPresented: $model.showSettings) { SettingsView() }
         }
         .sheet(isPresented: Binding(get: { model.pendingShare != nil }, set: { if !$0 { model.pendingShare = nil } })) {
             if let p = model.pendingShare {
@@ -36,153 +52,209 @@ struct ContentView: View {
             Button("OK", role: .cancel) {}
         } message: { Text(model.errorMessage ?? "") }
         .onChange(of: model.phase) { _, phase in
-            withAnimation {
-                switch phase {
-                case .navigating: camera = .userLocation(followsHeading: true, fallback: .automatic)
-                case .browsing: camera = .userLocation(fallback: .automatic)
-                case .preview: break
-                }
+            switch phase {
+            case .navigating:
+                driving = DrivingCamera()
+                following = true
+                follow(animated: false)
+            case .browsing:
+                withAnimation(reduceMotion ? nil : .smooth) { camera = .userLocation(fallback: .automatic) }
+            case .preview:
+                break
             }
         }
+        .onChange(of: model.carLocation) { _, _ in follow(animated: true) }
         .onChange(of: model.routes.count) { _, _ in frameRoutes() }
         .onChange(of: model.selectedRouteIndex) { _, _ in frameRoutes() }
     }
 
+    // MARK: map
+
+    private var isDriving: Bool { model.phase == .navigating }
+
     private var map: some View {
         Map(position: $camera) {
-            UserAnnotation()
-            if model.phase == .preview {
-                ForEach(model.routes.indices, id: \.self) { i in
-                    if i != model.selectedRouteIndex {
-                        MapPolyline(model.routes[i].polyline).stroke(Color.gray.opacity(0.65), lineWidth: 6)
-                    }
-                }
-                if let r = model.selectedRoute {
-                    MapPolyline(r.polyline).stroke(Color.blue, lineWidth: 8)
-                }
-            }
-            if let s = model.session {
-                MapPolyline(s.mkRoute.polyline).stroke(Color.blue, lineWidth: 9)
+            if isDriving, let s = model.session {
+                drivingContent(s)
+            } else {
+                UserAnnotation()
+                if model.phase == .preview { previewContent }
             }
             if let d = model.destination {
-                Marker(d.name ?? "Destination", coordinate: d.placemark.coordinate)
+                Marker(d.name ?? "Destination", systemImage: "flag.checkered", coordinate: d.placemark.coordinate)
+                    .tint(Theme.signGreen)
             }
         }
-        .mapStyle(.standard(elevation: .realistic, showsTraffic: true))
+        // Driving: muted colors and no points of interest, so the route and the next turn stand out.
+        .mapStyle(isDriving
+                  ? .standard(elevation: .realistic, emphasis: .muted, pointsOfInterest: .excludingAll, showsTraffic: true)
+                  : .standard(elevation: .realistic, showsTraffic: true))
         .mapControls {
-            MapUserLocationButton()
-            MapCompass()
-            MapScaleView()
+            if !isDriving {
+                MapUserLocationButton()
+                MapCompass()
+                MapPitchToggle()
+                MapScaleView()
+            }
+        }
+        .onMapCameraChange(frequency: .onEnd) { _ in
+            if isDriving && camera.positionedByUser && following {
+                withAnimation(reduceMotion ? nil : .snappy) { following = false }
+            }
         }
         .ignoresSafeArea()
     }
 
+    @MapContentBuilder
+    private func drivingContent(_ s: NavigationSession) -> some MapContent {
+        let parts = s.route.polyline.split(at: s.state.distanceAlong)
+        // Casing under the line, then the line: a clean outline with round ends and joins.
+        MapPolyline(coordinates: parts.traveled)
+            .stroke(Theme.traveled.opacity(0.7), style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
+        MapPolyline(coordinates: parts.ahead)
+            .stroke(Theme.routeCasing, style: StrokeStyle(lineWidth: 13, lineCap: .round, lineJoin: .round))
+        MapPolyline(coordinates: parts.ahead)
+            .stroke(Theme.route, style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+        if let step = s.upcomingStep, step.maneuver.kind != .arrive {
+            Annotation("Next turn", coordinate: s.route.polyline.coordinate(at: step.maneuverDistance).cl, anchor: .center) {
+                TurnMarker(kind: step.maneuver.kind)
+            }
+            .annotationTitles(.hidden)
+        }
+        if let car = carCoordinate(s) {
+            Annotation("You", coordinate: car, anchor: .center) {
+                CarPuck(rotation: carRotation)
+            }
+            .annotationTitles(.hidden)
+        }
+    }
+
+    @MapContentBuilder
+    private var previewContent: some MapContent {
+        ForEach(model.routes.indices, id: \.self) { i in
+            if i != model.selectedRouteIndex {
+                MapPolyline(model.routes[i].polyline)
+                    .stroke(Theme.alternate, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+            }
+        }
+        if let r = model.selectedRoute {
+            MapPolyline(r.polyline).stroke(Theme.routeCasing, style: StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round))
+            MapPolyline(r.polyline).stroke(Theme.route, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
+        }
+        // Every route gets a time label on the map; tapping one picks it.
+        ForEach(model.routes.indices, id: \.self) { i in
+            let coords = model.routes[i].polyline.coordinateList
+            if !coords.isEmpty {
+                Annotation(Format.duration(model.routes[i].expectedTravelTime), coordinate: coords[coords.count * (i + 2) / (model.routes.count + 3)], anchor: .bottom) {
+                    RouteTimeLabel(time: model.routes[i].expectedTravelTime, selected: i == model.selectedRouteIndex) {
+                        model.selectedRouteIndex = i
+                    }
+                }
+                .annotationTitles(.hidden)
+            }
+        }
+    }
+
+    /// Snapped to the route while on it, so the arrow rides the line instead of jittering beside it.
+    private func carCoordinate(_ s: NavigationSession) -> CLLocationCoordinate2D? {
+        if let p = s.state.snapped, !s.state.isOffRoute { return p.cl }
+        return model.carLocation?.coordinate
+    }
+
+    /// The arrow turns with the car; the map turns with the camera, so the difference is what shows.
+    private var carRotation: Double {
+        guard let c = model.carLocation?.course, c >= 0 else { return 0 }
+        return following ? Geo.angleDiff(from: driving.heading ?? c, to: c) : c - (camera.camera?.heading ?? 0)
+    }
+
+    // MARK: camera
+
+    private func follow(animated: Bool) {
+        guard isDriving, following, let s = model.session, let car = carCoordinate(s) else { return }
+        let l = model.carLocation
+        let pose = driving.pose(car: car, speed: max(0, l?.speed ?? 0), course: (l?.course ?? -1) >= 0 ? l?.course : nil,
+                                toManeuver: s.upcomingStep == nil ? nil : s.state.distanceToManeuver)
+        let next = MapCameraPosition.camera(MapCamera(centerCoordinate: pose.center, distance: pose.distance, heading: pose.heading, pitch: pose.pitch))
+        // Glide across the gap until the next fix, so the map moves continuously instead of jumping each second.
+        let gap = min(1.2, max(0.2, Date().timeIntervalSince(lastFix)))
+        lastFix = Date()
+        if animated && !reduceMotion {
+            withAnimation(.linear(duration: gap)) { camera = next }
+        } else {
+            camera = next
+        }
+    }
+
+    private func recenter() {
+        withAnimation(reduceMotion ? nil : .snappy) { following = true }
+        follow(animated: !reduceMotion)
+    }
+
     private func frameRoutes() {
-        guard model.phase == .preview, let r = model.selectedRoute else { return }
-        let rect = r.polyline.boundingMapRect
-        let padded = rect.insetBy(dx: -rect.size.width * 0.25, dy: -rect.size.height * 0.6)
-        withAnimation { camera = .rect(padded) }
+        guard model.phase == .preview, !model.routes.isEmpty else { return }
+        let rect = model.routes.map(\.polyline.boundingMapRect).reduce(MKMapRect.null) { $0.union($1) }
+        // Room for the route card below and the labels around the line.
+        let padded = rect.insetBy(dx: -rect.size.width * 0.2, dy: -rect.size.height * 0.25)
+        let shifted = MKMapRect(x: padded.origin.x, y: padded.origin.y + padded.size.height * 0.35, width: padded.size.width, height: padded.size.height * 1.7)
+        withAnimation(reduceMotion ? nil : .smooth) { camera = .rect(shifted) }
     }
 }
 
-// MARK: - Search
+// MARK: map pieces
 
-struct SearchPanel: View {
-    @Environment(AppModel.self) private var model
-    @State private var showSettings = false
-    @FocusState private var focused: Bool
+/// The car: a white-edged arrow in the route color, Apple Maps style but in our own blue.
+struct CarPuck: View {
+    var rotation: Double
+    @ScaledMetric private var size: CGFloat = 30
 
     var body: some View {
-        let search = model.search
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Search Maps", text: Binding(get: { search.query }, set: { search.setQuery($0) }))
-                        .focused($focused)
-                        .submitLabel(.search)
-                        .onSubmit { Task { await submitSearch() } }
-                    if !search.query.isEmpty {
-                        Button { search.setQuery("") } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                    }
-                }
-                .padding(10)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                Button { showSettings = true } label: {
-                    Image(systemName: "gearshape.fill").font(.title3).foregroundStyle(.secondary)
-                }
-            }
-            .padding(.top, 16)
-
-            if search.query.isEmpty {
-                FavoritesRow()
-            } else {
-                List(search.completions, id: \.self) { c in
-                    Button {
-                        Task {
-                            focused = false
-                            if let item = try? await model.search.resolve(c) { await model.choose(item) }
-                        }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(c.title).foregroundStyle(.primary)
-                            if !c.subtitle.isEmpty { Text(c.subtitle).font(.footnote).foregroundStyle(.secondary) }
-                        }
-                    }
-                }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
-            }
-            Spacer(minLength: 0)
+        ZStack {
+            Circle().fill(.white).frame(width: size + 10, height: size + 10)
+                .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
+            Image(systemName: "location.north.fill")
+                .font(.system(size: size * 0.62, weight: .bold))
+                .foregroundStyle(Theme.route)
+                .rotationEffect(.degrees(rotation))
         }
-        .padding(.horizontal, 16)
-        .onAppear {
-            if let c = model.location.lastLocation?.coordinate { model.search.setRegion(around: c) }
-        }
-        .sheet(isPresented: $showSettings) { SettingsView() }
-    }
-
-    private func submitSearch() async {
-        let items = (try? await model.search.search(model.search.query, near: model.location.lastLocation?.coordinate)) ?? []
-        if let first = items.first { await model.choose(first) }
+        .accessibilityLabel("Your position")
     }
 }
 
-struct FavoritesRow: View {
-    @Environment(AppModel.self) private var model
+/// The next maneuver, marked on the line itself.
+struct TurnMarker: View {
+    let kind: ManeuverKind
+    var body: some View {
+        Image(systemName: kind.symbolName)
+            .font(.system(size: 15, weight: .heavy))
+            .foregroundStyle(.white)
+            .frame(width: 32, height: 32)
+            .background(Theme.signGreen, in: Circle())
+            .overlay(Circle().stroke(.white, lineWidth: 3))
+            .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+            .accessibilityLabel("Next turn")
+    }
+}
+
+/// "14 min" on each route in the preview. The chosen one is filled.
+struct RouteTimeLabel: View {
+    let time: TimeInterval
+    let selected: Bool
+    let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Favorites").font(.headline)
-            if model.favorites.items.isEmpty {
-                Text("Star a place from its route card to add it here.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 14) {
-                        ForEach(model.favorites.items) { f in
-                            Button { Task { await model.choose(f.mapItem) } } label: {
-                                VStack(spacing: 6) {
-                                    Image(systemName: icon(for: f.name))
-                                        .font(.title2)
-                                        .frame(width: 56, height: 56)
-                                        .background(Circle().fill(Color.blue.opacity(0.15)))
-                                    Text(f.name).font(.caption).lineLimit(1).frame(maxWidth: 70)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
+        Button(action: action) {
+            Text(Format.duration(time))
+                .font(.subheadline.weight(.bold)).monospacedDigit()
+                .foregroundStyle(selected ? .white : .primary)
+                .padding(.horizontal, Theme.Space.m).padding(.vertical, Theme.Space.s)
+                .frame(minHeight: Theme.minTarget)
+                .background(selected ? AnyShapeStyle(Theme.route) : AnyShapeStyle(.regularMaterial), in: Capsule())
+                .overlay(Capsule().stroke(.white.opacity(selected ? 0.9 : 0.5), lineWidth: 1.5))
+                .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
+                .contentShape(Capsule())
         }
-    }
-
-    private func icon(for name: String) -> String {
-        let n = name.lowercased()
-        if n.contains("home") { return "house.fill" }
-        if n.contains("work") || n.contains("office") { return "briefcase.fill" }
-        if n.contains("school") || n.contains("class") { return "graduationcap.fill" }
-        return "star.fill"
+        .buttonStyle(.plain)
+        .accessibilityLabel("Route, \(Format.duration(time))")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

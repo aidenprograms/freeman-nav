@@ -8,6 +8,7 @@ struct FreemanNavApp: App {
         WindowGroup {
             ContentView()
                 .environment(model)
+                .tint(Theme.signGreen)
                 .task { await model.onLaunch() }
         }
     }

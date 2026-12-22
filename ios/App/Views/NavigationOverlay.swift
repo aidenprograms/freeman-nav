@@ -1,74 +1,144 @@
 import NavCore
 import SwiftUI
 
+/// Everything on top of the map while driving.
 struct NavigationOverlay: View {
     @Environment(AppModel.self) private var model
     let session: NavigationSession
+    let following: Bool
+    let recenter: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Theme.Space.s) {
             ManeuverBanner(session: session)
-                .padding(.horizontal, 10)
-                .padding(.top, 4)
             if session.isRerouting {
                 Label("Rerouting…", systemImage: "arrow.triangle.2.circlepath")
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.regularMaterial, in: Capsule())
-                    .padding(.top, 8)
+                    .font(.headline)
+                    .padding(.horizontal, Theme.Space.l).frame(minHeight: Theme.minTarget)
+                    .glassSurface(in: Capsule())
+                    .transition(.opacity)
+            } else if let then = session.thenManeuver {
+                Label { Text("Then") } icon: { Image(systemName: then.symbolName) }
+                    .font(.headline)
+                    .padding(.horizontal, Theme.Space.l).frame(minHeight: Theme.minTarget)
+                    .glassSurface(in: Capsule())
+                    .accessibilityLabel("Then \(then.spokenName)")
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             Spacer()
-            HStack(alignment: .bottom) {
-                SpeedLimitSign(result: session.speedLimit, currentMph: session.currentSpeedMph)
+            HStack(alignment: .bottom, spacing: Theme.Space.m) {
+                SpeedCluster(result: session.speedLimit, currentMph: session.currentSpeedMph)
                 Spacer()
+                if !following {
+                    Button(action: recenter) {
+                        Label("Recenter", systemImage: "location.north.line.fill")
+                            .font(.headline)
+                            .padding(.horizontal, Theme.Space.l).frame(minHeight: Theme.drivingTarget)
+                    }
+                    .buttonStyle(.plain)
+                    .glassSurface(in: Capsule(), interactive: true)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+                }
             }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 10)
             if session.hasArrived {
                 ArrivedCard(name: session.destinationName) { model.endNavigation() }
-                    .padding(.horizontal, 12).padding(.bottom, 8)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
                 TripBar(session: session)
-                    .padding(.horizontal, 12).padding(.bottom, 8)
             }
+        }
+        .padding(.horizontal, Theme.Space.m)
+        .padding(.bottom, Theme.Space.xs)
+        .animation(.smooth(duration: 0.3), value: following)
+        .animation(.smooth(duration: 0.3), value: session.isRerouting)
+        .animation(.smooth(duration: 0.4), value: session.hasArrived)
+    }
+}
+
+extension NavigationSession {
+    /// The maneuver right after the next one, when it comes so soon that the driver should know now.
+    var thenManeuver: ManeuverKind? {
+        let i = state.upcomingStep
+        guard route.steps.indices.contains(i + 1), let next = upcomingStep else { return nil }
+        let after = route.steps[i + 1]
+        guard after.maneuver.kind != .arrive, after.maneuverDistance - next.maneuverDistance < 300 else { return nil }
+        return after.maneuver.kind
+    }
+}
+
+extension ManeuverKind {
+    var spokenName: String {
+        switch self {
+        case .turnLeft: return "turn left"
+        case .turnRight: return "turn right"
+        case .sharpLeft: return "sharp left"
+        case .sharpRight: return "sharp right"
+        case .slightLeft: return "bear left"
+        case .slightRight: return "bear right"
+        case .keepLeft: return "keep left"
+        case .keepRight: return "keep right"
+        case .exitLeft: return "exit left"
+        case .exitRight: return "exit right"
+        case .exit: return "take the exit"
+        case .uTurn: return "U-turn"
+        case .merge: return "merge"
+        case .roundabout: return "roundabout"
+        case .arrive: return "arrive"
+        case .depart, .continueStraight, .unknown: return "continue"
         }
     }
 }
 
+/// The next turn, readable at a glance: solid sign green (glass would wash out in sunlight),
+/// a big arrow, the distance, the street, and lanes when OpenStreetMap has them.
 struct ManeuverBanner: View {
     let session: NavigationSession
+    @ScaledMetric(relativeTo: .largeTitle) private var arrow: CGFloat = 50
 
     var body: some View {
         if let step = session.upcomingStep {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 14) {
+            VStack(spacing: 0) {
+                HStack(alignment: .center, spacing: Theme.Space.l) {
                     Image(systemName: step.maneuver.kind.symbolName)
-                        .font(.system(size: 44, weight: .bold))
-                        .frame(width: 60)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .font(.system(size: arrow, weight: .bold))
+                        .frame(minWidth: arrow + 8)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(Format.distance(session.state.distanceToManeuver))
-                            .font(.system(size: 34, weight: .bold, design: .rounded))
+                            .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
                         Text(title(for: step))
-                            .font(.title3.weight(.semibold))
+                            .font(.title2.weight(.semibold))
                             .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(0.75)
                     }
                     Spacer(minLength: 0)
                 }
+                .padding(.horizontal, Theme.Space.l + 2)
+                .padding(.vertical, Theme.Space.l)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("In \(Format.distance(session.state.distanceToManeuver)), \(step.maneuver.kind.spokenName), \(title(for: step))")
+                .accessibilityAddTraits(.updatesFrequently)
+
                 if let lanes = session.upcomingLanes {
                     LaneStrip(guidance: lanes)
+                        .padding(.vertical, Theme.Space.s + 2)
+                        .frame(maxWidth: .infinity)
+                        .background(Theme.signGreenDeep)
                 }
             }
             .foregroundStyle(.white)
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: 22).fill(Color(red: 0.06, green: 0.32, blue: 0.20)))
-            .shadow(radius: 8, y: 4)
+            .background(Theme.signGreen)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card - 4, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card - 4, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 1))
+            .shadow(color: .black.opacity(0.25), radius: 14, y: 6)
         }
     }
 
     private func title(for step: RouteStep) -> String {
         let m = step.maneuver
-        if m.kind == .arrive { return "Arrive at \(session.destinationName)" }
+        if m.kind == .arrive { return session.destinationName }
         if let s = m.street { return StreetNormalizer.displayCase(StreetNormalizer.normalize(s)) }
         if let n = m.exitNumber { return "Exit \(n)" + (m.toward.map { " toward \($0)" } ?? "") }
         if let t = m.toward { return "Toward \(t)" }
@@ -76,25 +146,28 @@ struct ManeuverBanner: View {
     }
 }
 
-/// Lane arrows, lit where the lane is a good choice. Only shown when OSM has lane data.
+/// Lane arrows, lit where the lane is a good choice. Only shown when OSM has lane data: no data, no lanes.
 struct LaneStrip: View {
     let guidance: LaneGuidance
+    @ScaledMetric private var cell: CGFloat = 40
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Array(guidance.lanes.enumerated()), id: \.offset) { _, lane in
+        HStack(spacing: 0) {
+            ForEach(Array(guidance.lanes.enumerated()), id: \.offset) { i, lane in
+                if i > 0 {
+                    Rectangle().fill(.white.opacity(0.35)).frame(width: 1.5, height: cell * 0.7)
+                }
                 ZStack {
                     ForEach(lane.indications, id: \.self) { ind in
-                        Image(systemName: symbol(ind)).font(.title3.weight(.bold))
+                        Image(systemName: symbol(ind)).font(.system(size: cell * 0.55, weight: .bold))
                     }
                 }
-                .frame(width: 38, height: 38)
-                .foregroundStyle(lane.recommended ? Color.white : Color.white.opacity(0.32))
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(lane.recommended ? 0.25 : 0.12)))
+                .frame(width: cell, height: cell)
+                .foregroundStyle(lane.recommended ? Color.white : Color.white.opacity(0.3))
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Use lanes \(guidance.lanes.enumerated().filter { $0.element.recommended }.map { String($0.offset + 1) }.joined(separator: ", ")) from the left")
+        .accessibilityLabel("Use lane \(guidance.lanes.enumerated().filter { $0.element.recommended }.map { String($0.offset + 1) }.joined(separator: " or ")) of \(guidance.lanes.count), counting from the left")
     }
 
     private func symbol(_ ind: String) -> String {
@@ -109,29 +182,72 @@ struct LaneStrip: View {
     }
 }
 
-/// US-style speed limit sign. Gray with "~" when the limit is an estimate from road type.
-struct SpeedLimitSign: View {
+/// Speed limit sign plus the current speed. An estimated limit is gray, has a "~" and says "estimate".
+struct SpeedCluster: View {
     let result: SpeedLimitResult?
     let currentMph: Double
 
     var body: some View {
-        if let r = result {
-            let estimated = r.source == .estimated
-            let over = !estimated && currentMph > Double(r.mph) + 5
-            VStack(spacing: 0) {
-                Text("SPEED").font(.system(size: 9, weight: .heavy))
-                Text("LIMIT").font(.system(size: 9, weight: .heavy))
-                Text(estimated ? "~\(r.mph)" : "\(r.mph)")
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
-                    .minimumScaleFactor(0.6)
-            }
-            .foregroundStyle(estimated ? Color.secondary : (over ? Color.red : Color.black))
-            .frame(width: 58, height: 74)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(over ? Color.red : Color.black.opacity(estimated ? 0.3 : 1), lineWidth: 2.5).padding(3))
-            .shadow(radius: 3)
-            .accessibilityLabel(estimated ? "Estimated speed limit \(r.mph)" : "Speed limit \(r.mph)")
+        HStack(alignment: .bottom, spacing: Theme.Space.s) {
+            if let r = result { SpeedLimitSign(result: r, currentMph: currentMph) }
+            CurrentSpeed(mph: currentMph, over: isOver)
         }
+    }
+
+    private var isOver: Bool {
+        guard let r = result, r.source == .posted else { return false }
+        return currentMph > Double(r.mph) + 5
+    }
+}
+
+struct SpeedLimitSign: View {
+    let result: SpeedLimitResult
+    let currentMph: Double
+    @ScaledMetric private var width: CGFloat = 60
+
+    var body: some View {
+        let estimated = result.source == .estimated
+        VStack(spacing: 0) {
+            Text("SPEED\nLIMIT").font(.system(size: width * 0.15, weight: .heavy)).multilineTextAlignment(.center).lineSpacing(-2)
+            Text(estimated ? "~\(result.mph)" : "\(result.mph)")
+                .font(.system(size: width * 0.5, weight: .heavy, design: .rounded))
+                .monospacedDigit()
+                .minimumScaleFactor(0.6)
+            if estimated {
+                Text("ESTIMATE").font(.system(size: width * 0.12, weight: .heavy))
+            }
+        }
+        .foregroundStyle(estimated ? Color(white: 0.4) : .black)
+        .padding(.vertical, width * 0.08)
+        .frame(width: width)
+        .background(.white, in: RoundedRectangle(cornerRadius: width * 0.14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: width * 0.1, style: .continuous)
+            .strokeBorder(estimated ? Color(white: 0.55) : .black, style: StrokeStyle(lineWidth: 2.5, dash: estimated ? [5, 3] : []))
+            .padding(3))
+        .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(estimated ? "Estimated speed limit, about \(result.mph)" : "Speed limit \(result.mph)")
+    }
+}
+
+struct CurrentSpeed: View {
+    let mph: Double
+    let over: Bool
+    @ScaledMetric private var size: CGFloat = 64
+
+    var body: some View {
+        VStack(spacing: -2) {
+            Text("\(Int(mph.rounded()))")
+                .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            Text("mph").font(.caption2.weight(.semibold)).foregroundStyle(over ? .white : .secondary)
+        }
+        .foregroundStyle(over ? .white : .primary)
+        .frame(width: size, height: size)
+        .glassSurface(in: Circle(), tint: over ? .red : nil)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(Int(mph.rounded())) miles per hour\(over ? ", over the limit" : "")")
     }
 }
 
@@ -140,32 +256,38 @@ struct TripBar: View {
     let session: NavigationSession
 
     var body: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Format.clock(session.arrivalDate)).font(.title2.bold())
-                Text("arrival").font(.caption).foregroundStyle(.secondary)
+        HStack(spacing: Theme.Space.l) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(Format.clock(session.arrivalDate))
+                    .font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                Text("\(Format.duration(session.state.remainingTime)) · \(Format.distance(session.state.remainingDistance))")
+                    .font(.subheadline.weight(.medium)).foregroundStyle(.secondary).monospacedDigit()
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Format.duration(session.state.remainingTime)).font(.title3.weight(.semibold))
-                Text(Format.distance(session.state.remainingDistance)).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left")
+            Spacer(minLength: 0)
             if model.share.isAvailable {
                 Button { Task { await model.shareETA() } } label: {
-                    Image(systemName: "square.and.arrow.up").font(.title3)
+                    Image(systemName: "person.wave.2.fill")
+                        .font(.title3.weight(.semibold))
+                        .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
+                        .background(Color.primary.opacity(0.08), in: Circle())
                 }
-                .buttonStyle(.bordered)
-                .clipShape(Circle())
+                .buttonStyle(.plain)
                 .accessibilityLabel("Share ETA")
             }
             Button(role: .destructive) { model.endNavigation() } label: {
-                Text("End").bold().padding(.horizontal, 6)
+                Text("End")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(minWidth: 84, minHeight: Theme.drivingTarget)
+                    .background(Color.red, in: Capsule())
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.red)
+            .buttonStyle(.plain)
+            .accessibilityLabel("End route")
         }
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .padding(.leading, Theme.Space.xl).padding(.trailing, Theme.Space.m).padding(.vertical, Theme.Space.m)
+        .glassCard()
     }
 }
 
@@ -174,14 +296,22 @@ struct ArrivedCard: View {
     let onDone: () -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 44)).foregroundStyle(.green)
-            Text("You've arrived").font(.title2.bold())
-            Text(name).foregroundStyle(.secondary)
-            Button("Done", action: onDone).buttonStyle(.borderedProminent).padding(.top, 4)
+        VStack(spacing: Theme.Space.m) {
+            Image(systemName: "flag.checkered")
+                .font(.title.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 64, height: 64)
+                .background(Theme.signGreen, in: Circle())
+                .accessibilityHidden(true)
+            VStack(spacing: 2) {
+                Text("You've arrived").font(.title2.weight(.bold))
+                Text(name).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            .accessibilityElement(children: .combine)
+            Button("Done", action: onDone).buttonStyle(.primary)
         }
+        .padding(Theme.Space.xl)
         .frame(maxWidth: .infinity)
-        .padding(20)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .glassCard()
     }
 }

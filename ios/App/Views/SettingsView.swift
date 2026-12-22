@@ -2,13 +2,19 @@ import NavCore
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Screens inside Settings.
+enum SettingsPage: Hashable {
+    case recorder, take(String), sideCheck
+}
+
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @AppStorage("speedChime") private var speedChime = false
 
     var body: some View {
-        NavigationStack {
+        @Bindable var model = model
+        NavigationStack(path: $model.settingsPath) {
             Form {
                 VoiceSection(pack: model.voicePack, isNavigating: model.session != nil)
 
@@ -42,6 +48,13 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .navigationDestination(for: SettingsPage.self) { page in
+                switch page {
+                case .recorder: RecorderView(store: model.voicePack)
+                case .take(let key): TakeView(rec: model.voicePack.recorder, key: key)
+                case .sideCheck: SideCheckView(rec: model.voicePack.recorder)
+                }
+            }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
@@ -75,7 +88,7 @@ private struct VoiceSection: View {
             if pack.manifest != nil {
                 Button("Remove voice pack", role: .destructive) { pack.remove() }.disabled(pack.isImporting)
             }
-            NavigationLink("Record a voice pack") { RecorderView(store: pack) }
+            NavigationLink(value: SettingsPage.recorder) { Label("Record a voice pack", systemImage: "mic.fill") }
                 .disabled(isNavigating)
             Picker("Street names", selection: Binding(get: { pack.streetNames }, set: { pack.streetNames = $0 })) {
                 Text("iPhone voice").tag(StreetNameVoice.iPhoneVoice)

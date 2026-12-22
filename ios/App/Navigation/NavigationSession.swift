@@ -38,6 +38,16 @@ final class NavigationSession {
         computeLanes()
     }
 
+    #if DEBUG
+    /// Sample data for screenshots (Demo.swift). Never in release builds.
+    func demo(lanes: LaneGuidance?, limit: SpeedLimitResult?, mph: Double, arrived: Bool = false) {
+        if let lanes { self.lanes[state.upcomingStep] = lanes }
+        speedLimit = limit
+        currentSpeedMph = mph
+        hasArrived = arrived
+    }
+    #endif
+
     // MARK: derived state for the UI
 
     var state: GuidanceState { engine.state }
