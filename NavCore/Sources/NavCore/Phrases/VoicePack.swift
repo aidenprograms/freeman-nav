@@ -38,42 +38,69 @@ public struct VoicePackManifest: Codable, Sendable, Equatable {
     public var missingFixed: [PhraseToken] { PhraseBank.allFixedTokens.filter { clips[$0.key] == nil } }
     public var streetCount: Int { clips.keys.reduce(0) { $0 + ($1.hasPrefix("street:") ? 1 : 0) } }
 
-    /// The clips to play for an utterance, or nil if the iPhone voice must say the whole sentence.
-    /// A street without a clip is left out together with its "onto"/"toward", so voices never mix.
-    public func plan(for u: Utterance) -> VoicePlan? {
+    /// The parts to play for an utterance, or nil if the iPhone voice must say the whole sentence.
+    /// A street without a clip is said by the iPhone voice, or left out together with its "onto"/"toward".
+    public func plan(for u: Utterance, streets: StreetNameVoice = .iPhoneVoice) -> VoicePlan? {
         var kept: [PhraseToken] = [], dropped: [String] = []
         for t in u.tokens where !t.text.isEmpty {
-            if case .street(let name) = t, clips[t.key] == nil {
+            if case .street(let name) = t, clips[t.key] == nil, streets == .leaveOut {
                 dropped.append(name)
                 if case .connector(let c)? = kept.last, c != "then" { kept.removeLast() }
             } else {
                 kept.append(t)
             }
         }
-        let found = kept.compactMap { clips[$0.key] }
-        guard !kept.isEmpty, found.count == kept.count else { return nil }
-        return VoicePlan(keys: kept.map(\.key), clips: found, droppedStreets: dropped)
+        var parts: [VoicePlan.Part] = []
+        for t in kept {
+            if let c = clips[t.key] { parts.append(.clip(c)) }
+            else if case .street = t { parts.append(.spoken(t.text)) }
+            else { return nil }
+        }
+        guard !parts.isEmpty else { return nil }
+        return VoicePlan(keys: kept.map(\.key), parts: parts, droppedStreets: dropped)
     }
 }
 
+/// Who says a street name that has no clip in the pack.
+public enum StreetNameVoice: String, Sendable, CaseIterable {
+    case iPhoneVoice, leaveOut
+}
+
 public struct VoicePlan: Sendable, Equatable {
-    /// Silence between clips, in seconds.
+    /// Silence between parts, in seconds.
     public static let gap = 0.06
 
+    public enum Part: Sendable, Equatable {
+        case clip(VoicePackManifest.Clip)
+        /// Said by the iPhone voice: a street name the pack has no clip for.
+        case spoken(String)
+
+        public var estimatedDuration: Double {
+            switch self {
+            case .clip(let c): return c.duration
+            case .spoken(let text):
+                let words = text.split(whereSeparator: { $0 == " " }).count
+                return 0.25 + Double(words) * DefaultDurationEstimator().secondsPerWord
+            }
+        }
+    }
+
     public var keys: [String]
-    public var clips: [VoicePackManifest.Clip]
+    public var parts: [Part]
     public var droppedStreets: [String]
 
-    public var duration: Double { clips.reduce(0) { $0 + $1.duration } + Self.gap * Double(max(0, clips.count - 1)) }
+    public var clips: [VoicePackManifest.Clip] { parts.compactMap { if case .clip(let c) = $0 { return c } else { return nil } } }
+    public var duration: Double { parts.reduce(0) { $0 + $1.estimatedDuration } + Self.gap * Double(max(0, parts.count - 1)) }
 }
 
 /// Announcement timing from the pack's real clip lengths; estimates only what the iPhone voice will say.
 public struct VoicePackDurationEstimator: ClipDurationEstimating {
     public var manifest: VoicePackManifest
+    public var streets: StreetNameVoice
     public var fallback = DefaultDurationEstimator()
-    public init(manifest: VoicePackManifest) { self.manifest = manifest }
+    public init(manifest: VoicePackManifest, streets: StreetNameVoice = .iPhoneVoice) { self.manifest = manifest; self.streets = streets }
 
     public func duration(of u: Utterance) -> Double {
-        manifest.plan(for: u)?.duration ?? fallback.duration(of: u)
+        manifest.plan(for: u, streets: streets)?.duration ?? fallback.duration(of: u)
     }
 }

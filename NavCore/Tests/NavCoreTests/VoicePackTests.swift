@@ -25,15 +25,30 @@ final class VoicePackTests: XCTestCase {
         XCTAssertEqual(VoicePackDurationEstimator(manifest: pack(seconds: 0.7)).duration(of: u), 4 * 0.7 + 3 * 0.06, accuracy: 1e-9)
     }
 
+    func testMissingStreetIsSaidByTheIPhoneVoiceByDefault() {
+        let m = Maneuver(kind: .turnLeft, street: "Elm St")
+        let plan = pack(seconds: 0.5).plan(for: PhraseComposer.utterance(distance: .ft500, maneuver: m, then: Maneuver(kind: .turnRight)))!
+        XCTAssertEqual(plan.keys, ["dist.ft500", "man.turn_left", "conn.onto", "street:elm street", "conn.then", "man.turn_right"])
+        let clip = VoicePlan.Part.clip(.init(file: "x", duration: 0.5))
+        XCTAssertEqual(plan.parts.map { if case .spoken(let t) = $0 { return t } else { return "clip" } },
+                       ["clip", "clip", "clip", "Elm Street", "clip", "clip"])
+        XCTAssertEqual(plan.droppedStreets, [])
+        XCTAssertEqual(plan.duration, 5 * clip.estimatedDuration + VoicePlan.Part.spoken("Elm Street").estimatedDuration + 5 * VoicePlan.gap, accuracy: 1e-9)
+        XCTAssertGreaterThan(VoicePackDurationEstimator(manifest: pack()).duration(of: PhraseComposer.utterance(distance: .ft500, maneuver: m)),
+                             VoicePackDurationEstimator(manifest: pack(), streets: .leaveOut).duration(of: PhraseComposer.utterance(distance: .ft500, maneuver: m)))
+        // A street the pack has is always its own clip.
+        XCTAssertFalse(pack().plan(for: PhraseComposer.utterance(distance: nil, maneuver: left))!.parts.contains(.spoken("Massachusetts Avenue")))
+    }
+
     func testMissingStreetIsLeftOutWithItsConnector() {
         let m = Maneuver(kind: .turnLeft, street: "Elm St")
-        let plan = pack().plan(for: PhraseComposer.utterance(distance: .ft500, maneuver: m, then: Maneuver(kind: .turnRight)))
+        let plan = pack().plan(for: PhraseComposer.utterance(distance: .ft500, maneuver: m, then: Maneuver(kind: .turnRight)), streets: .leaveOut)
         XCTAssertEqual(plan?.keys, ["dist.ft500", "man.turn_left", "conn.then", "man.turn_right"])
         XCTAssertEqual(plan?.droppedStreets, ["elm street"])
-        let toward = pack().plan(for: PhraseComposer.utterance(distance: nil, maneuver: Maneuver(kind: .keepLeft, toward: "Salem")))
+        let toward = pack().plan(for: PhraseComposer.utterance(distance: nil, maneuver: Maneuver(kind: .keepLeft, toward: "Salem")), streets: .leaveOut)
         XCTAssertEqual(toward?.keys, ["man.keep_left"])
         // "onto" isn't needed once the street is gone, so its absence doesn't matter either.
-        XCTAssertEqual(pack(without: ["conn.onto"]).plan(for: PhraseComposer.utterance(distance: nil, maneuver: m))?.keys, ["man.turn_left"])
+        XCTAssertEqual(pack(without: ["conn.onto"]).plan(for: PhraseComposer.utterance(distance: nil, maneuver: m), streets: .leaveOut)?.keys, ["man.turn_left"])
     }
 
     func testMissingFixedPhraseUsesIPhoneVoiceForWholeSentence() {
