@@ -16,6 +16,12 @@ final class NavigationSession {
     private(set) var isRerouting = false
     private(set) var hasArrived = false
     private(set) var currentSpeedMph: Double = 0
+    /// On foot: walking guidance, no lanes, no speed limits, no speed.
+    let walking: Bool
+    /// The trip's Avoid Tolls choice; reroutes keep it.
+    let avoidTolls: Bool
+    /// The driver asked to avoid tolls but the current route has them (no toll-free way found).
+    private(set) var tollWarning = false
 
     @ObservationIgnored private let narrator: Narrator
     @ObservationIgnored private let roads: RoadSource?
@@ -27,13 +33,18 @@ final class NavigationSession {
     @ObservationIgnored private var clockStart = Date()
     @ObservationIgnored var speedChimeEnabled = false
 
-    init(route: MKRoute, destination: MKMapItem, narrator: Narrator, roads: RoadSource?, share: ShareETAService) {
+    init(route: MKRoute, destination: MKMapItem, narrator: Narrator, roads: RoadSource?, share: ShareETAService,
+         walking: Bool = false, avoidTolls: Bool = false) {
+        self.walking = walking
+        self.avoidTolls = avoidTolls
+        self.tollWarning = avoidTolls && route.hasTolls
         self.mkRoute = route
         self.destination = destination
         self.narrator = narrator
-        self.roads = roads
+        self.roads = walking ? nil : roads
         self.share = share
-        self.engine = GuidanceEngine(route: NavRoute(route), estimator: narrator.durationEstimator)
+        self.engine = GuidanceEngine(route: NavRoute(route), config: walking ? .walking : GuidanceConfig(),
+                                     estimator: narrator.durationEstimator)
         logRoute(engine.route)
         computeLanes()
     }
@@ -114,8 +125,10 @@ final class NavigationSession {
         isRerouting = true
         defer { isRerouting = false }
         do {
-            guard let r = try await RouteService.routes(from: here, to: destination, alternates: false).first else { return }
+            guard let r = try await RouteService.routes(from: here, to: destination, type: transportType,
+                                                         avoidTolls: avoidTolls, alternates: false).first else { return }
             mkRoute = r
+            tollWarning = avoidTolls && r.hasTolls
             engine.replaceRoute(NavRoute(r), at: clock)
             logRoute(engine.route)
             computeLanes()
@@ -124,11 +137,13 @@ final class NavigationSession {
         }
     }
 
+    private var transportType: MKDirectionsTransportType { walking ? .walking : .automobile }
+
     private func refreshETAIfNeeded(from c: CLLocationCoordinate2D) {
         guard Date().timeIntervalSince(lastETARefresh) > 120 else { return }
         lastETARefresh = Date()
         Task {
-            if let t = try? await RouteService.eta(from: c, to: destination) { engine.updateRemainingTime(t) }
+            if let t = try? await RouteService.eta(from: c, to: destination, type: transportType) { engine.updateRemainingTime(t) }
         }
     }
 

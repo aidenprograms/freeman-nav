@@ -24,7 +24,8 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     }
 
     /// Switch to navigation mode: best accuracy, every fix, keep running in the background.
-    func beginNavigation() {
+    func beginNavigation(walking: Bool = false) {
+        manager.activityType = walking ? .fitness : .automotiveNavigation
         if manager.authorizationStatus == .authorizedWhenInUse { manager.requestAlwaysAuthorization() }
         manager.desiredAccuracy = kCLLocationAccuracyBestForNavigation
         manager.distanceFilter = kCLDistanceFilterNone

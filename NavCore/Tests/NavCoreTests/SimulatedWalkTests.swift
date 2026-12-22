@@ -60,7 +60,7 @@ final class SimulatedWalkTests: XCTestCase {
 
     func testNoMilesOrHighwayTiersEvenWhenRunning() {
         // A long straight leg, covered at a run (4 m/s), still gets only "In 300 feet".
-        let a = Frame.p(0, 0), b = Frame.p(0, 3000), c = Frame.p(300, 3000)
+        let a = Frame.p(0, 0), b = Frame.p(0, 3000), c = Frame.p(-300, 3000)   // north, then left (west)
         let route = NavRoute.build(stepPolylines: [[a, b], [b, c], [c]],
                                    instructions: ["", "Turn left onto Elm St", "The destination is on your left"],
                                    expectedTravelTime: 2400)
@@ -68,6 +68,8 @@ final class SimulatedWalkTests: XCTestCase {
         let early = log.maneuverAnnouncements.filter { $0.kind == .early }
         XCTAssertEqual(early.map(\.tier), [.ft300])
         XCTAssertFalse(log.announcements.contains { $0.text.contains("mile") })
+        // The text says left and the road goes left: every call must say left.
+        XCTAssertTrue(log.maneuverAnnouncements.filter { $0.stepIndex == 1 }.allSatisfy { $0.text.contains("left") && !$0.text.contains("right") })
     }
 
     func testJitterAndNoHeadingDoNotReroute() {

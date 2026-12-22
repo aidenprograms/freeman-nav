@@ -29,7 +29,7 @@ struct NavigationOverlay: View {
             }
             Spacer()
             HStack(alignment: .bottom, spacing: Theme.Space.m) {
-                if !session.hasArrived { SpeedCluster(result: session.speedLimit, currentMph: session.currentSpeedMph) }
+                if !session.hasArrived && !session.walking { SpeedCluster(result: session.speedLimit, currentMph: session.currentSpeedMph) }
                 Spacer()
                 if !following {
                     Button(action: recenter) {
@@ -268,9 +268,13 @@ struct TripBar: View {
                     .font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
                 Text("\(Format.duration(session.state.remainingTime)) · \(Format.distance(session.state.remainingDistance))")
                     .font(.subheadline.weight(.medium)).foregroundStyle(.secondary).monospacedDigit()
+                if session.tollWarning {
+                    Label("Has tolls: no toll-free route", systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+                }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left")
+            .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left\(session.tollWarning ? ", route has tolls" : "")")
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             HStack(spacing: Theme.Space.l) {
             if typeSize.isAccessibilitySize { Spacer(minLength: 0) }

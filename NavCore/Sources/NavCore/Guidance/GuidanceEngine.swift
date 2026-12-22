@@ -62,6 +62,7 @@ public struct GuidanceConfig: Sendable {
         c.highwaySpeed = .infinity          // never the highway tiers on foot
         c.chainDistance = 40
         c.cityEarlyTiers = [.ft300]
+        c.cityEarlyMinSeconds = 15            // 300 ft is only ~22 s away at a run
         c.highwayEarlyTiers = []
         // Near a corner, one noisy fix can sit closer to the next street than to this one.
         c.maxForwardJump = 20

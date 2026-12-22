@@ -9,6 +9,7 @@ import SwiftUI
 enum Demo {
     enum Scenario: String, CaseIterable {
         case search, results, preview, driving, drivingEstimate = "driving-estimate", arrival, settings, recorder, take
+        case tolls, walkPreview = "walk-preview", walking, ride
     }
 
     static var requested: Scenario? {
@@ -28,6 +29,14 @@ enum Demo {
         return item
     }
 
+    /// Logan Airport: the fastest way from downtown goes through a toll tunnel.
+    static var logan: MKMapItem {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: 42.3656, longitude: -71.0096),
+                                                    addressDictionary: ["Street": "1 Harborside Dr", "City": "Boston", "State": "MA"]))
+        item.name = "Logan Airport"
+        return item
+    }
+
     @MainActor
     static func run(_ s: Scenario, model: AppModel) async {
         model.carLocation = start
@@ -41,6 +50,31 @@ enum Demo {
             model.search.setQuery("coffee")
         case .preview:
             await model.choose(fenway)
+        case .tolls:
+            await model.choose(logan)
+            model.avoidTolls = true
+        case .walkPreview:
+            model.travelMode = .walk
+            await model.choose(fenway)
+        case .ride:
+            model.travelMode = .ride
+            await model.choose(fenway)
+        case .walking:
+            model.travelMode = .walk
+            await model.choose(fenway)
+            guard model.selectedRoute != nil else { return }
+            model.startNavigation()
+            guard let session = model.session else { return }
+            let r = session.route
+            let d = max(20, (r.steps.count > 2 ? r.steps[2].maneuverDistance : r.polyline.length / 3) - 60)
+            let course = r.polyline.bearing(from: d - 10, to: d)
+            for back in [30.0, 20, 10, 0] {
+                let fix = CLLocation(coordinate: r.polyline.coordinate(at: d - back).cl, altitude: 10, horizontalAccuracy: 5,
+                                     verticalAccuracy: 5, course: course, speed: 1.4, timestamp: Date())
+                model.carLocation = fix
+                session.handle(location: fix)
+                try? await Task.sleep(for: .milliseconds(150))
+            }
         case .driving, .drivingEstimate, .arrival:
             await model.choose(fenway)
             guard model.selectedRoute != nil else { return }

@@ -19,7 +19,21 @@ final class AppModel {
 
     var phase: Phase = .browsing
     var destination: MKMapItem?
+    /// The routes on the card and map for the current mode and toll choice.
     var routes: [MKRoute] = []
+    /// Drive, Walk or Ride (Transit comes in release 3). Changing it re-picks the routes.
+    var travelMode: TravelMode = .drive { didSet { if travelMode != oldValue { showRoutes() } } }
+    /// This trip's Avoid Tolls switch; starts from the setting.
+    var avoidTolls = false { didSet { if avoidTolls != oldValue { showRoutes() } } }
+    var avoidTollsByDefault: Bool {
+        get { UserDefaults.standard.bool(forKey: "avoidTolls") }
+        set { UserDefaults.standard.set(newValue, forKey: "avoidTolls") }
+    }
+    private(set) var tollAdvice: TollAdvice = .unknown
+    /// nil = that request failed.
+    private var fastestRoutes: [MKRoute]?
+    private var avoidingRoutes: [MKRoute]?
+    private var walkingRoutes: [MKRoute]?
     var selectedRouteIndex = 0
     var lookAroundScene: MKLookAroundScene?
     var session: NavigationSession?
@@ -72,6 +86,9 @@ final class AppModel {
         destination = item
         phase = .preview
         routes = []
+        fastestRoutes = nil; avoidingRoutes = nil; walkingRoutes = nil
+        tollAdvice = .unknown
+        avoidTolls = avoidTollsByDefault
         lookAroundScene = nil
         await loadRoutes()
         lookAroundScene = try? await MKLookAroundSceneRequest(mapItem: item).scene
@@ -85,13 +102,58 @@ final class AppModel {
         }
         isLoadingRoutes = true
         defer { isLoadingRoutes = false }
-        do {
-            routes = try await RouteService.routes(from: here, to: destination)
-            selectedRouteIndex = 0
-            if routes.isEmpty { errorMessage = "No driving route found." }
-        } catch {
-            errorMessage = "Couldn't get directions: \(error.localizedDescription)"
+        // Fastest, toll-free and walking, all at once.
+        async let any = Self.attempt { try await RouteService.routes(from: here, to: destination) }
+        async let avoid = Self.attempt { try await RouteService.routes(from: here, to: destination, avoidTolls: true) }
+        async let walk = Self.attempt { try await RouteService.routes(from: here, to: destination, type: .walking) }
+        let (f, a, w) = await (any, avoid, walk)
+        fastestRoutes = f.routes; avoidingRoutes = a.routes; walkingRoutes = w.routes
+        tollAdvice = TollAdvice.compare(fastest: f.routes?.map(\.summary), avoiding: a.routes?.map(\.summary))
+        showRoutes()
+        if routes.isEmpty, travelMode != .ride || f.routes == nil {
+            let failure = (travelMode == .walk ? w.error : f.error)
+            errorMessage = failure.map { "Couldn't get directions: \($0.localizedDescription)" }
+                ?? (travelMode == .walk ? "No walking route found." : "No driving route found.")
         }
+    }
+
+    private static func attempt(_ work: () async throws -> [MKRoute]) async -> (routes: [MKRoute]?, error: Error?) {
+        do { return (try await work(), nil) } catch { return (nil, error) }
+    }
+
+    /// Picks what the card shows from the routes already fetched. No network.
+    func showRoutes() {
+        switch travelMode {
+        case .walk:
+            routes = walkingRoutes ?? []
+        case .drive, .ride, .transit:
+            let f = fastestRoutes ?? [], a = avoidingRoutes ?? []
+            if avoidTolls && avoidingRoutes == nil {
+                routes = f   // the toll-free request failed; the rows still say which routes have tolls
+            } else {
+                routes = TollAdvice.routesToShow(avoidTolls: avoidTolls, fastest: f.map(\.summary), avoiding: a.map(\.summary))
+                    .map { $0.fromAvoiding ? a[$0.index] : f[$0.index] }
+            }
+        }
+        selectedRouteIndex = 0
+    }
+
+    /// Quickest time for a mode, for the mode picker. nil while loading or if there is no route.
+    func bestTime(for mode: TravelMode) -> TimeInterval? {
+        let list: [MKRoute]?
+        switch mode {
+        case .walk: list = walkingRoutes
+        case .drive, .ride: list = avoidTolls ? routes(forDrive: true) : fastestRoutes
+        case .transit: list = nil
+        }
+        return list?.map(\.expectedTravelTime).min()
+    }
+
+    private func routes(forDrive: Bool) -> [MKRoute]? {
+        guard let f = fastestRoutes else { return nil }
+        let a = avoidingRoutes ?? []
+        return TollAdvice.routesToShow(avoidTolls: true, fastest: f.map(\.summary), avoiding: a.map(\.summary))
+            .map { $0.fromAvoiding ? a[$0.index] : f[$0.index] }
     }
 
     func cancelPreview() {
@@ -104,13 +166,15 @@ final class AppModel {
     // MARK: navigation
 
     func startNavigation() {
-        guard let route = selectedRoute, let destination else { return }
+        guard travelMode == .drive || travelMode == .walk, let route = selectedRoute, let destination else { return }
+        let walking = travelMode == .walk
         let s = NavigationSession(route: route, destination: destination, narrator: voicePack.narrator,
-                                  roads: roads.source, share: share)
+                                  roads: walking ? nil : roads.source, share: share,
+                                  walking: walking, avoidTolls: !walking && avoidTolls)
         s.speedChimeEnabled = speedChimeEnabled
         session = s
         phase = .navigating
-        location.beginNavigation()
+        location.beginNavigation(walking: walking)
         UIApplication.shared.isIdleTimerDisabled = true
         s.start()
         if let fav = favorites.matching(destination), let to = fav.autoShareRecipient, !to.isEmpty {
@@ -141,4 +205,8 @@ final class AppModel {
             errorMessage = "Couldn't start sharing: \(error.localizedDescription)"
         }
     }
+}
+
+extension MKRoute {
+    var summary: RouteSummary { RouteSummary(seconds: expectedTravelTime, hasTolls: hasTolls) }
 }

@@ -9,6 +9,7 @@ enum SettingsPage: Hashable {
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("avoidTolls") private var avoidTolls = false
     @Environment(\.dismiss) private var dismiss
     @AppStorage("speedChime") private var speedChime = false
 
@@ -17,6 +18,12 @@ struct SettingsView: View {
         NavigationStack(path: $model.settingsPath) {
             Form {
                 VoiceSection(pack: model.voicePack, isNavigating: model.session != nil)
+
+                Section {
+                    Toggle("Avoid tolls", isOn: $avoidTolls)
+                } header: { Text("Routes") } footer: {
+                    Text("Each trip starts with this choice; you can change it on the route card. Reroutes keep the trip's choice.")
+                }
 
                 Section("Alerts") {
                     Toggle("Chime when 5+ mph over the limit", isOn: $speedChime)
