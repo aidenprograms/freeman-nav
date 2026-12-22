@@ -9,6 +9,15 @@ final class VoicePackStore {
     private(set) var manifest: VoicePackManifest?
     private(set) var isImporting = false
     private(set) var message: String?
+    /// Street names with no clip: the iPhone voice says them, or they're left out. Applies from the next trip.
+    var streetNames: StreetNameVoice = StreetNameVoice(rawValue: UserDefaults.standard.string(forKey: "streetNames") ?? "") ?? .iPhoneVoice {
+        didSet {
+            UserDefaults.standard.set(streetNames.rawValue, forKey: "streetNames")
+            use(manifest)
+        }
+    }
+    /// Recording your own pack.
+    let recorder = VoiceRecorder()
 
     @ObservationIgnored private let iPhoneVoice = SystemNarrator()
     /// What speaks right now. A trip keeps the narrator it started with.
@@ -59,6 +68,6 @@ final class VoicePackStore {
 
     private func use(_ m: VoicePackManifest?) {
         manifest = m
-        narrator = m.map { VoicePackNarrator(manifest: $0, folder: Self.folder, iPhoneVoice: iPhoneVoice) } ?? iPhoneVoice
+        narrator = m.map { VoicePackNarrator(manifest: $0, folder: Self.folder, streets: streetNames, iPhoneVoice: iPhoneVoice) } ?? iPhoneVoice
     }
 }

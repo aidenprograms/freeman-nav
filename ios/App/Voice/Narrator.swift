@@ -38,23 +38,44 @@ final class SystemNarrator: NSObject, Narrator, AVSpeechSynthesizerDelegate {
         synth.delegate = self
     }
 
+    /// Called when a part of a voice-pack sentence has been said; the audio session stays on for the rest.
+    private var onPartDone: (() -> Void)?
+
     func speak(_ utterance: Utterance) {
         let text = utterance.text
         guard !text.isEmpty else { return }
+        onPartDone = nil
         if synth.isSpeaking { synth.stopSpeaking(at: .word) }
         NavAudioSession.activate()
+        synth.speak(make(text))
+    }
+
+    /// Says one part of a sentence (a street name in a voice-pack sentence), then calls `done`.
+    func speakPart(_ text: String, done: @escaping () -> Void) {
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+        onPartDone = done
+        synth.speak(make(text))
+    }
+
+    private func make(_ text: String) -> AVSpeechUtterance {
         let u = AVSpeechUtterance(string: text)
         u.voice = AVSpeechSynthesisVoice(language: "en-US")
         u.rate = rate
-        synth.speak(u)
+        return u
     }
 
     func stop() {
+        onPartDone = nil
         synth.stopSpeaking(at: .immediate)
         NavAudioSession.deactivate()
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        if !synth.isSpeaking { NavAudioSession.deactivate() }
+        if let done = onPartDone {
+            onPartDone = nil
+            done()
+        } else if !synth.isSpeaking {
+            NavAudioSession.deactivate()
+        }
     }
 }

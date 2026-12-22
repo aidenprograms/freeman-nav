@@ -41,6 +41,8 @@ targets:
         UIBackgroundModes: [location, audio]
         NSLocationWhenInUseUsageDescription: Freeman Nav uses your location to give turn-by-turn directions.
         NSLocationAlwaysAndWhenInUseUsageDescription: Freeman Nav keeps guiding you when the screen is off or another app is open.
+        NSMicrophoneUsageDescription: Freeman Nav records your voice only when you record your own voice pack. Recordings stay on this iPhone.
+        NSSpeechRecognitionUsageDescription: Freeman Nav checks on this iPhone that your recorded directions say the right side, left or right. Nothing is sent anywhere.
         ITSAppUsesNonExemptEncryption: false
         FNGitHubRepo: $(GITHUB_REPO)
         FNETAServerURL: $(ETA_SERVER_URL)

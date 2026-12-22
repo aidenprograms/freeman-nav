@@ -10,7 +10,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                VoiceSection(pack: model.voicePack)
+                VoiceSection(pack: model.voicePack, isNavigating: model.session != nil)
 
                 Section("Alerts") {
                     Toggle("Chime when 5+ mph over the limit", isOn: $speedChime)
@@ -49,6 +49,7 @@ struct SettingsView: View {
 
 private struct VoiceSection: View {
     let pack: VoicePackStore
+    var isNavigating = false
     @State private var isChoosing = false
 
     var body: some View {
@@ -74,9 +75,15 @@ private struct VoiceSection: View {
             if pack.manifest != nil {
                 Button("Remove voice pack", role: .destructive) { pack.remove() }.disabled(pack.isImporting)
             }
+            NavigationLink("Record a voice pack") { RecorderView(store: pack) }
+                .disabled(isNavigating)
+            Picker("Street names", selection: Binding(get: { pack.streetNames }, set: { pack.streetNames = $0 })) {
+                Text("iPhone voice").tag(StreetNameVoice.iPhoneVoice)
+                Text("Leave out").tag(StreetNameVoice.leaveOut)
+            }
             if let message = pack.message { Text(message).font(.footnote).foregroundStyle(.secondary) }
         } header: { Text("Voice") } footer: {
-            Text("Sentences with a missing phrase use the iPhone voice. Changes apply to the next trip.")
+            Text(isNavigating ? "Recording is off during a trip." : "Sentences with a missing phrase use the iPhone voice. Street names your pack doesn't have are said by the iPhone voice or left out. Changes apply to the next trip.")
         }
     }
 }
