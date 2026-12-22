@@ -16,6 +16,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.0.6",
+          "buildVersion": "6",
+          "date": "2026-12-22T09:33:06Z",
+          "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.6/FreemanNav.ipa",
+          "size": 842818,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.4",
           "buildVersion": "4",
           "date": "2026-12-20T11:06:54Z",
@@ -52,7 +60,9 @@
         "entitlements": [],
         "privacy": {
           "NSLocationAlwaysAndWhenInUseUsageDescription": "Freeman Nav keeps guiding you when the screen is off or another app is open.",
-          "NSLocationWhenInUseUsageDescription": "Freeman Nav uses your location to give turn-by-turn directions."
+          "NSLocationWhenInUseUsageDescription": "Freeman Nav uses your location to give turn-by-turn directions.",
+          "NSMicrophoneUsageDescription": "Freeman Nav records your voice only when you record your own voice pack. Recordings stay on this iPhone.",
+          "NSSpeechRecognitionUsageDescription": "Freeman Nav checks on this iPhone that your recorded directions say the right side, left or right. Nothing is sent anywhere."
         }
       }
     }
