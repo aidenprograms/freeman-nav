@@ -39,6 +39,9 @@ shoot() {   # appearance scenario [suffix]
     sleep 10
   done
   echo "saved $2-$1${3:-} ($(stat -f %z "$file") bytes)"
+  # Raw MapKit steps of the route on screen (Demo.dumpRoute), for turning surprises into tests.
+  local data; data=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>/dev/null || true)
+  [ -n "$data" ] && cp "$data"/Documents/route-*.json "$OUT"/ 2>/dev/null || true
 }
 
 for appearance in light dark; do

@@ -9,6 +9,21 @@ struct RoutePreviewCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // At the largest text sizes the card can be taller than the screen: then it scrolls.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }.scrollBounceBehavior(.basedOnSize)
+        }
+        .padding(Theme.Space.l)
+        .glassCard()
+        .alert("Add to Favorites", isPresented: $showAddFavorite) {
+            TextField("Name (e.g. Home)", text: $favoriteName)
+            Button("Add") { addFavorite() }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: Theme.Space.l) {
             HStack(alignment: .top, spacing: Theme.Space.m) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -63,13 +78,6 @@ struct RoutePreviewCard: View {
                 .buttonStyle(.primary)
                 .disabled(model.selectedRoute == nil)
             }
-        }
-        .padding(Theme.Space.l)
-        .glassCard()
-        .alert("Add to Favorites", isPresented: $showAddFavorite) {
-            TextField("Name (e.g. Home)", text: $favoriteName)
-            Button("Add") { addFavorite() }
-            Button("Cancel", role: .cancel) {}
         }
     }
 

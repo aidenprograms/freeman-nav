@@ -144,7 +144,14 @@ struct ManeuverBanner: View {
         if let s = m.street { return StreetNormalizer.displayCase(StreetNormalizer.normalize(s)) }
         if let n = m.exitNumber { return "Exit \(n)" + (m.toward.map { " toward \($0)" } ?? "") }
         if let t = m.toward { return "Toward \(t)" }
-        return step.instructionText.isEmpty ? "Continue" : step.instructionText
+        // Apple's own words only when they can't contradict the arrow: anything with a side, or
+        // a side the parser corrected from the geometry, is shown as the parsed maneuver.
+        let raw = step.instructionText.lowercased()
+        if step.instructionText.isEmpty || m.kind.side != nil || raw.contains("left") || raw.contains("right") {
+            let name = m.kind.spokenName
+            return name.prefix(1).uppercased() + name.dropFirst()
+        }
+        return step.instructionText
     }
 }
 

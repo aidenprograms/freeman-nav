@@ -142,8 +142,9 @@ struct ContentView: View {
             MapPolyline(r.polyline).stroke(Theme.route, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
         }
         // Every route gets a time label on the map; tapping one picks it.
+        let spots = labelSpots()
         ForEach(model.routes.indices, id: \.self) { i in
-            if let spot = labelSpot(for: i) {
+            if let spot = spots[i] {
                 Annotation(Format.duration(model.routes[i].expectedTravelTime), coordinate: spot, anchor: .bottom) {
                     RouteTimeLabel(time: model.routes[i].expectedTravelTime, selected: i == model.selectedRouteIndex) {
                         model.selectedRouteIndex = i
@@ -152,6 +153,20 @@ struct ContentView: View {
                 .annotationTitles(.hidden)
             }
         }
+    }
+
+    /// Label spots by route index. An alternate whose label would land within 250 m of one
+    /// already placed gets none (it's still tappable as a line and listed on the card).
+    private func labelSpots() -> [Int: CLLocationCoordinate2D] {
+        var placed: [Int: CLLocationCoordinate2D] = [:]
+        let order = [model.selectedRouteIndex] + model.routes.indices.filter { $0 != model.selectedRouteIndex }
+        for i in order where model.routes.indices.contains(i) {
+            guard let spot = labelSpot(for: i) else { continue }
+            let p = MKMapPoint(spot)
+            if i != model.selectedRouteIndex, placed.values.contains(where: { MKMapPoint($0).distance(to: p) < 250 }) { continue }
+            placed[i] = spot
+        }
+        return placed
     }
 
     /// The chosen route's label sits 40% along it; each other route's label sits where that route is

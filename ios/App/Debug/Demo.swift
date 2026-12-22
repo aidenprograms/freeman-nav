@@ -41,6 +41,7 @@ enum Demo {
     static func run(_ s: Scenario, model: AppModel) async {
         model.carLocation = start
         seedFavorites(model)
+        defer { dumpRoute(model, name: s.rawValue) }
         switch s {
         case .search:
             model.searchDetent = .medium
@@ -117,6 +118,23 @@ enum Demo {
             model.showSettings = true
             model.settingsPath = [.recorder, .take("man.turn_left")]
         }
+    }
+
+    /// Saves the chosen route's raw MapKit steps so a surprising screenshot can become a NavCore
+    /// test fixture. The screenshot job copies these out of the simulator.
+    @MainActor
+    static func dumpRoute(_ model: AppModel, name: String) {
+        guard let r = model.selectedRoute else { return }
+        let nav = NavRoute(r)
+        let obj: [String: Any] = [
+            "scenario": name,
+            "expectedTravelTime": r.expectedTravelTime,
+            "instructions": r.steps.map(\.instructions),
+            "stepPolylines": r.steps.map { $0.polyline.coordinateList.map { [$0.latitude, $0.longitude] } },
+            "parsed": nav.steps.map { "\($0.maneuver.kind.rawValue) angle=\($0.turnAngle.map { String(format: "%.0f", $0) } ?? "-")\($0.usedAngleFallback ? " FALLBACK" : "")\($0.sideDisagreement ? " SIDE-DISAGREEMENT" : "")" },
+        ]
+        let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("route-\(name).json")
+        if let data = try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted]) { try? data.write(to: url) }
     }
 
     @MainActor
