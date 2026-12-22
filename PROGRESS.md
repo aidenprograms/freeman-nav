@@ -3,7 +3,7 @@
 ## Waiting on Aiden (morning of 2026-12-20)
 1. Update to **1.0.4** in AltStore. On Wi-Fi, keep it open while the highways file (155 MB) downloads, then try a state pack in Settings -> State packs. The old road data stays on the phone and in use.
 2. ~~Parked Share ETA test~~: passed on 1.0.4 (2026-12-20): share button, pre-filled text, live map with car and ETA, "Trip ended at <place>" after ending early.
-3. When the WAVs are ready: `python3 scripts/build_voicepack.py FOLDER --name "Narrator v1"`, then the listening check in `voice/qa.html` (**HUMAN GATE**), then import in Settings.
+3. Try **1.0.5**: Settings -> Voice -> Record a voice pack. Record a few phrases, quit the app, and check they are still there. Or, when the WAVs are ready: `python3 scripts/build_voicepack.py FOLDER --name "Narrator v1"`, then the listening check in `voice/qa.html` (**HUMAN GATE**), then import in Settings.
 4. Test drive (**HUMAN GATE**, step 7).
 5. After testing 1.0.4: say whether to retire `roads-latest` (the old `roads.sqlite`). It stays live until then.
 
@@ -72,7 +72,20 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
   - If any state fails to build, nothing is published and the previous month's files stay.
 - **Known issue:** some GitHub machines can't reach Geofabrik, so a run may need "Re-run failed jobs" (5 of 26 states on the first try).
 
-## Next steps for Claude Code (in order)
+### Record your own voice pack (2026-12-22, app 1.0.5)
+- **Built:** Settings -> Voice -> Record a voice pack: room check, the 244 phrases one at a time (directions first), playback and re-recording, progress saved after every take, a left/right check, and the pack built on the phone and switched to. The "Street names" setting chooses between the iPhone voice (default) and leaving them out, for any pack.
+- **Recording rules (NavCore `TakeAnalyzer`):** room quiet at -60 dBFS or below, warns up to -50, blocks above that; silence trimmed to 50 ms at each end; speech leveled to -20 dBFS with peaks at -3 dBFS or lower; warnings for clipping, too quiet (under -40 dBFS), speech within 80 ms of either end, no speech, and lengths far from the text. Recorded in iOS "measurement" mode, so automatic gain doesn't change levels.
+- **Left/right gate (NavCore `RecordingProgress`):** 19 phrases (every left, right, keep and exit phrase, plus both "destination is on the ..." lines) must each be played and confirmed. On-device speech recognition also checks them: hearing the wrong side blocks the pack; not hearing the side only warns, because your listening decides. A new take clears its confirmation and its check.
+- **Tested:** 10 new NavCore tests on synthetic audio, plus new street-name tests, all passing in CI. On the Mac, the phone's own builder code turned 244 takes from the Mac's voice into a pack that the importer accepted, with or without the speed-up; every clip came out at -20 dBFS. Recording, recognition and the screens are untested until they run on a phone.
+- **Decisions:**
+  - Recordings are kept out of iCloud backups, so deleting the app deletes them.
+  - "Wrong" deletes the take.
+  - Recording is off during a trip.
+  - Pack clips are AAC inside a compressed zip, because Apple's writer pads each file with about 60 KB.
+  - The speed-up is on by default.
+  - "Export my voice pack" shares the built zip only if you tap it.
+
+
 
 Steps 1-5 are done. Step 6 is deployed and 1.0.3 is released. **Next: step 7 (HUMAN GATE: test drive).**
 

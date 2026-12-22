@@ -141,7 +141,7 @@ final class VoiceRecorder: NSObject {
         r.stop()
         recorder = nil
         state = .analyzing
-        defer { if state == .analyzing { state = .idle } }
+        defer { if state == .analyzing { state = .idle }; endSession() }
         let raw = r.url, text = RecordingProgress.order.first { $0.key == key }?.text ?? ""
         let file = key.replacingOccurrences(of: "[^A-Za-z0-9._]", with: "_", options: .regularExpression) + "-\(UUID().uuidString.prefix(8)).caf"
         let target = takeURL(file)
@@ -159,7 +159,6 @@ final class VoiceRecorder: NSObject {
             if let old = progress.takes[key] { try? FileManager.default.removeItem(at: takeURL(old.file)) }
             progress.record(key, RecordedTake(file: file, seconds: Double(report.keep.count) / 48_000, warnings: report.warnings))
             save()
-            endSession()
             if RecordingProgress.sideKeys.contains(key) { await checkSide(key) }
         } catch {
             message = "The take couldn't be saved: \(error.localizedDescription)"
