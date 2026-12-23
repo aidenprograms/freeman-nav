@@ -1,0 +1,60 @@
+## triroads-sr64
+title: The Other 64
+where: 38.3720, -87.6600
+radius: 4000
+category: transport
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Indiana_State_Road_64
+long: The road between Mount Carmel and Princeton is Indiana State Road 64. It starts at the bridge over the Wabash, and runs about 107 miles across southern Indiana. It runs alongside Interstate 64, which causes a lot of confusion. The two 64s are 20 miles apart here, at the western end, and they finally meet near Georgetown. This stretch is also known for coal trucks, running between local mines and the Gibson power plant.
+short: Indiana State Road 64 runs about 107 miles across southern Indiana, alongside Interstate 64, which confuses a lot of drivers.
+
+## triroads-patoka-refuge
+title: The Patoka River Refuge
+where: 38.3550, -87.3700
+radius: 3500
+category: land
+quality: 0.6
+sources: https://en.wikipedia.org/wiki/Patoka_River_National_Wildlife_Refuge_and_Management_Area
+long: Along nearly 40 miles of the Patoka River, from near Francisco to near Velpen, runs a national wildlife refuge. It was set up in 1994, in Gibson and Pike counties. It's authorized for 23,962 acres. Bald eagles and endangered least terns nest or spend the winter here. When Interstate 69 was built through the refuge in 2012, near Oakland City, it crossed on a bridge a mile and a half long, to lessen the harm to the land.
+short: The Patoka River National Wildlife Refuge, set up in 1994, runs along nearly 40 miles of the river. Bald eagles winter there.
+
+## triroads-i69
+title: Interstate 69
+where: 38.1000, -87.5500
+radius: 5000
+category: transport
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Interstate_69_in_Indiana
+long: Interstate 69 connects Indiana's three largest cities: Evansville, Indianapolis and Fort Wayne. South of Indianapolis it's named the Iraq Afghanistan Veterans Memorial Highway. Between Interstate 64 and Bloomington, new sections were built on new ground and opened in 2009, 2012 and 2015. They're part of a national plan to extend Interstate 69 southwest from Indianapolis, by way of Paducah, Memphis and Shreveport, all the way to Houston, Texas.
+short: Interstate 69 links Evansville, Indianapolis and Fort Wayne. Its extension south from Indianapolis is part of a plan to reach Houston.
+
+## triroads-new-harmony
+title: Harmony
+where: 38.1289, -87.9303
+radius: 3000
+category: history
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/New_Harmony,_Indiana
+long: New Harmony, Indiana, was tried as a perfect society, twice. In 1814, the Harmony Society, a religious group led by George Rapp, founded a town here called Harmony. Then in 1825, Robert Owen, a Welsh industrialist and social reformer, bought the whole town to build a utopian community of his own. Owen's experiment lasted only a few years. But the scientists and teachers he drew here made this small town on the Wabash famous.
+short: New Harmony was founded in 1814 by George Rapp's Harmony Society. In 1825 Robert Owen bought the town for a utopian experiment.
+
+## triroads-owen-sons
+title: The Owen Sons
+where: 38.1289, -87.9303
+radius: 3000
+category: people
+quality: 0.7
+sources: https://en.wikipedia.org/wiki/New_Harmony,_Indiana
+link triroads-new-harmony: The utopia didn't last, but the family did.
+long: Robert Owen's sons stayed in New Harmony and made their marks. Robert Dale Owen became an Indiana congressman, and sponsored the law that created the Smithsonian Institution. David Dale Owen became a state and federal geologist. Around them were scientists and teachers like Thomas Say, Charles-Alexandre Lesueur and Frances Wright. For a while, this little town on the Wabash was one of the intellectual centers of the country.
+short: In New Harmony, Robert Owen's son Robert Dale Owen became a congressman and sponsored the law that created the Smithsonian.
+
+## triroads-grayville
+title: Grayville
+where: 38.2500, -87.9960
+radius: 2500
+category: places
+quality: 0.35
+sources: https://en.wikipedia.org/wiki/Grayville,_Illinois
+long: Grayville was founded around 1810 by James Gray, the head of the Gray family. Today the city sits across two counties, Edwards and White, in Illinois. It's also the birthplace of a naval hero, James Meredith Helm. A small Illinois town that still carries the family name, still sitting where James Gray put it, more than two hundred years later.
+short: Grayville, Illinois, was founded around 1810 by James Gray, head of the Gray family. It's the birthplace of the naval hero James Meredith Helm.
