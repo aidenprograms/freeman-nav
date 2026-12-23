@@ -45,3 +45,9 @@ share-eta/.wrangler/
 __pycache__/
 .pytest_cache/
 .DS_Store
+
+# local Swift builds outside Xcode/SwiftPM
+*.dylib
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
