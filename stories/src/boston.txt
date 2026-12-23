@@ -216,7 +216,7 @@ radius: 600
 category: places
 quality: 0.5
 sources: https://en.wikipedia.org/wiki/Hatch_Memorial_Shell
-long: On the Esplanade by the river is the Hatch Shell, an Art Deco band shell built in 1939 and 1940. Concerts here started even earlier, on July 4, 1929, with Arthur Fiedler conducting the Boston Pops. Fiedler was the Pops' first permanent conductor. Every Fourth of July since, the Pops plays here, and much of the city sits on the grass to listen.
+long: On the Esplanade by the river is the Hatch Shell, an Art Deco band shell built in 1939 and 1940. Concerts here started even earlier, on July 4, 1929, with Arthur Fiedler conducting the Boston Pops. Fiedler was the Pops' first permanent conductor, and there's a memorial to him nearby. Every year the Pops plays here for the city's Fourth of July celebration, and all summer there are free concerts most weekends.
 short: The Hatch Shell hosts the Boston Pops every Fourth of July. Arthur Fiedler conducted the first concert there in 1929.
 
 ## boston-back-bay
@@ -237,7 +237,7 @@ category: places
 quality: 0.7
 visible: yes
 sources: https://en.wikipedia.org/wiki/John_Hancock_Tower
-long: The Hancock Tower is the tallest building in New England, 60 stories of blue glass. It was designed by Henry Cobb of I. M. Pei's firm and finished in 1976. Early on, it had a famous problem. Whole windowpanes, 4 feet by 11 feet and 500 pounds each, came loose and crashed to the sidewalk. A lab traced it to stress in the double glass. The panes were replaced, and the tower still mirrors the sky.
+long: The Hancock Tower is the tallest building in New England, 60 stories of blue glass. It was designed by Henry Cobb of I. M. Pei's firm and finished in 1976. Early on, it had a famous problem. Whole windowpanes, 4 feet by 11 feet and 500 pounds each, came loose and crashed to the sidewalk. Plywood filled the holes, and people called it the Plywood Palace. In the end, all 10,344 panes were replaced.
 short: The Hancock Tower is New England's tallest building. In the 1970s its 500-pound windowpanes fell out, until every one was replaced.
 
 ## boston-trinity
