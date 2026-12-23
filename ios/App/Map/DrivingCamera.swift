@@ -35,9 +35,12 @@ struct DrivingCamera: Equatable {
     ///   - speed: meters per second.
     ///   - course: degrees, nil when unknown (standing still, poor GPS).
     ///   - toManeuver: meters to the next turn, nil when there is none.
-    mutating func pose(car: CLLocationCoordinate2D, speed: Double, course: Double?, toManeuver: Double?) -> Pose {
-        // Only trust the course while moving; standing still, GPS course wanders.
-        if let c = course, speed > 1.5 {
+    /// - routeHeading: the route's direction just ahead of the car, when it is on the route. Preferred
+    ///   over GPS course: it is steady at any speed, including walking pace.
+    mutating func pose(car: CLLocationCoordinate2D, speed: Double, course: Double?, toManeuver: Double?,
+                       routeHeading: Double? = nil) -> Pose {
+        // Only trust the GPS course while moving; standing still, it wanders.
+        if let c = routeHeading ?? (speed > 1.5 ? course : nil) {
             if let h = heading {
                 heading = Geo.normalize(h + Geo.angleDiff(from: h, to: c) * Self.headingResponse)
             } else {

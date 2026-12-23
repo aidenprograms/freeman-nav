@@ -206,8 +206,11 @@ struct ContentView: View {
     private func follow(animated: Bool) {
         guard isDriving, following, let s = model.session, let car = carCoordinate(s) else { return }
         let l = model.carLocation
+        let st = s.state, line = s.route.polyline
+        let onRoute = !st.isOffRoute && st.distanceFromRoute < 30 && st.distanceAlong + 3 < line.length
+        let routeHeading = onRoute ? line.bearing(from: st.distanceAlong, to: min(line.length, st.distanceAlong + 30)) : nil
         let pose = driving.pose(car: car, speed: max(0, l?.speed ?? 0), course: (l?.course ?? -1) >= 0 ? l?.course : nil,
-                                toManeuver: s.upcomingStep == nil ? nil : s.state.distanceToManeuver)
+                                toManeuver: s.upcomingStep == nil ? nil : st.distanceToManeuver, routeHeading: routeHeading)
         let next = MapCameraPosition.camera(MapCamera(centerCoordinate: pose.center, distance: pose.distance, heading: pose.heading, pitch: pose.pitch))
         // Glide across the gap until the next fix, so the map moves continuously instead of jumping each second.
         let gap = min(1.2, max(0.2, Date().timeIntervalSince(lastFix)))
