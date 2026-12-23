@@ -124,9 +124,33 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
   - Walking keeps the last-used mode for the next destination.
   - With Avoid Tolls on, the card lists only toll-free routes.
 
+### Transit, part 1 (2026-12-23, app 1.0.9)
+- **Trip planning:** Transitous (MOTIS 2) `/api/v5/plan` and `/api/v5/stoptimes`, called from the phone with `User-Agent: FreemanNav/<version> (+repo URL)`. The route card and trip screen link to transitous.org/sources and OpenStreetMap. Leave now / Depart at / Arrive by.
+- **Live times, always matched by trip id** (`LiveOverlay`; anything unmatched or older than its source's limit shows "Scheduled"):
+  - Transitous's own `realTime` flag (MBTA, Metro St. Louis, Amtrak and others).
+  - MBTA V3 through the Worker: fills gaps, track numbers, alerts. Worker cache 20 s.
+  - Pace: its public GTFS-realtime feed, fetched by the phone at most once a minute (no key; license allows redistribution; the Pace name and logo are not used).
+  - Metra: through the Worker only (its license). **Shows Scheduled until the key is set:** `cd share-eta && npx wrangler secret put METRA_API_KEY` turns it on with no app update.
+  - Amtraker: one train at a time, only when Transitous has no live time, labeled "Live (unofficial)". Settings → Transit turns it off.
+  - CTA: Train Tracker and Bus Tracker through the Worker, shown as live arrivals at the boarding stop. Their run numbers don't match CTA's GTFS trip ids, so CTA times are never attached to a planned trip.
+- **Trip arrival** (`TransitItinerary.expectedArrival`) is the last ride's live arrival plus the walk after it, and is Live only while that ride's time is.
+- **Refreshing:** every 30 s, only while a transit screen is open; identical requests share one call; a failing server is left alone 30 s → 5 min.
+- **Screens:** Transit in the mode picker; trip options with line colors, Live/Scheduled tags, delays, transfer and cancellation warnings; the step-by-step trip (walking steps, track, stops, alerts, agency notices); Nearby departures (tram button next to Settings), with favorites and recent transit destinations; shared ETA for transit trips. "Open in Apple Maps" when there's no plan or a service fails.
+- **Worker** (`share-eta/src/transit.ts`): keyed feeds only, 120 requests/min per client, upstream rate limits, last good answer kept 5 minutes then an error. Deployed 2026-12-22; shared ETA re-checked after deploy.
+- **Checked:**
+  - 12 test trips against the agencies' own GTFS files (`tools/verify_schedules.py`): 39 legs match to the minute. 2 PVTA legs differ because Transitous offers a holiday-cancelled service (a Transitous bug, not ours; not reported, since that means contacting them). 10 Peter Pan / FlixBus legs have no official GTFS to compare.
+  - MBTA live: Transitous and MBTA's own prediction for the same Red Line trip at Park Street agree (21:35 vs 21:35:46).
+  - CTA Train, CTA Bus, Pace, Amtraker and CTA alerts answer from the deployed Worker or directly.
+  - Dead feed, bad data, no internet, canceled trip, after midnight and Eastern/Central: NavCore tests and Worker tests.
+- **Keys:** MBTA, CTA Train and CTA Bus are Worker secrets. `scripts/scan_secrets.py` runs before every push (`scripts/install_hooks.sh`) and refuses the push if a key, or the fingerprint file itself, is missing.
+- **Decisions:**
+  - Coverage gaps in Transitous (Worcester WRTA, Cape Cod CCRTA, Carbondale) wait for 1.0.10. Champaign MTD's schedule ended 2026-12-19, so it's held back.
+  - The Transitland backup (optional) is skipped: Transitous covers both states.
+  - "Get off next stop" voice alerts are not in 1.0.9.
 
 
-Steps 1-6 are done. 1.0.7 is the redesign; 1.0.8 is release 2 (tolls, modes, walking) with the MapKit step fix. **Next: Aiden tests 1.0.8, then release 3 (transit), then step 7 (HUMAN GATE: test drive).**
+
+Steps 1-6 are done. 1.0.7 is the redesign; 1.0.8 is release 2 (tolls, modes, walking) with the MapKit step fix; 1.0.9 adds transit. **Next: 1.0.10 (regional agencies), Aiden tests transit, then step 7 (HUMAN GATE: test drive).**
 
 1. **Repo.** `git init`; run `git status` and check that nothing under `voice/` except `AUDIO_SPEC.md` is staged. Then commit.
    **HUMAN GATE:** ask before `gh repo create freeman-nav --public --source . --push`.

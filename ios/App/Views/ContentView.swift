@@ -10,6 +10,7 @@ struct ContentView: View {
     /// While driving the camera follows the car until the user pans; Recenter brings it back.
     @State private var following = true
     @State private var lastFix = Date.distantPast
+    @State private var screenSize = CGSize.zero
 
     var body: some View {
         @Bindable var model = model
@@ -42,6 +43,7 @@ struct ContentView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { screenSize = $0 }
         .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: model.phase)
         .sheet(isPresented: Binding(get: { model.phase == .browsing }, set: { _ in })) {
             // No custom background: on iOS 26 the system sheet is Liquid Glass.
@@ -188,18 +190,21 @@ struct ContentView: View {
     private func frameTransit() {
         guard model.phase == .transit || (model.phase == .preview && model.travelMode == .transit), let it = shownItinerary else { return }
         let points = it.legs.flatMap(\.path).map { MKMapPoint($0.cl) }
-        guard let first = points.first else { return }
-        let rect = points.dropFirst().reduce(MKMapRect(origin: first, size: MKMapSize(width: 0, height: 0))) {
-            $0.union(MKMapRect(origin: $1, size: MKMapSize(width: 0, height: 0)))
-        }
-        let w = max(rect.size.width, 1500), h = max(rect.size.height, 1500)
-        let padded = MKMapRect(x: rect.midX - w * 0.65, y: rect.midY - h * 0.65, width: w * 1.3, height: h * 1.3)
-        // The card covers most of the screen below, so the trip goes in the top third:
-        // a little room above for the status bar, the rest of the frame under the card.
-        let visible = 0.3
-        let shifted = MKMapRect(x: padded.origin.x, y: padded.origin.y - padded.size.height * 0.25,
-                                width: padded.size.width, height: padded.size.height / visible)
-        withAnimation(reduceMotion ? nil : .smooth) { camera = .rect(shifted) }
+        guard let first = points.first, screenSize.width > 0, screenSize.height > 0 else { return }
+        var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
+        for p in points { minX = min(minX, p.x); maxX = max(maxX, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y) }
+        // The map shows the whole screen; the card covers everything below `cardTop` (a share of the height).
+        // Build a rect with the screen's proportions so MapKit doesn't re-center it, sized so the trip fits
+        // the strip between the status bar (8%) and the card.
+        let cardTop = model.phase == .transit ? 0.34 : 0.26
+        let strip = cardTop - 0.08
+        let aspect = Double(screenSize.width / screenSize.height)
+        let w = max(maxX - minX, 800) * 1.25, h = max(maxY - minY, 800) * 1.25
+        let height = max(h / strip, w / aspect)
+        let width = height * aspect
+        let stripMid = 0.08 + strip / 2
+        let rect = MKMapRect(x: (minX + maxX) / 2 - width / 2, y: (minY + maxY) / 2 - height * stripMid, width: width, height: height)
+        withAnimation(reduceMotion ? nil : .smooth) { camera = .rect(rect) }
     }
 
     @MapContentBuilder
