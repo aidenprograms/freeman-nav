@@ -377,4 +377,31 @@ final class TransitTests: XCTestCase {
         XCTAssertEqual(alerts[0].details, "Signal problem")
         XCTAssertEqual(alerts[1].severity, .info)
     }
+
+    /// The trip's arrival follows the last ride's live time plus the walk after it, and is never Live on its own.
+    func testExpectedArrivalFollowsLastRide() throws {
+        var it = try XCTUnwrap(plan("boston-subway").first)
+        let ride = try XCTUnwrap(it.legs.lastIndex(where: \.isTransit))
+        XCTAssertLessThan(ride, it.legs.count - 1, "fixture ends with a walk")
+        let walk = it.arrival.scheduled.timeIntervalSince(it.legs[ride].arrival.scheduled)
+        let now = it.legs[ride].departure.scheduled
+
+        // Scheduled ride: scheduled arrival.
+        XCTAssertEqual(it.expectedArrival(at: now).label(at: now), .scheduled)
+        XCTAssertEqual(it.expectedArrival(at: now).shown(at: now), it.arrival.scheduled)
+
+        // Live and 3 minutes late: arrival is 3 minutes later and Live.
+        it.legs[ride].arrival.live = it.legs[ride].arrival.scheduled.addingTimeInterval(180)
+        it.legs[ride].arrival.source = .transitous
+        it.legs[ride].arrival.updatedAt = now
+        let e = it.expectedArrival(at: now)
+        XCTAssertEqual(e.label(at: now), .live)
+        XCTAssertEqual(e.shown(at: now), it.legs[ride].arrival.live!.addingTimeInterval(walk))
+        XCTAssertEqual(e.delayMinutes(at: now), 3)
+
+        // The same report 10 minutes later is too old: back to Scheduled.
+        let later = now.addingTimeInterval(600)
+        XCTAssertEqual(it.expectedArrival(at: later).label(at: later), .scheduled)
+        XCTAssertEqual(it.expectedArrival(at: later).shown(at: later), it.arrival.scheduled)
+    }
 }

@@ -76,7 +76,7 @@ struct RouteChip: View {
         if mode.isTransit {
             HStack(spacing: 3) {
                 Image(systemName: mode.symbol).font(.caption.weight(.bold))
-                Text(route.displayName).font(.caption.weight(.bold)).lineLimit(1)
+                Text(route.displayName).font(.caption.weight(.bold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(route.textTint)
             .padding(.horizontal, 7).padding(.vertical, 4)
@@ -190,9 +190,9 @@ private struct ItineraryRow: View {
             HStack(alignment: .top, spacing: Theme.Space.m) {
                 VStack(alignment: .leading, spacing: Theme.Space.xs) {
                     HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
-                        Text(Format.duration(it.arrival.shown(at: now).timeIntervalSince(it.departure.shown(at: now))))
+                        Text(Format.duration(it.expectedArrival(at: now).shown(at: now).timeIntervalSince(it.departure.shown(at: now))))
                             .font(.title3.weight(.bold)).monospacedDigit()
-                        Text("\(clock(it.departure, at: it.legs.first!.from, now: now)) – \(clock(it.arrival, at: it.legs.last!.to, now: now, reference: it.departure.scheduled))")
+                        Text("\(clock(it.departure, at: it.legs.first!.from, now: now)) – \(clock(it.expectedArrival(at: now), at: it.legs.last!.to, now: now, reference: it.departure.scheduled))")
                             .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
                     }
                     FlowChips(legs: it.legs)
@@ -324,15 +324,20 @@ struct TransitTripPanel: View {
     }
 
     private func header(_ it: TransitItinerary, now: Date) -> some View {
-        HStack(alignment: .center, spacing: Theme.Space.m) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.destination?.name ?? "Trip").font(.headline).lineLimit(1)
+        let arrive = it.expectedArrival(at: now)
+        return HStack(alignment: .top, spacing: Theme.Space.m) {
+            VStack(alignment: .leading, spacing: Theme.Space.xs) {
+                Text(model.destination?.name ?? "Trip").font(.headline).lineLimit(2)
+                Text("Arrive \(clock(arrive, at: it.legs.last!.to, now: now))").font(.title3.weight(.bold)).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: Theme.Space.xs) {
-                    Text("Arrive \(clock(it.arrival, at: it.legs.last!.to, now: now))").font(.title3.weight(.bold)).monospacedDigit()
-                    TimeTag(time: it.arrival, now: now)
+                    TimeTag(time: arrive, now: now)
+                    if let d = arrive.delayMinutes(at: now), d != 0 {
+                        Text(d > 0 ? "\(d) min late" : "\(-d) min early").font(.caption.weight(.semibold)).foregroundStyle(d > 0 ? .orange : Theme.accent)
+                    }
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if model.share.isAvailable {
                 CardIconButton(symbol: model.share.trip == nil ? "person.wave.2" : "person.wave.2.fill",
                                label: model.share.trip == nil ? "Share ETA" : "Sharing ETA", tint: Theme.accent) {
@@ -385,9 +390,15 @@ private struct LegView: View {
     }
 
     @ViewBuilder private var transit: some View {
-        HStack(spacing: Theme.Space.xs) {
-            RouteChip(leg: leg)
-            if let h = leg.route.headsign { Text("to \(h)").font(.subheadline.weight(.semibold)).lineLimit(2) }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Theme.Space.xs) {
+                RouteChip(leg: leg)
+                if let h = leg.route.headsign { Text("to \(h)").font(.subheadline.weight(.semibold)).lineLimit(1) }
+            }
+            VStack(alignment: .leading, spacing: Theme.Space.xs) {
+                RouteChip(leg: leg)
+                if let h = leg.route.headsign { Text("to \(h)").font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
+            }
         }
         HStack(spacing: Theme.Space.xs) {
             Text("Board at \(leg.from.name)\(leg.from.track.map { " · Track \($0)" } ?? "")").font(.subheadline)
@@ -445,7 +456,7 @@ private struct ArrivalRow: View {
         HStack(spacing: Theme.Space.m) {
             Image(systemName: "flag.checkered").font(.body.weight(.bold)).foregroundStyle(.white)
                 .frame(width: 36, height: 36).background(Theme.signGreen, in: Circle())
-            Text("\(destination) · \(clock(it.arrival, at: it.legs.last!.to, now: now, reference: it.departure.scheduled))")
+            Text("\(destination) · \(clock(it.expectedArrival(at: now), at: it.legs.last!.to, now: now, reference: it.departure.scheduled))")
                 .font(.subheadline.weight(.semibold))
         }
     }
@@ -518,7 +529,7 @@ struct NearbyDeparturesView: View {
                         if loading && departures.isEmpty { ProgressView() }
                         if let problem { Text(problem).foregroundStyle(.secondary) }
                         if !loading && problem == nil && departures.isEmpty { Text("No departures nearby in the next while.").foregroundStyle(.secondary) }
-                        ForEach(Array(departures.prefix(40).enumerated()), id: \.offset) { _, d in
+                        ForEach(Array(departures.filter { $0.time.shown(at: ctx.date) > ctx.date }.prefix(40).enumerated()), id: \.offset) { _, d in
                             DepartureRow(d: d, now: ctx.date)
                         }
                     } header: { Text("Departing near you") } footer: { TransitCredit() }
@@ -541,8 +552,9 @@ struct NearbyDeparturesView: View {
             problem = "Waiting for your location."; loading = false; return
         }
         do {
-            departures = try await TransitClient.shared.stopTimes(near: here, radius: 500, time: Date().addingTimeInterval(-60), count: 40)
-                .filter { $0.time.shown(at: Date()) > Date().addingTimeInterval(-60) }
+            // Start a little in the past so late (live) departures still show, then drop anything gone.
+            departures = try await TransitClient.shared.stopTimes(near: here, radius: 500, time: Date().addingTimeInterval(-300), count: 60)
+                .filter { $0.time.shown(at: Date()) > Date() && !$0.time.cancelled }
                 .sorted { $0.time.shown(at: Date()) < $1.time.shown(at: Date()) }
             problem = nil
         } catch {

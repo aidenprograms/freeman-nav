@@ -237,4 +237,18 @@ public struct TransitItinerary: Sendable, Equatable, Identifiable {
         legs.filter { !$0.isTransit }.reduce(0) { $0 + $1.arrival.scheduled.timeIntervalSince($1.departure.scheduled) }
     }
     public var hasCancelledLeg: Bool { legs.contains(where: \.cancelled) }
+
+    /// When you reach the destination. If the last ride has a live arrival, the walk after it is added to
+    /// that live time (same source and age), so the trip's arrival is Live only while that ride's is.
+    public func expectedArrival(at now: Date) -> TransitTime {
+        var t = arrival
+        guard let last = legs.lastIndex(where: \.isTransit) else { return t }
+        let ride = legs[last].arrival
+        guard ride.isLive(at: now), let live = ride.live else { return t }
+        t.live = live.addingTimeInterval(arrival.scheduled.timeIntervalSince(ride.scheduled))
+        t.source = ride.source
+        t.updatedAt = ride.updatedAt
+        t.cancelled = t.cancelled || ride.cancelled
+        return t
+    }
 }

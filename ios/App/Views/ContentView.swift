@@ -70,7 +70,7 @@ struct ContentView: View {
             case .browsing:
                 withAnimation(reduceMotion ? nil : .smooth) { camera = .userLocation(fallback: .automatic) }
             case .preview:
-                break
+                if model.travelMode == .transit { frameTransit() }
             case .transit:
                 frameTransit()
             }
@@ -79,6 +79,7 @@ struct ContentView: View {
         .onChange(of: model.routes.count) { _, _ in frameRoutes() }
         .onChange(of: model.selectedRouteIndex) { _, _ in frameRoutes() }
         .onChange(of: model.transit.selectedID) { _, _ in frameTransit() }
+        .onChange(of: model.transit.itineraries.count) { _, _ in frameTransit() }
         .onChange(of: model.travelMode) { _, m in if m == .transit { frameTransit() } else { frameRoutes() } }
     }
 
@@ -191,10 +192,13 @@ struct ContentView: View {
         let rect = points.dropFirst().reduce(MKMapRect(origin: first, size: MKMapSize(width: 0, height: 0))) {
             $0.union(MKMapRect(origin: $1, size: MKMapSize(width: 0, height: 0)))
         }
-        let w = max(rect.size.width, 2000), h = max(rect.size.height, 2000)
-        let padded = MKMapRect(x: rect.midX - w * 0.7, y: rect.midY - h * 0.7, width: w * 1.4, height: h * 1.4)
-        // The card covers the lower part of the screen.
-        let shifted = MKMapRect(x: padded.origin.x, y: padded.origin.y + padded.size.height * 0.35, width: padded.size.width, height: padded.size.height * 1.9)
+        let w = max(rect.size.width, 1500), h = max(rect.size.height, 1500)
+        let padded = MKMapRect(x: rect.midX - w * 0.65, y: rect.midY - h * 0.65, width: w * 1.3, height: h * 1.3)
+        // The card covers most of the screen below, so the trip goes in the top third:
+        // a little room above for the status bar, the rest of the frame under the card.
+        let visible = 0.3
+        let shifted = MKMapRect(x: padded.origin.x, y: padded.origin.y - padded.size.height * 0.25,
+                                width: padded.size.width, height: padded.size.height / visible)
         withAnimation(reduceMotion ? nil : .smooth) { camera = .rect(shifted) }
     }
 

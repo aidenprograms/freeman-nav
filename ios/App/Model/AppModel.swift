@@ -247,7 +247,7 @@ extension AppModel {
         guard let it = followedItinerary, let d = destination else { return }
         do {
             let url = try await share.start(destinationName: d.name)
-            let arrive = TransitClock.format(it.arrival.shown(at: Date()), zone: it.legs.last?.to.timeZone, deviceZone: .current)
+            let arrive = TransitClock.format(it.expectedArrival(at: Date()).shown(at: Date()), zone: it.legs.last?.to.timeZone, deviceZone: .current)
             let body = "Heading to \(d.name ?? "my destination") by transit, arriving about \(arrive). Live: \(url.absoluteString)"
             if let l = location.lastLocation { transitLocation(l, force: true) }
             if MessageComposeView.canSend {
@@ -272,7 +272,7 @@ extension AppModel {
         }
         share.update(lat: l.coordinate.latitude, lon: l.coordinate.longitude, heading: l.course >= 0 ? l.course : nil,
                      speedMph: l.speed >= 0 ? l.speed / Geo.metersPerMile * 3600 : nil,
-                     eta: it.arrival.shown(at: Date()), remainingMiles: left / Geo.metersPerMile, destinationName: d.name)
+                     eta: it.expectedArrival(at: Date()).shown(at: Date()), remainingMiles: left / Geo.metersPerMile, destinationName: d.name)
     }
 }
 
