@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the app's sample-data screens in an iPhone simulator, in light and dark, and saves screenshots.
 # Used by .github/workflows/screenshots.yml. Usage: take_screenshots.sh path/to/FreemanNav.app out-dir
+# Set SCREENS="story-card stories journal" to take only those screens (light, dark and large text).
 set -euo pipefail
 APP="$1"; OUT="$2"; BUNDLE=com.aidenmcbroom.freemannav
 mkdir -p "$OUT"
@@ -26,6 +27,8 @@ xcrun simctl privacy "$UDID" grant location-always "$BUNDLE" || xcrun simctl pri
 xcrun simctl location "$UDID" set 42.35510,-71.06540
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 
+wanted() { [ -z "${SCREENS:-}" ] || [[ " $SCREENS " == *" $1 "* ]]; }
+
 shoot() {   # appearance scenario [suffix]
   xcrun simctl ui "$UDID" appearance "$1"
   xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -demo "$2" >/dev/null
@@ -47,11 +50,11 @@ shoot() {   # appearance scenario [suffix]
 
 for appearance in light dark; do
   for s in search results preview tolls walk-preview ride transit-preview transit-trip nearby regional driving driving-estimate walking arrival settings recorder take story-card stories journal my-stories; do
-    shoot "$appearance" "$s"
+    wanted "$s" && shoot "$appearance" "$s"
   done
 done
 
 # Largest standard text size, for clipping.
 xcrun simctl ui "$UDID" content_size accessibility-extra-large
-for s in search preview tolls transit-preview transit-trip driving story-card stories journal; do shoot light "$s" -bigtext; done
+for s in search preview tolls transit-preview transit-trip driving story-card stories journal; do wanted "$s" && shoot light "$s" -bigtext; done
 xcrun simctl ui "$UDID" content_size large

@@ -4,6 +4,11 @@ name: Screenshots
 # in light and dark mode, and saves the screenshots as an artifact. Publishes nothing.
 on:
   workflow_dispatch:
+    inputs:
+      screens:
+        description: "Only these screens, separated by spaces (empty: all)"
+        required: false
+        default: ""
   push:
     branches-ignore: [main]
     paths: ["ios/**", "scripts/take_screenshots.sh", ".github/workflows/screenshots.yml"]
@@ -36,6 +41,8 @@ jobs:
             GITHUB_REPO="${{ github.repository }}" ETA_SERVER_URL="${{ vars.ETA_SERVER_URL }}" build 2>&1 \
             | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
       - name: Take screenshots
+        env:
+          SCREENS: ${{ inputs.screens }}
         run: scripts/take_screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/FreemanNav.app shots
       - uses: actions/upload-artifact@v4
         if: always()
