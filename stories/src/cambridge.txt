@@ -1,0 +1,263 @@
+## cambridge-open
+kind: opening
+title: Cambridge
+where: 42.3736, -71.1097
+radius: 4000
+category: places
+long: Cambridge. Two famous schools, one river, and a lot of people who measure things.
+short: Cambridge. Two famous schools, one river, and a lot of people who measure things.
+
+## cambridge-arrive
+kind: arrival
+title: Cambridge
+where: 42.3736, -71.1097
+radius: 4000
+category: places
+long: Here we are in Cambridge.
+short: Here we are in Cambridge.
+
+## cambridge-smoots
+title: 364.4 Smoots
+where: 42.3546, -71.0913
+radius: 700
+category: people
+quality: 0.95
+sources: https://en.wikipedia.org/wiki/Smoot ; https://en.wikipedia.org/wiki/Harvard_Bridge
+link boston-citgo: From that sign, the river is close, and so is a bridge measured in a very odd unit.
+long: In October 1958, an MIT freshman named Oliver Smoot lay down on the Harvard Bridge. Then he got up, and lay down again. And again. His fraternity brothers were using his height, 5 feet 7 inches, to measure the bridge. The answer: 364.4 smoots, plus or minus one ear. The marks were painted on the sidewalk, and they're still there today. The smoot even became a real unit of measure, with its own entry in dictionaries.
+short: In 1958, MIT students measured the Harvard Bridge using a classmate named Oliver Smoot. It's 364.4 smoots long, plus or minus one ear.
+
+## cambridge-harvard-bridge
+title: The Longest Bridge on the Charles
+where: 42.3530, -71.0920
+radius: 600
+category: transport
+quality: 0.5
+sources: https://en.wikipedia.org/wiki/Harvard_Bridge
+long: The Harvard Bridge carries Massachusetts Avenue over the Charles River, from Back Bay to MIT. Boston and Cambridge disagreed about it for years, then built it together, between 1887 and 1891. At 2,164 feet, it's the longest bridge over the Charles. It's named for Harvard, even though it lands at MIT. The whole top of the bridge was replaced in the late 1980s, after it started to vibrate too much.
+short: The Harvard Bridge, from 1891, is the longest bridge over the Charles. It's named for Harvard, but it lands at MIT.
+
+## cambridge-mit-hacks
+title: Things on the Dome
+where: 42.3597, -71.0921
+radius: 600
+category: places
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/Hacks_at_the_Massachusetts_Institute_of_Technology
+long: MIT students have a tradition of elaborate pranks they call hacks. Many of them use the Great Dome, high over the main campus. Over the years, it has held a campus police cruiser and a half-scale Apollo Lunar Module, and it has been dressed up as R2-D2. In 1982, at the Harvard and Yale football game, a weather balloon labeled MIT rose out of the turf at the 50-yard line. The hackers work at night, anonymously, and follow an unwritten code of tradition and ethics.
+short: MIT students once put a campus police cruiser on top of the Great Dome. Their pranks, called hacks, are a tradition.
+
+## cambridge-infinite-corridor
+title: MIThenge
+where: 42.3594, -71.0925
+radius: 600
+category: places
+quality: 0.75
+months: 1, 11
+sources: https://en.wikipedia.org/wiki/Infinite_Corridor
+long: Through the middle of MIT runs a hallway 823 feet long, called the Infinite Corridor. It's the spine of the original campus, and thousands of people walk it every day. Twice a year, in mid-November and in late January, the whole corridor lines up with the sun. For a few minutes, sunlight fills the hall from one end to the other. People at MIT call it MIThenge, like Stonehenge, but with more engineers.
+short: Twice a year, in November and January, the sun shines down the whole length of MIT's Infinite Corridor. People call it MIThenge.
+
+## cambridge-kendall
+title: Kendall Square
+where: 42.3622, -71.0842
+radius: 700
+category: industry
+quality: 0.6
+sources: https://en.wikipedia.org/wiki/Kendall_Square
+long: Kendall Square is named after a boiler company. The Kendall Boiler and Tank Company was one of the factories here, named for its owner, Edward Kendall. For a long time this was an industrial area. Then in 1977, the city passed rules that gave research labs certainty about what they could do here. Biotech companies came, then start-ups. Today people call it the most innovative square mile on the planet. It still carries the name of a boiler maker.
+short: Kendall Square is named after the Kendall Boiler and Tank Company. Today it's called the most innovative square mile on the planet.
+
+## cambridge-necco
+title: The Candy Factory
+where: 42.3627, -71.0985
+radius: 500
+category: industry
+quality: 0.7
+visible: yes
+sources: https://en.wikipedia.org/wiki/Necco
+long: Necco made candy, most famously Necco Wafers, which date back to 1847. In 1927 the company moved into a new factory on Massachusetts Avenue in Cambridge. It was the largest factory in the world devoted entirely to candy. Necco eventually moved away. Since 2004 the building has held biomedical research labs. They kept the water tower on the roof, and repainted it with a double helix.
+short: The building at 250 Mass Ave was Necco's candy factory, once the world's largest. Now it holds research labs, and its water tower wears a double helix.
+
+## cambridge-fig-newtons
+title: Named for Newton
+where: 42.3600, -71.1070
+radius: 700
+category: industry
+quality: 0.8
+sources: https://en.wikipedia.org/wiki/Newtons_(cookie) ; https://en.wikipedia.org/wiki/Cambridgeport,_Cambridge,_Massachusetts
+link cambridge-necco: The candy factory wasn't the only sweet thing made in this neighborhood.
+long: The Fig Newton was invented by a Philadelphia baker named Charles Roser. He sold the recipe to the Kennedy Biscuit company, and in 1891 it went into mass production at the F. A. Kennedy Steam Bakery, here in Cambridgeport. The plant manager, James Hazen, needed a name for it. He chose a nearby Boston suburb: Newton, Massachusetts. So the cookie isn't named after a famous scientist. It's named after a town just up the river.
+short: Fig Newtons were first made in Cambridgeport in 1891. They're named after the nearby town of Newton, not a famous scientist.
+
+## cambridge-harvard-computers
+title: The Harvard Computers
+where: 42.3816, -71.1283
+radius: 800
+category: people
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/Harvard_Computers
+long: At the Harvard College Observatory, before electronic computers, the computers were women. Under director Edward Pickering, generations of women studied glass photographic plates of the night sky. They were led first by Williamina Fleming, then by Annie Jump Cannon. Their job was to make sense of patterns in starlight, and they came up with a way to sort the stars into categories. Astronomers still use their system today.
+short: At the Harvard Observatory, women known as the Harvard Computers sorted the stars into types. Astronomers still use their system.
+
+## cambridge-mount-auburn
+title: The First Garden Cemetery
+where: 42.3711, -71.1447
+radius: 800
+category: land
+quality: 0.65
+sources: https://en.wikipedia.org/wiki/Mount_Auburn_Cemetery
+long: Mount Auburn Cemetery was dedicated on September 24, 1831. It was the first rural, or garden, cemetery in the United States. Before it, the dead were buried in crowded churchyards and town burying grounds. Mount Auburn was something new: rolling hills, ponds and trees, chosen with help from the Massachusetts Horticultural Society. It started on 70 acres and grew to 170. Historians call it a link between English landscape gardens and New York's Central Park.
+short: Mount Auburn, dedicated in 1831, was the first garden cemetery in the United States. People walked in it like a park.
+
+## cambridge-fresh-pond
+title: The Ice King's Pond
+where: 42.3833, -71.1500
+radius: 900
+category: water
+quality: 0.75
+sources: https://en.wikipedia.org/wiki/Fresh_Pond_(Cambridge,_Massachusetts)
+long: Fresh Pond is Cambridge's reservoir today. But before that, it was a source of ice. Frederic Tudor, Boston's Ice King, harvested ice here and shipped it to cities across North America, and to tropical places around the world. Ice from a Cambridge pond, sailing to the tropics. Since 1856 the pond has supplied drinking water, and a road more than two miles long circles it, popular with walkers, runners and cyclists.
+short: Before it was a reservoir, Fresh Pond's ice was cut by Frederic Tudor, the Ice King, and shipped all over the world.
+
+## cambridge-washington-hq
+title: Washington's Headquarters
+where: 42.3767, -71.1264
+radius: 600
+category: history
+quality: 0.7
+sources: https://en.wikipedia.org/wiki/Longfellow_House–Washington%27s_Headquarters_National_Historic_Site
+long: On Brattle Street stands a Georgian house built in 1759 for John Vassall, a Loyalist who fled when the Revolution began. On July 16, 1775, George Washington moved in, and used it as his headquarters during the Siege of Boston, until April 4, 1776. Decades later, the poet Henry Wadsworth Longfellow lived there for almost 50 years. The start of a war, then a lifetime of poems, in the same rooms. It's a national historic site now.
+short: The house at 105 Brattle Street was George Washington's headquarters in 1775, and later the poet Longfellow's home for almost 50 years.
+
+## cambridge-common
+title: The Washington Elm
+where: 42.3765, -71.1205
+radius: 500
+category: history
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Cambridge_Common
+long: Cambridge Common was the town's shared land. Legend says George Washington took command of the Continental Army in a ceremony under a great tree here, the Washington Elm. The tree is gone now. A plaque marks where it stood. Whether it happened exactly that way or not, the story has been told on this spot for a very long time, and the Common is still a gathering place in the middle of Cambridge.
+short: Legend says George Washington took command of the Continental Army under an elm on Cambridge Common. A plaque marks the spot.
+
+## cambridge-christ-church
+title: Organ Pipes into Bullets
+where: 42.3753, -71.1206
+radius: 400
+category: history
+quality: 0.6
+sources: https://en.wikipedia.org/wiki/Christ_Church_(Cambridge,_Massachusetts)
+long: Christ Church in Cambridge had Tory members, people loyal to the king. When the Revolution came, the church was attacked for it, and closed. Its organ was melted down to make bullets. And yet, George and Martha Washington once attended a prayer service here, while they stayed in the house that's now the Longfellow House. A church that was both a target and a refuge in the same war.
+short: During the Revolution, Christ Church was closed and its organ melted down for bullets. George and Martha Washington still prayed there.
+
+## cambridge-mass-hall
+title: Massachusetts Hall
+where: 42.3744, -71.1183
+radius: 400
+category: places
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Massachusetts_Hall_(Harvard_University)
+long: Massachusetts Hall was built between 1718 and 1720. It's the oldest surviving building at Harvard. It was designed by two Harvard presidents, and built as a dormitory, with 32 rooms for 64 students. During the Siege of Boston, 640 American soldiers took quarters in it, ten times the students it was built for. Today the president of Harvard has an office on its lower floors.
+short: Massachusetts Hall, built by 1720, is the oldest building at Harvard. During the Siege of Boston, 640 soldiers took quarters there.
+
+## cambridge-john-harvard
+title: The Statue of John Harvard
+where: 42.3745, -71.1172
+radius: 400
+category: people
+quality: 0.7
+sources: https://en.wikipedia.org/wiki/Statue_of_John_Harvard
+long: In Harvard Yard sits a bronze of John Harvard, by Daniel Chester French, from 1884. There's a catch. Nobody knows what John Harvard looked like. No picture of him survives. So French used a model, a Harvard student named Sherman Hoar. Tourists rub the statue's shoe for luck, thinking it's a student tradition. It's mostly a tourist tradition. The shoe is very shiny anyway.
+short: Nobody knows what John Harvard looked like. So the 1884 statue in Harvard Yard is modeled on a student, Sherman Hoar.
+
+## cambridge-widener
+title: Widener Library
+where: 42.3734, -71.1165
+radius: 400
+category: people
+quality: 0.75
+sources: https://en.wikipedia.org/wiki/Widener_Library
+long: Widener Library is the center of Harvard's libraries, with about 3.5 million books on 57 miles of shelves. It's named for Harry Elkins Widener, a young book collector who graduated from Harvard in 1907. In 1912, he died when the Titanic sank. His mother, Eleanor Elkins Widener, built this library in his memory, to hold his books, and many millions more.
+short: Widener Library holds about 3.5 million books. Eleanor Widener built it for her son Harry, who died on the Titanic in 1912.
+
+## cambridge-memorial-hall
+title: Memorial Hall
+where: 42.3759, -71.1149
+radius: 400
+category: history
+quality: 0.55
+visible: yes
+sources: https://en.wikipedia.org/wiki/Memorial_Hall_(Harvard_University)
+long: Memorial Hall is the big Victorian Gothic building just north of Harvard Yard. It honors Harvard men who fought for the Union in the Civil War. Between 1865 and 1868, a committee of alumni raised 370,000 dollars for it. That was one twelfth of Harvard's entire endowment at the time. Inside are a theater for ceremonies and a vast dining hall under a timbered roof, lit by stained glass windows.
+short: Memorial Hall honors Harvard men who fought for the Union. Alumni raised 370,000 dollars for it, a twelfth of Harvard's endowment then.
+
+## cambridge-glass-flowers
+title: The Glass Flowers
+where: 42.3784, -71.1153
+radius: 500
+category: land
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/Glass_Flowers
+long: In the Harvard Museum of Natural History is a garden that never wilts. The Glass Flowers are botanical models, made of glass, by a father and son, Leopold and Rudolf Blaschka, in Germany, from 1887 to 1936. There are about 4,400 models, of more than 830 kinds of plants. Leaves, petals, roots, even the tiny inner parts of flowers. They are so realistic that they're hard to believe. They are glass, every bit of it.
+short: Harvard's Glass Flowers are about 4,400 glass models of plants, made by Leopold and Rudolf Blaschka over decades. They look completely real.
+
+## cambridge-lowell-bells
+title: The Bells That Went Home
+where: 42.3708, -71.1182
+radius: 500
+category: history
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/Lowell_House
+long: Around 1930, eighteen Russian bells were about to be melted down by Soviet authorities. Thomas Whittemore bought them, with money from Charles Crane, reportedly for their value as scrap. The bells came from Moscow's Danilov Monastery, and they hung in the tower of Lowell House at Harvard for three quarters of a century. After the Harvard and Yale game, Yale's score would sometimes be rung on a bell named for pestilence, famine and despair. In June 2008 they rang here for the last time, and went home to Moscow.
+short: Eighteen Russian bells saved from Soviet melting pots hung in Harvard's Lowell House for most of a century. In 2008 they went home to Moscow.
+
+## cambridge-weeks-bridge
+title: The Weeks Footbridge
+where: 42.3685, -71.1181
+radius: 500
+category: transport
+quality: 0.45
+sources: https://en.wikipedia.org/wiki/John_W._Weeks_Bridge
+long: The Weeks Footbridge crosses the Charles near Harvard. It opened in 1927, when the Harvard Business School built its new campus on the other bank, in Allston. Students needed a way to walk between the two. It's just for people on foot, no cars. Every October, it's one of the favorite places to stand and watch the rowing crews race underneath in the Head of the Charles Regatta.
+short: The Weeks Footbridge opened in 1927 to link Harvard's main campus with the new Business School across the Charles, in Allston.
+
+## cambridge-kiosk
+title: The Kiosk
+where: 42.3736, -71.1190
+radius: 300
+category: transport
+quality: 0.45
+sources: https://en.wikipedia.org/wiki/Harvard_Square_Subway_Kiosk
+long: In the middle of Harvard Square stands a small building with a thin copper roof, the kiosk. It was built in 1928 as the main entrance to the Harvard Square subway station. When the station closed for big renovations in 1981, the kiosk was moved a little and fixed up. From 1984 to 2019 it held Out of Town News, selling newspapers from all over. It's a landmark now, with more history than square feet.
+short: The kiosk in Harvard Square was built in 1928 as the subway entrance. Later it sold newspapers from all over the world.
+
+## cambridge-lampoon
+title: The Lampoon Castle
+where: 42.3721, -71.1178
+radius: 300
+category: places
+quality: 0.55
+visible: yes
+sources: https://en.wikipedia.org/wiki/Harvard_Lampoon_Building
+long: On a narrow wedge of land near Harvard Square stands one of the oddest buildings in Cambridge. It's the Harvard Lampoon Building, sometimes called the Lampoon Castle. It opened on February 19, 1909, as the home of The Harvard Lampoon, the student humor magazine. It has been called a satirical castle. Fitting, for a building full of people trying very hard to be funny.
+short: The odd little castle near Harvard Square is the Harvard Lampoon Building, home of the student humor magazine since 1909.
+
+## cambridge-hasty-pudding
+title: The Hasty Pudding
+where: 42.3726, -71.1181
+radius: 300
+category: places
+quality: 0.5
+sources: https://en.wikipedia.org/wiki/Hasty_Pudding_Theatricals
+long: The Hasty Pudding started in 1795 as a social club for Harvard students. Its theater group is the oldest in the United States, and the third oldest in the world. It's known for big comic musicals in which students play all the parts, the men's and the women's. And every year it names a Man and a Woman of the Year, famous performers who come to Harvard to be celebrated, and gently roasted.
+short: Hasty Pudding Theatricals, from 1795, is the oldest theater group in the United States, famous for its Man and Woman of the Year.
+
+## cambridge-polaroid
+title: Pictures in a Minute
+where: 42.3633, -71.0899
+radius: 900
+category: people
+quality: 0.65
+sources: https://en.wikipedia.org/wiki/Edwin_H._Land
+long: Edwin Land co-founded the Polaroid Corporation, based here in Cambridge. He invented cheap filters that polarize light. Then he built a camera that developed its own pictures. His instant camera went on sale in 1948. A picture could be taken and developed in one minute or less. For decades, waiting for a Polaroid to appear was a little piece of magic in millions of homes.
+short: Polaroid's Edwin Land put an instant camera on sale in 1948. It took and developed a picture in a minute or less.
