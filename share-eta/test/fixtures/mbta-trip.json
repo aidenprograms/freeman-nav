@@ -1,0 +1,986 @@
+{
+ "data": [
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T20:48:58-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T20:49:50-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 120,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70082-120-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70082",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T20:51:21-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T20:52:27-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 130,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70080-130-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70080",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T20:52:52-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T20:53:58-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 140,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70078-140-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70078",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T20:54:13-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T20:55:17-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 150,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70076-150-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70076",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T20:56:14-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T20:57:23-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 160,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70074-160-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70074",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T20:57:57-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T20:59:02-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 170,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70072-170-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70072",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T21:00:03-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T21:01:11-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 180,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70070-180-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70070",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T21:03:22-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T21:04:18-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 190,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70068-190-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70068",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T21:06:05-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T21:06:19-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 200,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70066-200-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70066",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T21:08:00-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": "2026-12-22T21:08:48-05:00",
+    "departure_uncertainty": 60,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 210,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70064-210-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70064",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  },
+  {
+   "attributes": {
+    "arrival_time": "2026-12-22T21:10:48-05:00",
+    "arrival_uncertainty": 60,
+    "departure_time": null,
+    "departure_uncertainty": null,
+    "direction_id": 1,
+    "last_trip": false,
+    "revenue": "REVENUE",
+    "schedule_relationship": null,
+    "status": null,
+    "stop_sequence": 220,
+    "trip_headsign": null,
+    "update_type": "MID_TRIP"
+   },
+   "id": "prediction-80151650-70061-220-Red",
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "stop": {
+     "data": {
+      "id": "70061",
+      "type": "stop"
+     }
+    },
+    "trip": {
+     "data": {
+      "id": "80151650",
+      "type": "trip"
+     }
+    },
+    "vehicle": {
+     "data": {
+      "id": "R-548D4A8D",
+      "type": "vehicle"
+     }
+    }
+   },
+   "type": "prediction"
+  }
+ ],
+ "included": [
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Alewife - Red Line",
+    "latitude": 42.396148,
+    "location_type": 0,
+    "longitude": -71.140698,
+    "municipality": "Cambridge",
+    "name": "Alewife",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Red Line",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70061",
+   "links": {
+    "self": "/stops/70061"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70061"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-alfcl",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Davis - Red Line - Alewife",
+    "latitude": 42.39674,
+    "location_type": 0,
+    "longitude": -71.121815,
+    "municipality": "Somerville",
+    "name": "Davis",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70064",
+   "links": {
+    "self": "/stops/70064"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70064"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-davis",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Porter - Red Line - Alewife",
+    "latitude": 42.3884,
+    "location_type": 0,
+    "longitude": -71.119149,
+    "municipality": "Cambridge",
+    "name": "Porter",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70066",
+   "links": {
+    "self": "/stops/70066"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70066"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-portr",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Harvard - Red Line - Alewife",
+    "latitude": 42.374663,
+    "location_type": 0,
+    "longitude": -71.118814,
+    "municipality": "Cambridge",
+    "name": "Harvard",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70068",
+   "links": {
+    "self": "/stops/70068"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70068"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-harsq",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Central - Red Line - Alewife",
+    "latitude": 42.365379,
+    "location_type": 0,
+    "longitude": -71.103554,
+    "municipality": "Cambridge",
+    "name": "Central",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70070",
+   "links": {
+    "self": "/stops/70070"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70070"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-cntsq",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Kendall/MIT - Red Line - Alewife",
+    "latitude": 42.362434,
+    "location_type": 0,
+    "longitude": -71.085591,
+    "municipality": "Cambridge",
+    "name": "Kendall/MIT",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70072",
+   "links": {
+    "self": "/stops/70072"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70072"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-knncl",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Charles/MGH - Red Line - Alewife",
+    "latitude": 42.361263,
+    "location_type": 0,
+    "longitude": -71.071602,
+    "municipality": "Boston",
+    "name": "Charles/MGH",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70074",
+   "links": {
+    "self": "/stops/70074"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70074"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-chmnl",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Park Street - Red Line - Alewife",
+    "latitude": 42.356645,
+    "location_type": 0,
+    "longitude": -71.0629,
+    "municipality": "Boston",
+    "name": "Park Street",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70076",
+   "links": {
+    "self": "/stops/70076"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70076"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-pktrm",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Downtown Crossing - Red Line - Alewife",
+    "latitude": 42.354763,
+    "location_type": 0,
+    "longitude": -71.059375,
+    "municipality": "Boston",
+    "name": "Downtown Crossing",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70078",
+   "links": {
+    "self": "/stops/70078"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70078"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-dwnxg",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "South Station - Red Line - Alewife",
+    "latitude": 42.352645,
+    "location_type": 0,
+    "longitude": -71.055094,
+    "municipality": "Boston",
+    "name": "South Station",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70080",
+   "links": {
+    "self": "/stops/70080"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70080"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-sstat",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "address": null,
+    "at_street": null,
+    "description": "Broadway - Red Line - Alewife",
+    "latitude": 42.342622,
+    "location_type": 0,
+    "longitude": -71.056967,
+    "municipality": "Boston",
+    "name": "Broadway",
+    "on_street": null,
+    "platform_code": null,
+    "platform_name": "Alewife",
+    "vehicle_type": 1,
+    "wheelchair_boarding": 1
+   },
+   "id": "70082",
+   "links": {
+    "self": "/stops/70082"
+   },
+   "relationships": {
+    "facilities": {
+     "links": {
+      "related": "/facilities/?filter[stop]=70082"
+     }
+    },
+    "parent_station": {
+     "data": {
+      "id": "place-brdwy",
+      "type": "stop"
+     }
+    },
+    "zone": {
+     "data": {
+      "id": "RapidTransit",
+      "type": "zone"
+     }
+    }
+   },
+   "type": "stop"
+  },
+  {
+   "attributes": {
+    "bikes_allowed": 0,
+    "block_id": "S931_-9",
+    "direction_id": 1,
+    "headsign": "Alewife",
+    "name": "",
+    "revenue": "REVENUE",
+    "wheelchair_accessible": 1
+   },
+   "id": "80151650",
+   "links": {
+    "self": "/trips/80151650"
+   },
+   "relationships": {
+    "route": {
+     "data": {
+      "id": "Red",
+      "type": "route"
+     }
+    },
+    "route_pattern": {
+     "data": {
+      "id": "Red-1-1",
+      "type": "route_pattern"
+     }
+    },
+    "service": {
+     "data": {
+      "id": "RTL20271-hms17011-Weekday-01",
+      "type": "service"
+     }
+    },
+    "shape": {
+     "data": {
+      "id": "931_0024",
+      "type": "shape"
+     }
+    }
+   },
+   "type": "trip"
+  }
+ ],
+ "jsonapi": {
+  "version": "1.0"
+ }
+}

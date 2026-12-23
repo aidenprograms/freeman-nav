@@ -7,5 +7,12 @@
     "bindings": [{ "name": "TRIPS", "class_name": "Trip" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Trip"] }],
+  // Transit live times: per caller, and per upstream service (keeps the agencies' quotas safe).
+  // Keys are Worker secrets (MBTA_API_KEY, CTA_TRAIN_KEY, CTA_BUS_KEY, METRA_API_KEY), never in this file.
+  "ratelimits": [
+    { "name": "TRANSIT_CLIENT_LIMIT", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+    { "name": "TRANSIT_UPSTREAM_LOW", "namespace_id": "1002", "simple": { "limit": 25, "period": 60 } },
+    { "name": "TRANSIT_UPSTREAM_HIGH", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
+  ],
   "observability": { "enabled": false }
 }

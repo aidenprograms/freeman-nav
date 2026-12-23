@@ -15,8 +15,9 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import { viewerHtml } from "./viewer";
+import { handleTransit, type TransitEnv } from "./transit";
 
-export interface Env {
+export interface Env extends TransitEnv {
   TRIPS: DurableObjectNamespace<Trip>;
 }
 
@@ -265,6 +266,11 @@ export default {
             "img-src data: blob: https:; connect-src 'self' https://tiles.openfreemap.org; worker-src blob:; font-src https:",
         },
       });
+    }
+
+    if (parts[0] === "transit") {
+      const cache = typeof caches !== "undefined" ? (caches as unknown as { default: Cache }).default : null;
+      return handleTransit(req, env, { fetch: (u, i) => fetch(u, i), now: () => Date.now(), cache });
     }
 
     if (url.pathname === "/") return new Response("Freeman Nav ETA sharing.", { headers: { "content-type": "text/plain" } });

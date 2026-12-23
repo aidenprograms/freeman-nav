@@ -1,0 +1,66 @@
+{
+ "bustime-response": {
+  "prd": [
+   {
+    "tmstmp": "20261222 19:54",
+    "typ": "A",
+    "stpnm": "Clark & Webster",
+    "stpid": "1840",
+    "vid": "8891",
+    "dstp": 11220,
+    "rt": "22",
+    "rtdd": "22",
+    "rtdir": "Southbound",
+    "des": "Harrison",
+    "prdtm": "20261222 20:11",
+    "tablockid": "36 -518",
+    "tatripid": "204060",
+    "origtatripno": "284761079",
+    "dly": false,
+    "dyn": 0,
+    "prdctdn": "16",
+    "zone": "",
+    "psgld": "",
+    "stst": 69420,
+    "stsd": "2026-12-22",
+    "flagstop": 0
+   },
+   {
+    "tmstmp": "20261222 19:54",
+    "typ": "A",
+    "stpnm": "Clark & Webster",
+    "stpid": "1840",
+    "vid": "8795",
+    "dstp": 21220,
+    "rt": "22",
+    "rtdd": "22",
+    "rtdir": "Southbound",
+    "des": "Harrison",
+    "prdtm": "20261222 20:23",
+    "tablockid": "97 -553",
+    "tatripid": "204061",
+    "origtatripno": "284761092",
+    "dly": false,
+    "dyn": 0,
+    "prdctdn": "28",
+    "zone": "",
+    "psgld": "",
+    "stst": 70350,
+    "stsd": "2026-12-22",
+    "flagstop": 0
+   }
+  ],
+  "error": [
+   {
+    "rt": "22",
+    "stpid": "1916",
+    "msg": "No data found for parameter"
+   },
+   {
+    "rt": "22",
+    "stpid": "14487",
+    "msg": "No data found for parameter"
+   }
+  ]
+ }
+}
