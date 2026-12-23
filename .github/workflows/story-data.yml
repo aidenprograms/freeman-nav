@@ -1,0 +1,46 @@
+# Publishes the fact-checked story region files (stories/dist, built by tools/stories/build.py) to the
+# `story-data` branch, which the app reads from raw.githubusercontent.com. The phone downloads only the
+# regions its trips touch and matches stories itself; the route is never sent anywhere.
+name: Story data
+
+on:
+  push:
+    branches: [main]
+    paths: ["stories/dist/**", "stories/LICENSE.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the files
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          bad = re.compile(r"\b(left|rights?|turn|turns|turned|turning|exit|exits|exited|exiting|merge|merges|merged|merging|mergers?|ahead)\b", re.I)
+          m = json.load(open("stories/dist/manifest.json"))
+          n = 0
+          for r in m["regions"]:
+              f = json.load(open(f"stories/dist/{r['id']}.json"))
+              assert "CC BY-SA" in f["license"], r["id"]
+              for s in f["stories"]:
+                  n += 1
+                  if s["mode"] != "rail":
+                      for line in s["long"] + s["short"] + list((s.get("links") or {}).values()):
+                          if bad.search(line): sys.exit(f"{s['id']}: direction word in: {line}")
+          print(f"{len(m['regions'])} regions, {n} stories ok")
+          PY
+      - name: Publish to story-data
+        run: |
+          mkdir out && cp stories/dist/*.json stories/LICENSE.md out/
+          cd out
+          git init -q -b story-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Story data $(date -u +%Y-%m-%d)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" story-data
