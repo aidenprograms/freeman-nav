@@ -1,0 +1,53 @@
+# Weekly: downloads the official schedules of the agencies Transitous is missing (config/regional_transit.json),
+# checks them, splits them into small per-stop files (tools/build_regional_transit.py) and publishes them on the
+# `transit-data` branch, which the app reads from raw.githubusercontent.com. An agency whose download or
+# check fails keeps last week's files. Schedules ending within 14 days show as warnings on the run.
+name: Regional transit schedules
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays, 09:17 UTC
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regional-transit
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Last published files
+        run: |
+          if git ls-remote --exit-code origin transit-data >/dev/null; then
+            git fetch --depth 1 origin transit-data
+            mkdir prev && git --work-tree=prev checkout origin/transit-data -- .
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build
+        run: |
+          python tools/build_regional_transit.py --out site $( [ -d prev ] && echo --previous prev ) | tee build.txt
+          python - <<'PY'
+          import json
+          m = json.load(open("site/manifest.json"))
+          usable = [a for a in m["agencies"] if a["status"] in ("ok", "kept-previous")]
+          assert len(usable) >= len(m["agencies"]) // 2, "most agencies failed; not publishing"
+          print(f"{len(usable)} of {len(m['agencies'])} agencies usable")
+          PY
+          { echo '```'; cat build.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish to transit-data
+        working-directory: site
+        run: |
+          git init -q -b transit-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Regional transit schedules $(date -u +%Y-%m-%d)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" transit-data
