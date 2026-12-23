@@ -10,36 +10,56 @@ struct StoryCard: View {
     let story: Story
     let onSkip: () -> Void
     let onQuiet: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: Theme.Space.m) {
-            Image(systemName: "text.book.closed.fill")
-                .font(.title3)
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(story.title).font(.headline).lineLimit(1)
-                Text(story.sources.first?.title ?? story.area)
-                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+        if typeSize.isAccessibilitySize {
+            // Large text: the title gets the whole width (up to three lines), the buttons sit under it.
+            VStack(alignment: .leading, spacing: Theme.Space.s) {
+                Text(story.title).font(.headline).lineLimit(3)
+                    .accessibilityLabel("Story: \(story.title)")
+                HStack(spacing: Theme.Space.l) { skip; quiet; Spacer(minLength: 0) }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Story: \(story.title)")
-            Spacer(minLength: 0)
-            Button(action: onSkip) {
-                Image(systemName: "forward.end.fill").font(.title3)
-                    .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
+            .padding(.horizontal, Theme.Space.l).padding(.top, Theme.Space.m)
+            .glassSurface(in: CardShape(), interactive: true)
+        } else {
+            HStack(spacing: Theme.Space.m) {
+                Image(systemName: "text.book.closed.fill")
+                    .font(.title3)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(story.title).font(.headline).lineLimit(1)
+                    Text(story.sources.first?.title ?? story.area)
+                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Story: \(story.title)")
+                Spacer(minLength: 0)
+                skip
+                quiet
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Skip story")
-            Button(action: onQuiet) {
-                Image(systemName: "speaker.slash.fill").font(.title3)
-                    .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Quiet for this trip")
+            .padding(.leading, Theme.Space.l)
+            .glassSurface(in: Capsule(), interactive: true)
         }
-        .padding(.leading, Theme.Space.l)
-        .glassSurface(in: Capsule(), interactive: true)
+    }
+
+    private var skip: some View {
+        Button(action: onSkip) {
+            Image(systemName: "forward.end.fill").font(.title3)
+                .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Skip story")
+    }
+
+    private var quiet: some View {
+        Button(action: onQuiet) {
+            Image(systemName: "speaker.slash.fill").font(.title3)
+                .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Quiet for this trip")
     }
 }
 
@@ -70,7 +90,7 @@ struct StoriesSettingsView: View {
             if store.isOn {
                 NavigationLink("Topics", value: SettingsPage.storyTopics)
                 Toggle("On train rides", isOn: Binding(get: { store.onTrains }, set: { store.onTrains = $0 }))
-                LabeledContent("On this iPhone", value: "\(store.storyCount) stories")
+                LabeledContent("On this iPhone", value: store.storyCount == 0 ? "None yet" : "\(store.storyCount) stories")
             }
             NavigationLink("Trip Journal", value: SettingsPage.journal)
             NavigationLink("My Stories", value: SettingsPage.myStories)
@@ -85,7 +105,7 @@ struct StoriesSettingsView: View {
                 }
             if let m = store.downloadMessage { Text(m).font(.footnote).foregroundStyle(.secondary) }
         } footer: {
-            Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. Story areas download once and work offline; your route never leaves this iPhone. Story text: CC BY-SA 4.0, with sources on each story.")
+            Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. Story areas download when a trip starts (6 to 32 KB each) and then work offline; your route never leaves this iPhone. Story text: CC BY-SA 4.0, with sources on each story.")
         } }
         .navigationTitle("Stories")
         .toolbar { ToolbarItem(placement: .principal) { HStack(spacing: 6) { Text("Stories").font(.headline); BetaBadge() } } }
@@ -139,7 +159,7 @@ struct TripJournalView: View {
                         }
                     }
                     HStack(spacing: Theme.Space.m) {
-                        rateButton(e.id, .loved, "heart", "heart.fill", "Loved it")
+                        rateButton(e.id, .loved, "heart", "heart.fill", "Love")
                         rateButton(e.id, .never, "hand.raised", "hand.raised.fill", "Never again")
                         Spacer()
                         // While parked only: never during a drive.
@@ -165,7 +185,8 @@ struct TripJournalView: View {
         return Button {
             store.rate(id, isOn ? nil : r)
         } label: {
-            Image(systemName: isOn ? on : off).font(.title3).frame(minWidth: Theme.minTarget, minHeight: Theme.minTarget)
+            Label(label, systemImage: isOn ? on : off).labelStyle(.titleAndIcon).font(.subheadline)
+                .frame(minHeight: Theme.minTarget)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(label)
