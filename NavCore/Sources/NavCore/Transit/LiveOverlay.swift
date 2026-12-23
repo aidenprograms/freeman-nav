@@ -62,7 +62,15 @@ public enum LiveOverlay {
     // MARK: GTFS-realtime feeds (Pace direct, Metra through our Worker)
 
     public static func apply(feed: RealtimeFeed, source: LiveSource, receivedAt: Date, to it: inout TransitItinerary) {
-        let wantFeed: TransitFeed = source == .pace ? .pace : .metra
+        apply(feed: feed, source: source, wantFeed: source == .pace ? .pace : .metra, receivedAt: receivedAt, to: &it)
+    }
+
+    /// A regional agency's feed: touches only that agency's legs (feed tag "rg-<agency>").
+    public static func apply(feed: RealtimeFeed, agencyTag: String, receivedAt: Date, to it: inout TransitItinerary) {
+        apply(feed: feed, source: .agency, wantFeed: .other(agencyTag), receivedAt: receivedAt, to: &it)
+    }
+
+    private static func apply(feed: RealtimeFeed, source: LiveSource, wantFeed: TransitFeed, receivedAt: Date, to it: inout TransitItinerary) {
         // The feed's own time; if missing, when we got it. Never newer than when we got it.
         let updated = min(feed.timestamp ?? receivedAt, receivedAt)
         var byID: [String: RealtimeTrip] = [:]

@@ -65,13 +65,15 @@ public enum LiveSource: String, Sendable, Equatable, CaseIterable {
     case transitous, mbta, metra, pace, cta
     /// Amtraker: an unofficial service; shown only where Transitous has no live time.
     case amtraker
+    /// A regional agency's own GTFS-realtime feed (1.0.10), read directly by the phone.
+    case agency
 
     /// Live data older than this is shown as Scheduled.
     public var maxAge: TimeInterval {
         switch self {
         case .transitous, .mbta, .cta: return 120
         case .metra: return 150
-        case .pace: return 180
+        case .pace, .agency: return 180
         case .amtraker: return 360
         }
     }
