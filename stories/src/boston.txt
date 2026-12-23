@@ -38,8 +38,8 @@ short: Boston Light, on Little Brewster Island, was first lit in 1716. It was th
 
 ## boston-harbor-islands
 title: 34 Islands
-where: 42.3186, -70.9458
-radius: 6000
+where: 42.3380, -71.0100
+radius: 3000
 category: land
 quality: 0.55
 sources: https://en.wikipedia.org/wiki/Boston_Harbor_Islands_National_and_State_Park

@@ -110,8 +110,8 @@ short: Charles T. Hinde, of Mount Carmel's Hinde family, was a riverboat captain
 
 ## wabash-county-seat
 title: Two Militias and a Courthouse
-where: 38.4400, -87.8400
-radius: 8000
+where: 38.4153, -87.7583
+radius: 4000
 category: history
 quality: 0.65
 sources: https://en.wikipedia.org/wiki/Wabash_County,_Illinois
