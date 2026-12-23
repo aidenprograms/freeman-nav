@@ -161,7 +161,11 @@ struct ContentView: View {
         ForEach(it.legs.indices, id: \.self) { i in
             let leg = it.legs[i]
             let coords = leg.path.map(\.cl)
-            if leg.isTransit {
+            if leg.isTransit && leg.trip?.feedTag.hasPrefix("rg-") == true {
+                // Regional schedules have no route shapes: a dashed straight line between the stops.
+                MapPolyline(coordinates: coords)
+                    .stroke(leg.tint, style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [10, 8]))
+            } else if leg.isTransit {
                 MapPolyline(coordinates: coords)
                     .stroke(.white, style: StrokeStyle(lineWidth: 11, lineCap: .round, lineJoin: .round))
                 MapPolyline(coordinates: coords)

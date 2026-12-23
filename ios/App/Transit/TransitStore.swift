@@ -37,6 +37,7 @@ final class TransitStore {
     private(set) var metraLive: Bool?
     private(set) var lastRefresh: Date?
 
+    let regional = RegionalTransit()
     private var from: CLLocationCoordinate2D?
     private var to: CLLocationCoordinate2D?
     private var paceCache: (feed: RealtimeFeed, at: Date, trips: Set<String>)?
@@ -59,10 +60,25 @@ final class TransitStore {
         isLoading = true
         problem = nil
         defer { isLoading = false }
+        // Transitous, and the regional agencies it's missing, at the same time.
+        let when = self.when
+        async let local = regional.plan(from: from, to: to, time: when.date, arriveBy: when.arriveBy)
         do {
-            let found = try await TransitClient.shared.plan(from: from, to: to, time: when.date, arriveBy: when.arriveBy)
+            let found: [TransitItinerary]
+            do {
+                found = try await TransitClient.shared.plan(from: from, to: to, time: when.date, arriveBy: when.arriveBy)
+            } catch {
+                // Transitous failed: regional trips can still be offered.
+                let r = await local
+                if r.isEmpty { throw error }
+                found = []
+            }
+            let extra = await local
             // Trips that only walk are left to Walk mode.
-            itineraries = found.filter { !$0.transitLegs.isEmpty }
+            itineraries = (found + extra).filter { !$0.transitLegs.isEmpty }
+            if !extra.isEmpty {
+                itineraries.sort { when.arriveBy ? $0.arrival.scheduled > $1.arrival.scheduled : $0.arrival.scheduled < $1.arrival.scheduled }
+            }
             if !itineraries.contains(where: { $0.id == selectedID }) { selectedID = itineraries.first?.id }
             if itineraries.isEmpty {
                 problem = "No transit found for this trip at that time. Apple Maps may know more."
@@ -129,7 +145,8 @@ final class TransitStore {
         // 1. Transitous stop times, one request per stop (shared across options).
         struct StopQuery: Hashable { let stop: String; let arriveBy: Bool; let time: Date }
         var queries = Set<StopQuery>()
-        for it in its { for leg in it.legs where leg.isTransit && leg.arrival.scheduled > now.addingTimeInterval(-300) {
+        for it in its { for leg in it.legs where leg.isTransit && leg.arrival.scheduled > now.addingTimeInterval(-300)
+                && leg.trip?.feedTag.hasPrefix("rg-") != true {
             let boarding = leg.departure.scheduled > now.addingTimeInterval(-60)
             guard let stop = (boarding ? leg.from : leg.to).stopID?.raw else { continue }
             let at = boarding ? leg.departure.scheduled : leg.arrival.scheduled
@@ -207,7 +224,10 @@ final class TransitStore {
         }
         boards = newBoards
 
-        // 7. Agency alerts for the shown trip, once a minute.
+        // 7. Regional agencies' own feeds (only those that passed their check).
+        notes += await regional.applyLive(to: &its, now: now)
+
+        // 8. Agency alerts for the shown trip, once a minute.
         if now.timeIntervalSince(lastAlerts) > 60, let shown = (only.flatMap { id in its.first { $0.id == id } }) ?? its.first {
             lastAlerts = now
             var alerts: [TransitAlert] = []

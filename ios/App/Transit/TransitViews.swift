@@ -482,9 +482,19 @@ private struct AlertRow: View {
 
 /// Notices the agencies' terms ask for, shown only for agencies in this trip.
 private struct AgencyNotes: View {
+    @Environment(AppModel.self) private var model
     let it: TransitItinerary
     let metraLive: Bool?
     let now: Date
+
+    private var regionalNotes: [String] {
+        let tags = Set(it.transitLegs.compactMap(\.trip?.feedTag).filter { $0.hasPrefix("rg-") })
+        return tags.sorted().compactMap { model.transit.regional.agency(tag: $0) }.map { a in
+            let live = a.liveStatus == "live" ? "live times from its own feed" : "schedule only"
+            let credit = a.credit == "MassDOT" ? " Data provided by MassDOT." : ""
+            return "\(a.name): official schedule, updated weekly; \(live).\(credit) The map shows a straight line between stops."
+        }
+    }
     var body: some View {
         let feeds = Set(it.transitLegs.compactMap(\.trip?.feed))
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
@@ -498,6 +508,7 @@ private struct AgencyNotes: View {
             }
             if feeds.contains(.cta) { Text("CTA live arrivals are shown per stop. Freeman Nav is not affiliated with or endorsed by CTA.") }
             if feeds.contains(.mbta) { Text("MBTA data provided by MassDOT.") }
+            ForEach(regionalNotes, id: \.self) { Text($0) }
         }
         .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
@@ -553,7 +564,15 @@ struct NearbyDeparturesView: View {
         }
         do {
             // Start a little in the past so late (live) departures still show, then drop anything gone.
-            departures = try await TransitClient.shared.stopTimes(near: here, radius: 500, time: Date().addingTimeInterval(-300), count: 60)
+            async let regional = model.transit.regional.departures(near: here, now: Date())
+            var found: [TransitDeparture] = []
+            var failure: Error?
+            do {
+                found = try await TransitClient.shared.stopTimes(near: here, radius: 500, time: Date().addingTimeInterval(-300), count: 60)
+            } catch { failure = error }
+            let local = await regional
+            if found.isEmpty && local.isEmpty, let failure { throw failure }
+            departures = (found + local)
                 .filter { $0.time.shown(at: Date()) > Date() && !$0.time.cancelled }
                 .sorted { $0.time.shown(at: Date()) < $1.time.shown(at: Date()) }
             problem = nil
@@ -615,6 +634,7 @@ struct TransitCreditsView: View {
                 Text("Metra: obtained from Metra and redistributed through Freeman Nav's server. Not sponsored, affiliated or operated by Metra; data may not be accurate, complete or timely.")
                 Text("Suburban buses: data from the Suburban Bus Division of the RTA, used under its license.")
                 Text("Amtrak: live times from Amtraker (an unofficial service, not affiliated with Amtrak) when Transitous has none.")
+                Text("Regional buses in Massachusetts, Illinois and Evansville: the agencies' official schedules, updated weekly. Massachusetts data provided by MassDOT.")
             }
             .font(.footnote)
             Section {
