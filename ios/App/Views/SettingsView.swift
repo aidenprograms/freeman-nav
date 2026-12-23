@@ -32,6 +32,8 @@ struct SettingsView: View {
 
                 RoadDataSection(roads: model.roads)
 
+                TransitSettingsSection()
+
                 Section("Favorites") {
                     if model.favorites.items.isEmpty {
                         Text("No favorites yet.").foregroundStyle(.secondary)
@@ -50,7 +52,7 @@ struct SettingsView: View {
                 Section("About") {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-")
                     LabeledContent("Build", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-")
-                    Text("Map, search and routes: Apple Maps. Speed limits and lane data © OpenStreetMap contributors (ODbL).")
+                    Text("Map, search and routes: Apple Maps. Speed limits and lane data © OpenStreetMap contributors (ODbL). Transit trip planning: Transitous.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

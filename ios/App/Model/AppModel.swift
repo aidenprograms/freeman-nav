@@ -8,7 +8,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class AppModel {
-    enum Phase: Equatable { case browsing, preview, navigating }
+    enum Phase: Equatable { case browsing, preview, navigating, transit }
 
     let location = LocationService()
     let search = SearchService()
@@ -16,12 +16,16 @@ final class AppModel {
     let roads = RoadLibrary()
     let share = ShareETAService()
     let voicePack = VoicePackStore()
+    let transit = TransitStore()
+    /// The transit option being followed (phase .transit).
+    var transitTrip: String?
+    var showNearby = false
 
     var phase: Phase = .browsing
     var destination: MKMapItem?
     /// The routes on the card and map for the current mode and toll choice.
     var routes: [MKRoute] = []
-    /// Drive, Walk or Ride (Transit comes in release 3). Changing it re-picks the routes.
+    /// Drive, Walk, Transit or Ride. Changing it re-picks the routes.
     var travelMode: TravelMode = .drive { didSet { if travelMode != oldValue { showRoutes() } } }
     /// This trip's Avoid Tolls switch; starts from the setting.
     var avoidTolls = false { didSet { if avoidTolls != oldValue { showRoutes() } } }
@@ -66,6 +70,7 @@ final class AppModel {
                 #endif
                 self?.carLocation = l
                 self?.session?.handle(location: l)
+                self?.transitLocation(l)
             }
         }
         location.requestPermission()
@@ -88,6 +93,7 @@ final class AppModel {
         routes = []
         fastestRoutes = nil; avoidingRoutes = nil; walkingRoutes = nil
         tollAdvice = .unknown
+        transit.clear()
         avoidTolls = avoidTollsByDefault
         lookAroundScene = nil
         await loadRoutes()
@@ -102,15 +108,17 @@ final class AppModel {
         }
         isLoadingRoutes = true
         defer { isLoadingRoutes = false }
-        // Fastest, toll-free and walking, all at once.
+        // Fastest, toll-free, walking and transit, all at once.
+        let to = destination.placemark.coordinate
+        async let planned: Void = transit.plan(from: here, to: to)
         async let any = Self.attempt { try await RouteService.routes(from: here, to: destination) }
         async let avoid = Self.attempt { try await RouteService.routes(from: here, to: destination, avoidTolls: true) }
         async let walk = Self.attempt { try await RouteService.routes(from: here, to: destination, type: .walking) }
-        let (f, a, w) = await (any, avoid, walk)
+        let (f, a, w, _) = await (any, avoid, walk, planned)
         fastestRoutes = f.routes; avoidingRoutes = a.routes; walkingRoutes = w.routes
         tollAdvice = TollAdvice.compare(fastest: f.routes?.map(\.summary), avoiding: a.routes?.map(\.summary))
         showRoutes()
-        if routes.isEmpty, travelMode != .ride || f.routes == nil {
+        if routes.isEmpty, travelMode != .transit, travelMode != .ride || f.routes == nil {
             let failure = (travelMode == .walk ? w.error : f.error)
             errorMessage = failure.map { "Couldn't get directions: \($0.localizedDescription)" }
                 ?? (travelMode == .walk ? "No walking route found." : "No driving route found.")
@@ -126,7 +134,9 @@ final class AppModel {
         switch travelMode {
         case .walk:
             routes = walkingRoutes ?? []
-        case .drive, .ride, .transit:
+        case .transit:
+            routes = []   // the transit options draw themselves
+        case .drive, .ride:
             let f = fastestRoutes ?? [], a = avoidingRoutes ?? []
             if avoidTolls && avoidingRoutes == nil {
                 routes = f   // the toll-free request failed; the rows still say which routes have tolls
@@ -144,7 +154,7 @@ final class AppModel {
         switch mode {
         case .walk: list = walkingRoutes
         case .drive, .ride: list = avoidTolls ? routes(forDrive: true) : fastestRoutes
-        case .transit: list = nil
+        case .transit: return transit.bestDuration
         }
         return list?.map(\.expectedTravelTime).min()
     }
@@ -161,11 +171,14 @@ final class AppModel {
         destination = nil
         routes = []
         lookAroundScene = nil
+        transitTrip = nil
+        transit.clear()
     }
 
     // MARK: navigation
 
     func startNavigation() {
+        if travelMode == .transit { startTransitTrip(); return }
         guard travelMode == .drive || travelMode == .walk, let route = selectedRoute, let destination else { return }
         let walking = travelMode == .walk
         let s = NavigationSession(route: route, destination: destination, narrator: voicePack.narrator,
@@ -204,6 +217,62 @@ final class AppModel {
         } catch {
             errorMessage = "Couldn't start sharing: \(error.localizedDescription)"
         }
+    }
+}
+
+// MARK: transit trips
+
+extension AppModel {
+    func startTransitTrip() {
+        guard let it = transit.selected, let destination else { return }
+        transitTrip = it.id
+        transit.remember(destination)
+        phase = .transit
+        // Location keeps coming while the trip is followed, for the shared ETA and arrival.
+        location.beginNavigation(walking: true)
+        if let fav = favorites.matching(destination), let to = fav.autoShareRecipient, !to.isEmpty {
+            Task { await shareTransitETA(recipients: [to]) }
+        }
+    }
+
+    var followedItinerary: TransitItinerary? { transitTrip.flatMap { id in transit.itineraries.first { $0.id == id } } }
+
+    func endTransitTrip(arrived: Bool = false) {
+        share.end(arrived ? .arrived : .ended, lastLocation: location.lastLocation)
+        location.endNavigation()
+        cancelPreview()
+    }
+
+    func shareTransitETA(recipients: [String] = []) async {
+        guard let it = followedItinerary, let d = destination else { return }
+        do {
+            let url = try await share.start(destinationName: d.name)
+            let arrive = TransitClock.format(it.arrival.shown(at: Date()), zone: it.legs.last?.to.timeZone, deviceZone: .current)
+            let body = "Heading to \(d.name ?? "my destination") by transit, arriving about \(arrive). Live: \(url.absoluteString)"
+            if let l = location.lastLocation { transitLocation(l, force: true) }
+            if MessageComposeView.canSend {
+                pendingShare = (recipients, body)
+            } else {
+                UIPasteboard.general.string = body
+                errorMessage = "Texting isn't available, so the link was copied."
+            }
+        } catch {
+            errorMessage = "Couldn't start sharing: \(error.localizedDescription)"
+        }
+    }
+
+    /// While a transit trip is followed: keep the shared ETA current and notice arrival.
+    func transitLocation(_ l: CLLocation, force: Bool = false) {
+        guard phase == .transit, let it = followedItinerary, let d = destination else { return }
+        let target = CLLocation(latitude: d.placemark.coordinate.latitude, longitude: d.placemark.coordinate.longitude)
+        let left = l.distance(from: target)
+        if left < TripEnd.arrivalRadius, it.legs.last.map({ $0.mode == .walk || $0.arrival.scheduled < Date().addingTimeInterval(600) }) ?? true {
+            endTransitTrip(arrived: true)
+            return
+        }
+        share.update(lat: l.coordinate.latitude, lon: l.coordinate.longitude, heading: l.course >= 0 ? l.course : nil,
+                     speedMph: l.speed >= 0 ? l.speed / Geo.metersPerMile * 3600 : nil,
+                     eta: it.arrival.shown(at: Date()), remainingMiles: left / Geo.metersPerMile, destinationName: d.name)
     }
 }
 

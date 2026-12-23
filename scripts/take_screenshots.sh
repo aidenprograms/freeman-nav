@@ -46,12 +46,12 @@ shoot() {   # appearance scenario [suffix]
 }
 
 for appearance in light dark; do
-  for s in search results preview tolls walk-preview ride driving driving-estimate walking arrival settings recorder take; do
+  for s in search results preview tolls walk-preview ride transit-preview transit-trip nearby driving driving-estimate walking arrival settings recorder take; do
     shoot "$appearance" "$s"
   done
 done
 
 # Largest standard text size, for clipping.
 xcrun simctl ui "$UDID" content_size accessibility-extra-large
-for s in search preview tolls driving; do shoot light "$s" -bigtext; done
+for s in search preview tolls transit-preview transit-trip driving; do shoot light "$s" -bigtext; done
 xcrun simctl ui "$UDID" content_size large

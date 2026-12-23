@@ -203,6 +203,14 @@ public enum StopBoard {
     }
 }
 
+extension TransitAlert {
+    /// An MBTA alert from our Worker. Unknown severity words count as info.
+    public init(mbta a: WorkerReport.Alert) {
+        self.init(id: "mbta-\(a.id)", header: a.header, details: a.description,
+                  severity: Severity(rawValue: a.severity) ?? .info, url: a.url)
+    }
+}
+
 // MARK: - Amtraker v3
 
 public struct AmtrakerTrain: Sendable, Equatable {

@@ -31,6 +31,15 @@ struct SearchPanel: View {
                 .frame(minHeight: 48)
                 .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
 
+                Button { model.showNearby = true } label: {
+                    Image(systemName: "tram.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 48, height: 48)
+                        .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                }
+                .accessibilityLabel("Nearby transit departures")
+
                 Button { model.showSettings = true } label: {
                     Image(systemName: "gearshape.fill")
                         .font(.title3)

@@ -178,6 +178,10 @@ public struct TransitAlert: Sendable, Equatable, Identifiable {
     public var details: String?
     public var severity: Severity
     public var url: String?
+
+    public init(id: String, header: String, details: String? = nil, severity: Severity, url: String? = nil) {
+        self.id = id; self.header = header; self.details = details; self.severity = severity; self.url = url
+    }
 }
 
 public struct TransitRoute: Sendable, Equatable {

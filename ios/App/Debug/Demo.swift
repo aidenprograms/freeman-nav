@@ -10,6 +10,7 @@ enum Demo {
     enum Scenario: String, CaseIterable {
         case search, results, preview, driving, drivingEstimate = "driving-estimate", arrival, settings, recorder, take
         case tolls, walkPreview = "walk-preview", walking, ride
+        case transitPreview = "transit-preview", transitTrip = "transit-trip", nearby
     }
 
     static var requested: Scenario? {
@@ -35,6 +36,40 @@ enum Demo {
                                                     addressDictionary: ["Street": "1 Harborside Dr", "City": "Boston", "State": "MA"]))
         item.name = "Logan Airport"
         return item
+    }
+
+    static var harvard: MKMapItem {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: 42.3736, longitude: -71.1190),
+                                                    addressDictionary: ["City": "Cambridge", "State": "MA"]))
+        item.name = "Harvard Square"
+        return item
+    }
+
+    /// A saved Transitous plan (Boston Common to Harvard Square), moved to start in a few minutes.
+    /// The first ride is shown live and 2 minutes late, so both tags appear.
+    static func transitOptions() -> [TransitItinerary] {
+        guard let url = Bundle.main.url(forResource: "demo-transit-plan", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              var its = try? TransitousDecoder.itineraries(data, fetchedAt: Date()), let first = its.first else { return [] }
+        let shift = Date().addingTimeInterval(180).timeIntervalSince(first.departure.scheduled)
+        func move(_ t: inout TransitTime) { t.scheduled += shift; t.live = t.live.map { $0 + shift } }
+        for i in its.indices {
+            for j in its[i].legs.indices {
+                move(&its[i].legs[j].departure); move(&its[i].legs[j].arrival)
+                for k in its[i].legs[j].intermediateStops.indices {
+                    if its[i].legs[j].intermediateStops[k].arrival != nil { move(&its[i].legs[j].intermediateStops[k].arrival!) }
+                    if its[i].legs[j].intermediateStops[k].departure != nil { move(&its[i].legs[j].intermediateStops[k].departure!) }
+                }
+            }
+        }
+        if let j = its[0].legs.firstIndex(where: \.isTransit) {
+            for side in [true, false] {
+                var t = side ? its[0].legs[j].departure : its[0].legs[j].arrival
+                t.live = t.scheduled + 120; t.source = .transitous; t.updatedAt = Date()
+                if side { its[0].legs[j].departure = t } else { its[0].legs[j].arrival = t }
+            }
+        }
+        return its
     }
 
     @MainActor
@@ -109,6 +144,13 @@ enum Demo {
             } else {
                 session.demo(lanes: nil, limit: nil, mph: 0, arrived: true)
             }
+        case .transitPreview, .transitTrip:
+            model.transit.showDemo(transitOptions())
+            model.travelMode = .transit
+            await model.choose(harvard)
+            if s == .transitTrip { model.startTransitTrip() }
+        case .nearby:
+            model.showNearby = true
         case .settings:
             model.showSettings = true
         case .recorder:

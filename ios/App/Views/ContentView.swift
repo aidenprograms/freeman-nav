@@ -31,6 +31,15 @@ struct ContentView: View {
                     NavigationOverlay(session: s, following: following) { recenter() }
                         .transition(.opacity)
                 }
+            case .transit:
+                VStack {
+                    Spacer(minLength: 120)
+                    TransitTripPanel()
+                        .frame(maxHeight: 520)
+                        .padding(.horizontal, Theme.Space.m)
+                        .padding(.bottom, Theme.Space.s)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: model.phase)
@@ -41,6 +50,7 @@ struct ContentView: View {
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                 .interactiveDismissDisabled()
                 .sheet(isPresented: $model.showSettings) { SettingsView() }
+                .sheet(isPresented: $model.showNearby) { NearbyDeparturesView() }
         }
         .sheet(isPresented: Binding(get: { model.pendingShare != nil }, set: { if !$0 { model.pendingShare = nil } })) {
             if let p = model.pendingShare {
@@ -61,11 +71,15 @@ struct ContentView: View {
                 withAnimation(reduceMotion ? nil : .smooth) { camera = .userLocation(fallback: .automatic) }
             case .preview:
                 break
+            case .transit:
+                frameTransit()
             }
         }
         .onChange(of: model.carLocation) { _, _ in follow(animated: true) }
         .onChange(of: model.routes.count) { _, _ in frameRoutes() }
         .onChange(of: model.selectedRouteIndex) { _, _ in frameRoutes() }
+        .onChange(of: model.transit.selectedID) { _, _ in frameTransit() }
+        .onChange(of: model.travelMode) { _, m in if m == .transit { frameTransit() } else { frameRoutes() } }
     }
 
     // MARK: map
@@ -78,7 +92,8 @@ struct ContentView: View {
                 drivingContent(s)
             } else {
                 UserAnnotation()
-                if model.phase == .preview { previewContent }
+                if model.phase == .preview && model.travelMode != .transit { previewContent }
+                if let it = shownItinerary { transitContent(it) }
             }
             if let d = model.destination {
                 Marker(d.name ?? "Destination", systemImage: "flag.checkered", coordinate: d.placemark.coordinate)
@@ -127,6 +142,60 @@ struct ContentView: View {
             }
             .annotationTitles(.hidden)
         }
+    }
+
+    /// The transit option on the map: the chosen one in preview, the followed one during a trip.
+    private var shownItinerary: TransitItinerary? {
+        switch model.phase {
+        case .transit: return model.followedItinerary
+        case .preview: return model.travelMode == .transit ? model.transit.selected : nil
+        default: return nil
+        }
+    }
+
+    @MapContentBuilder
+    private func transitContent(_ it: TransitItinerary) -> some MapContent {
+        ForEach(it.legs.indices, id: \.self) { i in
+            let leg = it.legs[i]
+            let coords = leg.path.map(\.cl)
+            if leg.isTransit {
+                MapPolyline(coordinates: coords)
+                    .stroke(.white, style: StrokeStyle(lineWidth: 11, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: coords)
+                    .stroke(leg.tint, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+            } else {
+                MapPolyline(coordinates: coords)
+                    .stroke(Theme.traveled, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round, dash: [2, 8]))
+            }
+        }
+        ForEach(it.transitLegs.indices, id: \.self) { i in
+            let leg = it.transitLegs[i]
+            Annotation(leg.from.name, coordinate: leg.from.coordinate.cl, anchor: .center) {
+                Image(systemName: leg.symbol)
+                    .font(.system(size: 12, weight: .heavy))
+                    .foregroundStyle(leg.textTint)
+                    .frame(width: 26, height: 26)
+                    .background(leg.tint, in: Circle())
+                    .overlay(Circle().stroke(.white, lineWidth: 2.5))
+                    .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+                    .accessibilityLabel("Board \(leg.route.displayName) at \(leg.from.name)")
+            }
+            .annotationTitles(.hidden)
+        }
+    }
+
+    private func frameTransit() {
+        guard model.phase == .transit || (model.phase == .preview && model.travelMode == .transit), let it = shownItinerary else { return }
+        let points = it.legs.flatMap(\.path).map { MKMapPoint($0.cl) }
+        guard let first = points.first else { return }
+        let rect = points.dropFirst().reduce(MKMapRect(origin: first, size: MKMapSize(width: 0, height: 0))) {
+            $0.union(MKMapRect(origin: $1, size: MKMapSize(width: 0, height: 0)))
+        }
+        let w = max(rect.size.width, 2000), h = max(rect.size.height, 2000)
+        let padded = MKMapRect(x: rect.midX - w * 0.7, y: rect.midY - h * 0.7, width: w * 1.4, height: h * 1.4)
+        // The card covers the lower part of the screen.
+        let shifted = MKMapRect(x: padded.origin.x, y: padded.origin.y + padded.size.height * 0.35, width: padded.size.width, height: padded.size.height * 1.9)
+        withAnimation(reduceMotion ? nil : .smooth) { camera = .rect(shifted) }
     }
 
     @MapContentBuilder

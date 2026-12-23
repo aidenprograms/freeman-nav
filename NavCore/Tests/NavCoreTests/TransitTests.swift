@@ -367,4 +367,14 @@ final class TransitTests: XCTestCase {
         XCTAssertThrowsError(try TransitousDecoder.itineraries(Data(#"{"itineraries":[{"legs":[{"mode":"BUS"}]}]}"#.utf8), fetchedAt: Date()))
         XCTAssertEqual(try TransitousDecoder.itineraries(Data(#"{"itineraries":[]}"#.utf8), fetchedAt: Date()), [])
     }
+
+    func testMBTAAlertFromWorker() throws {
+        let json = #"{"agency":"mbta","source":"mbta-v3","fetchedAt":1798034520,"ageSec":0,"stale":false,"alerts":[{"id":"6123","header":"Red Line delays","description":"Signal problem","severity":"severe","routes":["Red"],"stops":[],"url":null},{"id":"7","header":"Elevator out","severity":"odd","routes":["Red"],"stops":[]}]}"#
+        let r = try WorkerReport.decode(Data(json.utf8))
+        let alerts = (r.alerts ?? []).map(TransitAlert.init(mbta:))
+        XCTAssertEqual(alerts.map(\.id), ["mbta-6123", "mbta-7"])
+        XCTAssertEqual(alerts[0].severity, .severe)
+        XCTAssertEqual(alerts[0].details, "Signal problem")
+        XCTAssertEqual(alerts[1].severity, .info)
+    }
 }

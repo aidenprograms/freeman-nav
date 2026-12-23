@@ -59,6 +59,8 @@ struct RoutePreviewCard: View {
                 .frame(maxWidth: .infinity, minHeight: 64)
             } else if model.travelMode == .ride {
                 RidePanel()
+            } else if model.travelMode == .transit {
+                TransitOptionsPanel()
             } else {
                 if model.travelMode == .drive { TollRow() }
                 VStack(spacing: Theme.Space.xs) {
@@ -71,7 +73,11 @@ struct RoutePreviewCard: View {
                 }
             }
 
-            if model.travelMode != .ride {
+            if model.travelMode == .transit {
+                Button { model.startNavigation() } label: { Label("Start", systemImage: "tram.fill") }
+                    .buttonStyle(.primary)
+                    .disabled(model.transit.selected == nil)
+            } else if model.travelMode != .ride {
                 Button { model.startNavigation() } label: {
                     Label("Go", systemImage: model.travelMode == .walk ? "figure.walk" : "location.north.fill")
                 }
@@ -154,7 +160,7 @@ struct CardIconButton: View {
     }
 }
 
-/// Drive / Walk / Ride, each with its time. Transit joins in release 3.
+/// Drive / Walk / Transit / Ride, each with its time.
 private struct ModePicker: View {
     @Environment(AppModel.self) private var model
 
@@ -182,8 +188,8 @@ private struct ModePicker: View {
     }
 
     private func time(_ mode: TravelMode) -> String {
-        if model.isLoadingRoutes { return mode.title }
-        guard let t = model.bestTime(for: mode) else { return mode == .ride ? "Ride" : "None" }
+        if model.isLoadingRoutes || (mode == .transit && model.transit.isLoading) { return mode.title }
+        guard let t = model.bestTime(for: mode) else { return mode == .ride ? "Ride" : mode == .transit ? "Transit" : "None" }
         return mode == .ride ? "~\(Format.duration(t))" : Format.duration(t)
     }
 }

@@ -4,7 +4,7 @@ import MapKit
 enum TravelMode: String, CaseIterable, Identifiable {
     case drive, walk, transit, ride
     var id: String { rawValue }
-    static let shown: [TravelMode] = [.drive, .walk, .ride]
+    static let shown: [TravelMode] = [.drive, .walk, .transit, .ride]
 
     var title: String {
         switch self {
