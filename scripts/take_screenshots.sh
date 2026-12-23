@@ -46,7 +46,7 @@ shoot() {   # appearance scenario [suffix]
 }
 
 for appearance in light dark; do
-  for s in search results preview tolls walk-preview ride transit-preview transit-trip nearby driving driving-estimate walking arrival settings recorder take; do
+  for s in search results preview tolls walk-preview ride transit-preview transit-trip nearby regional driving driving-estimate walking arrival settings recorder take; do
     shoot "$appearance" "$s"
   done
 done

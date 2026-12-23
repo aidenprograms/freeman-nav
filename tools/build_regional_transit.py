@@ -245,11 +245,18 @@ def main() -> int:
             shutil.rmtree(tmp, ignore_errors=True)
             failures += 1
             old = os.path.join(args.previous, a["id"]) if args.previous else None
-            if old and os.path.exists(os.path.join(old, "index.json")) and a["id"] in prev_manifest:
+            if old and os.path.exists(os.path.join(old, "index.json")):
                 if os.path.abspath(old) != os.path.abspath(dest):
                     shutil.rmtree(dest, ignore_errors=True)
                     shutil.copytree(old, dest)
-                info = dict(prev_manifest[a["id"]], status="kept-previous", error=str(e)[:200])
+                prev = prev_manifest.get(a["id"])
+                if prev is None:  # rebuild the entry from the kept index
+                    idx = json.load(open(os.path.join(dest, "index.json")))
+                    prev = {k: idx.get(k) for k in ("id", "name", "short", "state", "tz", "credit", "live", "liveStatus", "built", "start", "end", "bbox")}
+                    prev["stops"] = len(idx.get("stops", []))
+                info = dict(prev, status="kept-previous", error=str(e)[:200])
+                if info.get("end") and info["end"] < today.strftime("%Y%m%d"):
+                    info["status"] = "expired"
                 print(f"{a['id']:13} KEPT PREVIOUS: {e}")
             else:
                 info = {"id": a["id"], "name": a["name"], "short": a.get("short"), "state": a["state"], "status": "failed", "error": str(e)[:200]}

@@ -11,6 +11,7 @@ enum Demo {
         case search, results, preview, driving, drivingEstimate = "driving-estimate", arrival, settings, recorder, take
         case tolls, walkPreview = "walk-preview", walking, ride
         case transitPreview = "transit-preview", transitTrip = "transit-trip", nearby
+        case regional
     }
 
     static var requested: Scenario? {
@@ -151,6 +152,21 @@ enum Demo {
             if s == .transitTrip { model.startTransitTrip() }
         case .nearby:
             model.showNearby = true
+        case .regional:
+            // Live data end to end: the published Rides MTD files, next weekday 9:00 in Mount Carmel, Illinois.
+            model.carLocation = CLLocation(latitude: 38.403131, longitude: -87.769779)
+            let library = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: 38.415279, longitude: -87.761672)))
+            library.name = "Mount Carmel Library"
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = TimeZone(identifier: "America/Chicago")!
+            var day = cal.startOfDay(for: Date().addingTimeInterval(86400))
+            while cal.isDateInWeekend(day) || [24, 25].contains(cal.component(.day, from: day)) && cal.component(.month, from: day) == 12 {
+                day = cal.date(byAdding: .day, value: 1, to: day)!
+            }
+            model.travelMode = .transit
+            await model.choose(library)
+            model.transit.when = .departAt(cal.date(byAdding: .hour, value: 9, to: day)!)
+            await model.transit.replan()
         case .settings:
             model.showSettings = true
         case .recorder:
