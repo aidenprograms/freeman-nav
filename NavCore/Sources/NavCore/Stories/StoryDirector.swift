@@ -4,6 +4,12 @@ import Foundation
 public protocol StoryDurations: Sendable {
     func durations(_ story: Story, _ version: StoryVersion) -> [Double]
     func duration(of text: String) -> Double
+    /// How long the sentence linking `story` to the story `from` takes (0 if it will be skipped).
+    func linkDuration(_ story: Story, from: String, text: String) -> Double
+}
+
+extension StoryDurations {
+    public func linkDuration(_ story: Story, from: String, text: String) -> Double { duration(of: text) }
 }
 
 /// Apple-voice estimate. The app replaces `secondsPerWord` with what it has measured on this phone.
@@ -101,6 +107,8 @@ public struct StoryPlayback: Sendable, Equatable {
     public var version: StoryVersion
     public var fromSentence: Int
     public var connector: String?
+    /// The story the connector links back to (its voice-pack line is "story.<id>.link.<linkedFrom>").
+    public var linkedFrom: String? = nil
     public var sentences: [String] { Array(story.sentences(version).dropFirst(fromSentence)) }
 }
 
@@ -326,7 +334,8 @@ public struct StoryDirector: Sendable {
         }
         let story = best.0.story
         newThisTrip += memory.lastHeard(story.id) == nil ? 1 : 0
-        return [.play(begin(StoryPlayback(story: story, version: best.1, fromSentence: 0, connector: connector(for: story)),
+        return [.play(begin(StoryPlayback(story: story, version: best.1, fromSentence: 0, connector: connector(for: story),
+                                          linkedFrom: connector(for: story) == nil ? nil : lastStoryID),
                             at: t.time, counts: true))]
     }
 
@@ -347,7 +356,7 @@ public struct StoryDirector: Sendable {
         let ds = durations.durations(s, v)
         guard from < ds.count else { return false }
         var length = ds.dropFirst(from).reduce(0, +)
-        if let c = connector { length += durations.duration(of: c) }
+        if let c = connector, let last = lastStoryID { length += durations.linkDuration(s, from: last, text: c) }
         if !ignoreEdges, t.remainingTime - length < config.edgeQuiet { return false }
         if config.mode == "rail" { return true }
         let need = length + config.finishBeforeDirection + (t.window.nextManeuverComplex ? config.complexExtra : 0)
@@ -399,7 +408,7 @@ public struct StoryDirector: Sendable {
     private mutating func begin(_ p: StoryPlayback, at time: Double, counts: Bool) -> StoryPlayback {
         var ds = durations.durations(p.story, p.version)
         ds = Array(ds.dropFirst(p.fromSentence))
-        if let c = p.connector { ds.insert(durations.duration(of: c), at: 0) }
+        if let c = p.connector { ds.insert(p.linkedFrom.map { durations.linkDuration(p.story, from: $0, text: c) } ?? durations.duration(of: c), at: 0) }
         playing = Playing(playback: p, durations: ds, startedAt: time, sentenceStartedAt: time, counts: counts)
         if counts { lastStoryID = p.story.id; lastCategory = p.story.category }
         quiet = .speaking

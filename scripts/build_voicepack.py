@@ -41,9 +41,19 @@ def read_lists(paths: list[pathlib.Path]) -> dict[str, tuple[str, str]]:
     out: dict[str, tuple[str, str]] = {}
     files: dict[str, str] = {}
     for p in paths:
+        if p.suffix == ".txt":
+            # A story script (stories/dist/story-lines.txt): "id<TAB>text"; the WAV is the id made file-safe.
+            rows = []
+            for line in open(p, encoding="utf-8"):
+                if line.startswith("#") or "\t" not in line:
+                    continue
+                key, text = line.rstrip("\n").split("\t", 1)
+                rows.append({"key": key, "text": text, "file": re.sub(r"[^A-Za-z0-9._]", "_", key) + ".wav"})
+        else:
+            rows = None
         with open(p, newline="", encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            if not {"key", "text", "file"} <= set(reader.fieldnames or []):
+            reader = rows if rows is not None else csv.DictReader(f)
+            if rows is None and not {"key", "text", "file"} <= set(reader.fieldnames or []):
                 raise SystemExit(f"{p.name} needs the columns key,text,file")
             for r in reader:
                 key, name = r["key"], r["file"]
@@ -149,6 +159,9 @@ def main() -> None:
     ap.add_argument("--trim-silence", action="store_true", help="cut silence at both ends of every clip, keeping 50 ms")
     a = ap.parse_args()
     lists = a.list or [ROOT / "voice" / "phrases_priority.csv", ROOT / "voice" / "streets.csv"]
+    script = ROOT / "stories" / "dist" / "story-lines.txt"
+    if not a.list and script.exists():
+        lists.append(script)   # story lines: optional, a story plays in the pack voice only if all its lines are there
     if missing := [str(p) for p in lists if not p.exists()]:
         raise SystemExit("Not found: " + ", ".join(missing))
     out = a.out.resolve()

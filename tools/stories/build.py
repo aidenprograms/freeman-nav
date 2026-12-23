@@ -22,7 +22,8 @@ Checks (the separate fact-check pass):
   * no direction words in road stories (left right turn exit merge ahead ...)
   * every number and every capitalized name in the text appears in the cached sources;
     anything unsupported marks the story "unsupported" and it is not published.
-Output: --out DIR gets manifest.json and one <region>.json per region (the story-data branch).
+Output: --out DIR gets manifest.json, one <region>.json per region (the story-data branch), and
+story-lines.txt, the recording script for a voice pack (every line with its ID).
 """
 import argparse, datetime, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -207,6 +208,18 @@ def main():
             json.dump(doc, open(os.path.join(a.out, r + ".json"), "w"), separators=(",", ":"))
             regions.append({"id": r, "name": REGIONS.get(r, r), "bbox": bbox, "stories": len(st_list), "built": now})
         json.dump({"v": 1, "built": now, "regions": regions}, open(os.path.join(a.out, "manifest.json"), "w"), indent=1)
+        # Recording script for a voice pack: every line with its ID (same format as NavCore StoryScript.export).
+        rows = {}
+        for st_list in published.values():
+            for s in st_list:
+                for frm, text in (s.get("links") or {}).items():
+                    rows.setdefault(f"story.{s['id']}.link.{frm}", text)
+                for v in ("long", "short"):
+                    for i, text in enumerate(s[v]):
+                        rows.setdefault(f"story.{s['id']}.{v}.{i}", text)
+        clean = lambda t: t.replace("\t", " ").replace("\n", " ")
+        with open(os.path.join(a.out, "story-lines.txt"), "w") as f:
+            f.write("# id\ttext\n" + "".join(f"{k}\t{clean(rows[k])}\n" for k in sorted(rows)))
     sys.exit(0 if all_ok else 1)
 
 if __name__ == "__main__":

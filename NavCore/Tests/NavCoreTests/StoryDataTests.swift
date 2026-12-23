@@ -14,10 +14,12 @@ final class StoryDataTests: XCTestCase {
         guard FileManager.default.fileExists(atPath: manifestURL.path) else { throw XCTSkip("no stories/dist") }
         let manifest = try JSONDecoder().decode(StoryManifest.self, from: Data(contentsOf: manifestURL))
         XCTAssertGreaterThan(manifest.regions.count, 0)
+        var files: [StoryRegionFile] = []
         var ids = Set<String>(), links: [(String, String)] = [], total = 0
         for region in manifest.regions {
             let file = try JSONDecoder().decode(StoryRegionFile.self,
                 from: Data(contentsOf: dist.appendingPathComponent("\(region.id).json")))
+            files.append(file)
             XCTAssertTrue(file.license.contains("CC BY-SA"), region.id)
             XCTAssertEqual(file.stories.count, region.stories, region.id)
             for s in file.stories {
@@ -31,6 +33,9 @@ final class StoryDataTests: XCTestCase {
         }
         for (from, to) in links { XCTAssertTrue(ids.contains(to), "\(from) links to missing story \(to)") }
         XCTAssertGreaterThan(total, 100)
+        // The recording script the builder wrote matches what the app would export, line for line.
+        let script = try String(contentsOf: dist.appendingPathComponent("story-lines.txt"), encoding: .utf8)
+        XCTAssertEqual(script, StoryScript.export(files))
     }
 
     func testDirectionWordCheckCatchesEveryBannedWord() {
