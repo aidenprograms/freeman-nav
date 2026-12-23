@@ -162,8 +162,24 @@ private struct WhenPicker: View {
             }
             Spacer(minLength: 0)
         }
-        .onChange(of: kind) { _, _ in apply() }
-        .onChange(of: date) { _, _ in apply() }
+        .onAppear {
+            switch model.transit.when {
+            case .now: break
+            case .departAt(let d): kind = 1; date = d
+            case .arriveBy(let d): kind = 2; date = d
+            }
+        }
+        .onChange(of: kind) { old, new in if old != new, !matchesStore { apply() } }
+        .onChange(of: date) { old, new in if old != new, !matchesStore { apply() } }
+    }
+
+    /// True when the picker already shows the store's choice (no new plan needed).
+    private var matchesStore: Bool {
+        switch (kind, model.transit.when) {
+        case (0, .now): return true
+        case (1, .departAt(let d)), (2, .arriveBy(let d)): return d == date
+        default: return false
+        }
     }
 
     private func apply() {
