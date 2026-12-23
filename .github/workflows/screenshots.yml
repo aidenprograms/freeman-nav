@@ -17,8 +17,8 @@ concurrency:
 
 jobs:
   screenshots:
-    # Apple silicon again: on 2026-12-23 the Intel pool dropped jobs (no machine, or lost mid-run).
-    runs-on: macos-15
+    # Intel machines: a separate pool, used when Apple-silicon machines are short (2026-12-22, again 2026-12-23).
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
