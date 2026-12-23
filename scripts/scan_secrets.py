@@ -9,7 +9,7 @@ import hashlib, os, re, subprocess, sys
 
 HASHES = os.path.expanduser(os.environ.get("FREEMAN_SECRET_HASHES", "~/.config/freeman-nav/secret-hashes"))
 # The Worker's keys: MBTA, CTA Train, CTA Bus (Metra joins when its key arrives).
-EXPECTED = int(os.environ.get("FREEMAN_SECRET_COUNT", "3"))
+EXPECTED = int(os.environ.get("FREEMAN_SECRET_COUNT", "4"))
 TOKEN = re.compile(rb"[A-Za-z0-9]{20,64}")
 
 def main() -> int:

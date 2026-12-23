@@ -200,3 +200,9 @@ Steps 1-6 are done. 1.0.7 is the redesign; 1.0.8 is release 2 (tolls, modes, wal
   - Only the latest point is stored, and the token is hashed.
   - Data is deleted 60 min after arrival, after 30 min without updates, or 12 h after the trip starts.
   - The app keeps the write token in memory only.
+
+### Metra live times on (2026-12-23)
+- Metra key saved as the Worker secret METRA_API_KEY only; the pre-push scan now requires all 4 key fingerprints (MBTA, CTA Train, CTA Bus, Metra).
+- /transit/v1/status shows Metra live; the Worker's feed had 35 trains, all 35 trip ids found in Metra's published schedule.
+- Train UP-W 42 (Wheaton to Ogilvie, 2026-12-23 morning): Worker predicted Oak Park 10:32:43 and Ogilvie 10:51:37; Transitous's own live data for the same trip id said 10:32 and 10:51; schedule 10:30 and 10:53.
+- Not done: comparing with metra.com's Train Tracker. Metra's website refuses automated readers (403) and the Chrome extension wasn't connected.
