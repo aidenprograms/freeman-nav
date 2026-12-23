@@ -1,0 +1,159 @@
+## gibson-open
+kind: opening
+title: Princeton
+where: 38.3547, -87.5679
+radius: 5000
+category: places
+long: Princeton, Indiana. A courthouse square, tomato country, and a very big car plant down the road.
+short: Princeton, Indiana. A courthouse square, tomato country, and a very big car plant down the road.
+
+## gibson-arrive
+kind: arrival
+title: Princeton
+where: 38.3547, -87.5679
+radius: 5000
+category: places
+long: Here we are in Princeton.
+short: Here we are in Princeton.
+
+## gibson-lyles-station
+title: Lyles Station
+where: 38.3703, -87.6592
+radius: 2000
+category: history
+quality: 0.9
+sources: https://en.wikipedia.org/wiki/Lyles_Station,_Indiana
+long: Around 1837, Joshua Lyles, a free African American, came to Indiana with his family from Tennessee. Others had come before him and more came after, and a farming community grew here. In 1886 it was named Lyles Station in his honor. At its peak, around 1900, it had a railroad depot, a post office, a lumber mill, two stores, two churches and a school. The Great Flood of 1913 destroyed much of the town, and it never fully recovered. It's the only one of Indiana's early Black rural settlements still remaining.
+short: Lyles Station, named for Joshua Lyles, is the last remaining early Black rural settlement in Indiana. The 1913 flood destroyed much of it.
+
+## gibson-lyles-school
+title: The Lyles School
+where: 38.3703, -87.6592
+radius: 2000
+category: places
+quality: 0.6
+sources: https://en.wikipedia.org/wiki/Lyles_Station,_Indiana
+link gibson-lyles-station: Some of that settlement still stands.
+long: Two buildings remain at the heart of Lyles Station. One is the Wayman Chapel African Methodist Episcopal Church. The other is the old Lyles Consolidated School. It has been restored, and today it serves as a living history museum and a community center. When the settlement was at its peak, between 1880 and 1912, the school was one of its major buildings. Now it keeps the settlement's story.
+short: At Lyles Station, the old Lyles Consolidated School has been restored, and is now a living history museum and community center.
+
+## gibson-princeton-name
+title: Prince's Town
+where: 38.3547, -87.5679
+radius: 2000
+category: people
+quality: 0.5
+sources: https://en.wikipedia.org/wiki/Princeton,_Indiana
+long: Princeton isn't named for the university in New Jersey. It's named for William Prince, an Irish immigrant who came to this corner of the Indiana Territory, drawn by the rich farmland and access to the Ohio River. He became a Gibson County commissioner. By early 1814, settlers here were asking for a seat of justice, a county seat. They got one, and named it for Prince.
+short: Princeton, Indiana is named for William Prince, an Irish immigrant who became a Gibson County commissioner, not for the university.
+
+## gibson-courthouse
+title: The Courthouse
+where: 38.3550, -87.5680
+radius: 700
+category: places
+quality: 0.5
+visible: yes
+sources: https://en.wikipedia.org/wiki/Princeton,_Indiana
+long: In the middle of Princeton stands the Gibson County Courthouse, built in the Second Empire style. It's the iconic symbol of the town, and it's listed on the National Register of Historic Places. So is the Welborn-Ross House. Princeton has been the county seat since the settlers of 1814 asked for a seat of justice, and the courthouse on the square is what that request became.
+short: The Gibson County Courthouse, in the Second Empire style, is the symbol of Princeton, and is on the National Register of Historic Places.
+
+## gibson-county-name
+title: Gibson County
+where: 38.3100, -87.5800
+radius: 12000
+category: history
+quality: 0.45
+sources: https://en.wikipedia.org/wiki/Gibson_County,_Indiana
+long: Settlers began pouring into this southwest corner of the Indiana Territory in 1789. By 1813 there were enough to need a local government. On April 1, 1813, Gibson County was carved out of Knox County. Then it kept shrinking, as new counties were carved from it: Warrick, Perry, Posey, Pike, and in 1818, Vanderburgh, home of Evansville. It's named for John Gibson, an officer in the French and Indian War and the Revolution.
+short: Gibson County was formed on April 1, 1813, and named for John Gibson, an officer in the French and Indian War and the Revolution.
+
+## gibson-toyota
+title: The Toyota Plant
+where: 38.2950, -87.5750
+radius: 2500
+category: industry
+quality: 0.7
+sources: https://en.wikipedia.org/wiki/Toyota_Motor_Manufacturing_Indiana
+long: About halfway between Princeton and Fort Branch is an enormous factory. Toyota Motor Manufacturing Indiana was built in 1996, to make a full-size pickup for North America. The Tundra came in 1999, then the Sequoia. Later the plant took over the Highlander. The factory covers about 4.5 million square feet, split into two plants. With more than 7,000 employees, it's the largest employer in the Evansville area.
+short: The Toyota plant between Princeton and Fort Branch, built in 1996, has more than 7,000 employees, the most of any employer around Evansville.
+
+## gibson-tomatoes
+title: Ketchup Country
+where: 38.3600, -87.5800
+radius: 3000
+category: industry
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Princeton,_Indiana
+long: Princeton once had a Heinz plant. It was here because of the tomatoes. The area's tomatoes were famous, and they were good for making ketchup. Princeton also had its own coal mine, the Princeton Coal Mine. Farm fields on top, and coal underneath. Those were two of the old industries of this town, before the car plant came down the road.
+short: Princeton once had a Heinz plant, because the area's famous tomatoes were good for making ketchup. It also had its own coal mine.
+
+## gibson-hodges
+title: Gil Hodges
+where: 38.3547, -87.5679
+radius: 2500
+category: sports
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/Gil_Hodges
+long: Gil Hodges was born in Princeton on April 4, 1924, the son of a coal miner. When he was seven, his family moved to nearby Petersburg. He became a first baseman for the Brooklyn Dodgers, an eight-time All-Star, part of six pennant winners and two World Series titles. Then, as manager, he led the New York Mets to their first World Series title, in 1969. He died suddenly in 1972. Fifty years later, in 2022, he went into the Baseball Hall of Fame.
+short: Gil Hodges, born in Princeton in 1924, starred for the Dodgers and managed the 1969 Mets to the World Series. He's in the Hall of Fame.
+
+## gibson-power-plant
+title: The Gibson Generating Station
+where: 38.3719, -87.7672
+radius: 3000
+category: industry
+quality: 0.7
+sources: https://en.wikipedia.org/wiki/Gibson_Generating_Station
+long: Near the Wabash, at the north end of Montgomery Township, is a coal-burning power plant with five units and a capacity of 3,345 megawatts. The Gibson Generating Station is the largest power plant Duke Energy runs, and one of the ten largest in the United States. In 2013, when a big plant in Ontario closed, Gibson became the largest coal power plant in North America by power generated.
+short: The Gibson Generating Station, near the Wabash, became the largest coal power plant in North America by power generated in 2013.
+
+## gibson-hazleton
+title: The Hazleton Wreck
+where: 38.4892, -87.5406
+radius: 2000
+category: history
+quality: 0.6
+sources: https://en.wikipedia.org/wiki/Hazleton,_Indiana
+long: Hazleton sits on the White River. On March 10, 1897, a passenger train on the Evansville and Terre Haute Railroad came through. The river's flood waters had weakened the embankment that carried the tracks past the river. It collapsed under the weight of the train, and the train derailed. Around a dozen people are believed to have died. Most of their bodies were never found.
+short: On March 10, 1897, a flood-weakened embankment collapsed near Hazleton under a passenger train. Around a dozen people are believed to have died.
+
+## gibson-fort-branch
+title: Fort Branch
+where: 38.2469, -87.5733
+radius: 1500
+category: places
+quality: 0.4
+sources: https://en.wikipedia.org/wiki/Fort_Branch,_Indiana
+long: Fort Branch got its start in 1852, when the railroad was built through here. It was first called LaGrange, after the man who owned the land. But Indiana already had a post office named LaGrange. So the town took a new name, in memory of an old fort that had stood nearby. Today it's the second largest community in Gibson County, after Princeton.
+short: Fort Branch began with the railroad in 1852. It was called LaGrange until it was renamed for an old fort nearby.
+
+## gibson-haubstadt
+title: Haub's Town
+where: 38.2039, -87.5753
+radius: 1500
+category: places
+quality: 0.4
+sources: https://en.wikipedia.org/wiki/Haubstadt,_Indiana
+long: Haubstadt was laid out in 1855 under the name Haub's Station. Later it took the name Haubstadt, which means Haub town, in German. Today it's the second largest town in Gibson County, after Fort Branch. It has also become a bedroom community, where many people live and commute to work in Evansville, just down the road. It's part of the Evansville metropolitan area now.
+short: Haubstadt was laid out in 1855 as Haub's Station. Its name means Haub town, in German, and today it's part of the Evansville area.
+
+## gibson-owensville
+title: Owensville
+where: 38.2719, -87.6917
+radius: 1500
+category: places
+quality: 0.35
+sources: https://en.wikipedia.org/wiki/Owensville,_Indiana
+long: Owensville was laid out in 1817 by Phillip Briscoe, who filed a town plat of 52 parcels. Nobody is quite sure who it's named for. It might be Robert Dale Owen, who also gave his name to the town of Dale, Indiana. It might be someone else named Owen. The records don't settle it. A town more than two hundred years old, still keeping a small secret about its own name.
+short: Owensville was laid out in 1817. Nobody is quite sure which Owen it's named for. It might be Robert Dale Owen.
+
+## gibson-oakland-city
+title: Oakland City University
+where: 38.3399, -87.3518
+radius: 1500
+category: places
+quality: 0.35
+sources: https://en.wikipedia.org/wiki/Oakland_City_University
+long: Oakland City University was founded in 1885, in the town of Oakland City, on the eastern side of Gibson County. It was affiliated with the General Baptist Church, and it was the only General Baptist college or university in the United States. It grew slowly over the years, to a total of about 640 students by the fall of 2024. A small school, with a long history in a small town.
+short: Oakland City University, founded in 1885, was the only college in the United States affiliated with the General Baptist Church.
