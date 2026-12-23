@@ -99,6 +99,14 @@ func clock(_ t: TransitTime, at stop: TransitStop, now: Date, reference: Date? =
     TransitClock.format(t.shown(at: now), zone: stop.timeZone, deviceZone: .current, reference: reference ?? now)
 }
 
+/// "Red Line in 6 min" when it leaves soon; "Mount Carmel Aces at 9:00 AM CT" when it's more than 90 min away.
+private func boardingLine(_ leg: TransitLeg, now: Date) -> String {
+    let t = leg.departure.shown(at: now)
+    if t.timeIntervalSince(now) > 90 * 60 { return "\(leg.route.displayName) at \(clock(leg.departure, at: leg.from, now: now))" }
+    let c = TransitClock.countdown(to: t, now: now)
+    return "\(leg.route.displayName) \(c == "Now" ? "now" : "in " + c)"
+}
+
 private func warningText(_ w: TransferWarning, in it: TransitItinerary) -> String {
     switch w {
     case .cancelled(let i): return "\(it.legs[i].route.displayName) is cancelled. Plan again for other options."
@@ -217,7 +225,7 @@ private struct ItineraryRow: View {
                     FlowChips(legs: it.legs)
                     if let first {
                         HStack(spacing: Theme.Space.xs) {
-                            Text("\(first.route.displayName) \(TransitClock.countdown(to: first.departure.shown(at: now), now: now).lowercased() == "now" ? "now" : "in " + TransitClock.countdown(to: first.departure.shown(at: now), now: now))")
+                            Text(boardingLine(first, now: now))
                                 .font(.footnote.weight(.semibold))
                             TimeTag(time: first.departure, now: now)
                             if it.transfers > 0 { Text("· \(it.transfers) transfer\(it.transfers == 1 ? "" : "s")").font(.footnote).foregroundStyle(.secondary) }
