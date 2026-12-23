@@ -17,6 +17,7 @@ struct StoryCard: View {
             // Large text: the title gets the whole width (up to three lines), the buttons sit under it.
             VStack(alignment: .leading, spacing: Theme.Space.s) {
                 Text(story.title).font(.headline).lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)   // the driving stack is short on height: keep every line
                     .accessibilityLabel("Story: \(story.title)")
                 HStack(spacing: Theme.Space.l) { skip; quiet; Spacer(minLength: 0) }
             }
