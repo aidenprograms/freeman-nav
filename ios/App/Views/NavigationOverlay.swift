@@ -10,7 +10,12 @@ struct NavigationOverlay: View {
 
     var body: some View {
         VStack(spacing: Theme.Space.s) {
-            if !session.hasArrived { ManeuverBanner(session: session) }
+            if !session.hasArrived {
+                // The next turn always gets its full height first: nothing else on screen may shorten it.
+                ManeuverBanner(session: session)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
+            }
             if session.hasArrived {
                 EmptyView()
             } else if session.isRerouting {
