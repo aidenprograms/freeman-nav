@@ -298,10 +298,73 @@ public struct GuidanceEngine: Sendable {
         return events
     }
 
+    /// Read-only prediction for Stories: about how many seconds until the next direction is spoken at the
+    /// current speed, and what kind of maneuver is next. Never changes guidance; errs early (it counts
+    /// both the city and highway heads-ups when the speed is near the highway threshold).
+    public func storyWindow() -> StoryGuidanceWindow {
+        let last = route.steps.count - 1
+        let u = state.upcomingStep
+        guard !state.hasArrived, route.steps.indices.contains(u) else {
+            return StoryGuidanceWindow(nextDirectionIn: nil, nextManeuverIn: nil, nextManeuverComplex: false,
+                                       upcomingStep: u, isOffRoute: state.isOffRoute)
+        }
+        let v = max(state.speed, 2)
+        let nearHighway = state.speed >= config.highwaySpeed * 0.8
+        let farFromHighway = state.speed < config.highwaySpeed * 1.2
+        var tiers: [DistanceTier] = []
+        if nearHighway { tiers += config.highwayEarlyTiers }
+        if farFromHighway { tiers += config.cityEarlyTiers }
+        let lead = max(config.highwayLeadTime, config.townLeadTime)
+        var best = Double.infinity
+        for s in u...min(last, u + 4) {
+            let step = route.steps[s]
+            let d = step.maneuverDistance - state.distanceAlong
+            if d / v > best { break }
+            if !finalDone.contains(s) {
+                let n: Maneuver? = s + 1 <= last ? route.steps[s + 1].maneuver : nil
+                let longest = PhraseComposer.utterance(distance: .quarterMile, maneuver: step.maneuver, then: n)
+                let trigger = d - v * (estimator.duration(of: longest) + lead)
+                best = min(best, max(0, trigger / v))
+            }
+            if step.maneuver.kind != .arrive {
+                let done = earlyDone[s, default: []]
+                for t in tiers where !done.contains(t) {
+                    let trigger = d - t.meters - v * 1.5
+                    if trigger < 0 && d < t.meters * 0.75 { continue }   // that heads-up will be skipped
+                    best = min(best, max(0, trigger / v))
+                }
+            }
+        }
+        let step = route.steps[u]
+        let chained = u + 1 <= last && route.steps[u + 1].maneuverDistance - step.maneuverDistance <= config.chainDistance
+        let complex: Set<ManeuverKind> = [.exit, .exitLeft, .exitRight, .merge, .roundabout, .keepLeft, .keepRight, .uTurn]
+        return StoryGuidanceWindow(
+            nextDirectionIn: best.isFinite ? best : nil,
+            nextManeuverIn: step.maneuver.kind == .arrive ? nil : max(0, step.maneuverDistance - state.distanceAlong) / v,
+            nextManeuverComplex: complex.contains(step.maneuver.kind) || chained,
+            upcomingStep: u, isOffRoute: state.isOffRoute)
+    }
+
     /// Distance wording for the final announcement.
     static func finalTier(forDistance d: Double, isArrival: Bool) -> DistanceTier {
         if isArrival || d < 75 { return .now }
         let options: [DistanceTier] = [.quarterMile, .ft1000, .ft500, .ft300]
         return options.min(by: { abs($0.meters - d) < abs($1.meters - d) })!
+    }
+}
+
+/// What Stories may know about guidance: a prediction, read from the engine, never written back.
+public struct StoryGuidanceWindow: Sendable, Equatable {
+    /// Seconds until the next spoken direction (nil when none is left).
+    public var nextDirectionIn: Double?
+    /// Seconds until the car reaches the next maneuver point (nil at the last step).
+    public var nextManeuverIn: Double?
+    /// Exit, merge, keep, roundabout, U-turn, or two maneuvers close together.
+    public var nextManeuverComplex: Bool
+    public var upcomingStep: Int
+    public var isOffRoute: Bool
+    public init(nextDirectionIn: Double?, nextManeuverIn: Double?, nextManeuverComplex: Bool, upcomingStep: Int, isOffRoute: Bool) {
+        self.nextDirectionIn = nextDirectionIn; self.nextManeuverIn = nextManeuverIn
+        self.nextManeuverComplex = nextManeuverComplex; self.upcomingStep = upcomingStep; self.isOffRoute = isOffRoute
     }
 }
