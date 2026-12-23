@@ -35,6 +35,10 @@ struct ContentView: View {
             case .transit:
                 VStack {
                     Spacer(minLength: 120)
+                    if let t = model.trainStories, let story = t.nowPlaying {
+                        StoryCard(story: story, onSkip: { t.skip() }, onQuiet: { t.quiet() })
+                            .padding(.horizontal, Theme.Space.m)
+                    }
                     TransitTripPanel()
                         .frame(maxHeight: 520)
                         .padding(.horizontal, Theme.Space.m)
@@ -53,6 +57,12 @@ struct ContentView: View {
                 .interactiveDismissDisabled()
                 .sheet(isPresented: $model.showSettings) { SettingsView() }
                 .sheet(isPresented: $model.showNearby) { NearbyDeparturesView() }
+                .sheet(isPresented: $model.showJournal) {
+                    NavigationStack {
+                        TripJournalView()
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { model.showJournal = false } } }
+                    }
+                }
         }
         .sheet(isPresented: Binding(get: { model.pendingShare != nil }, set: { if !$0 { model.pendingShare = nil } })) {
             if let p = model.pendingShare {

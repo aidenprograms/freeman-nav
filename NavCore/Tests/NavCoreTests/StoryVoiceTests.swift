@@ -89,4 +89,10 @@ final class StoryVoiceTests: XCTestCase {
             "story.s1.short.0\tShort one.",
         ])
     }
+
+    func testSentencesSplitTypedText() {
+        XCTAssertEqual(StoryText.sentences("Grandpa farmed here. He grew corn!\nAnd beans?  Mostly 3.5 acres"),
+                       ["Grandpa farmed here.", "He grew corn!", "And beans?", "Mostly 3.5 acres"])
+        XCTAssertEqual(StoryText.sentences("   "), [])
+    }
 }

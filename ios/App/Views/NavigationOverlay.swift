@@ -42,6 +42,10 @@ struct NavigationOverlay: View {
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
                 }
             }
+            if let trip = session.stories, let story = trip.nowPlaying, !session.hasArrived {
+                StoryCard(story: story, onSkip: { trip.skip() }, onQuiet: { trip.quiet() })
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             if session.hasArrived {
                 ArrivedCard(name: session.destinationName) { model.endNavigation() }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -54,6 +58,7 @@ struct NavigationOverlay: View {
         .animation(.smooth(duration: 0.3), value: following)
         .animation(.smooth(duration: 0.3), value: session.isRerouting)
         .animation(.smooth(duration: 0.4), value: session.hasArrived)
+        .animation(.smooth(duration: 0.3), value: session.stories?.nowPlaying?.id)
     }
 }
 

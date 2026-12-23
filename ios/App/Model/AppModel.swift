@@ -17,6 +17,12 @@ final class AppModel {
     let share = ShareETAService()
     let voicePack = VoicePackStore()
     let transit = TransitStore()
+    let stories = StoryStore()
+    /// Trip Journal sheet (after a trip with stories).
+    var showJournal = false
+    /// Stories on the current train ride of a transit trip.
+    var trainStories: StoryTrip?
+    private var trainLegIndex: Int?
     /// The transit option being followed (phase .transit).
     var transitTrip: String?
     var showNearby = false
@@ -118,6 +124,8 @@ final class AppModel {
         fastestRoutes = f.routes; avoidingRoutes = a.routes; walkingRoutes = w.routes
         tollAdvice = TollAdvice.compare(fastest: f.routes?.map(\.summary), avoiding: a.routes?.map(\.summary))
         showRoutes()
+        // Stories: fetch the story areas this trip passes through now, so they're on the phone before it starts.
+        if stories.isOn, let r = f.routes?.first { Task { await stories.prepare(for: NavRoute(r).polyline) } }
         if routes.isEmpty, travelMode != .transit, travelMode != .ride || f.routes == nil {
             let failure = (travelMode == .walk ? w.error : f.error)
             errorMessage = failure.map { "Couldn't get directions: \($0.localizedDescription)" }
@@ -190,13 +198,26 @@ final class AppModel {
         location.beginNavigation(walking: walking)
         UIApplication.shared.isIdleTimerDisabled = true
         s.start()
+        if !walking && stories.isOn {
+            let polyline = s.route.polyline
+            Task {
+                await stories.prepare(for: polyline)
+                guard session === s, !s.hasArrived else { return }
+                s.stories = StoryTrip(store: stories, pack: voicePack, train: false)
+            }
+        }
         if let fav = favorites.matching(destination), let to = fav.autoShareRecipient, !to.isEmpty {
             Task { await shareETA(recipients: [to]) }
         }
     }
 
     func endNavigation() {
+        let hadStories = session?.stories != nil
         session?.stop(lastLocation: location.lastLocation)
+        if hadStories, !stories.journal.isEmpty, stories.journal.first.map({ Date().timeIntervalSince($0.date) < 60 }) == true {
+            // After the search sheet is back up.
+            Task { try? await Task.sleep(for: .milliseconds(700)); showJournal = true }
+        }
         session = nil
         location.endNavigation()
         UIApplication.shared.isIdleTimerDisabled = false
@@ -238,6 +259,7 @@ extension AppModel {
     var followedItinerary: TransitItinerary? { transitTrip.flatMap { id in transit.itineraries.first { $0.id == id } } }
 
     func endTransitTrip(arrived: Bool = false) {
+        endTrainStories()
         share.end(arrived ? .arrived : .ended, lastLocation: location.lastLocation)
         location.endNavigation()
         cancelPreview()
@@ -273,6 +295,38 @@ extension AppModel {
         share.update(lat: l.coordinate.latitude, lon: l.coordinate.longitude, heading: l.course >= 0 ? l.course : nil,
                      speedMph: l.speed >= 0 ? l.speed / Geo.metersPerMile * 3600 : nil,
                      eta: it.expectedArrival(at: Date()).shown(at: Date()), remainingMiles: left / Geo.metersPerMile, destinationName: d.name)
+        trainStories(it, at: l)
+    }
+
+    /// Train mode: on a rail leg, stories follow the train's line, with no direction rules.
+    private func trainStories(_ it: TransitItinerary, at l: CLLocation) {
+        guard stories.isOn, stories.onTrains else { endTrainStories(); return }
+        let now = Date()
+        let leg = it.legs.indices.first { i in
+            let g = it.legs[i]
+            return g.mode == .rail && g.path.count > 1 && g.departure.shown(at: now) <= now.addingTimeInterval(120)
+                && g.arrival.shown(at: now) >= now.addingTimeInterval(-60)
+        }
+        guard let i = leg else { endTrainStories(); return }
+        if trainLegIndex != i {
+            endTrainStories()
+            trainLegIndex = i
+            let path = Polyline(it.legs[i].path)
+            Task {
+                await stories.prepare(for: path)
+                guard trainLegIndex == i, trainStories == nil, phase == .transit else { return }
+                let t = StoryTrip(store: stories, pack: voicePack, train: true)
+                t.setRoute(path, destination: nil)
+                trainStories = t
+            }
+        }
+        trainStories?.tickTrain(location: l, arrival: it.legs[i].arrival.shown(at: now))
+    }
+
+    func endTrainStories() {
+        trainStories?.end()
+        trainStories = nil
+        trainLegIndex = nil
     }
 }
 

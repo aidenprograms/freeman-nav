@@ -27,6 +27,9 @@ final class VoicePackStore {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("VoicePack", isDirectory: true)
     }
 
+    /// Where the installed pack's clips are (story clips are read from here too).
+    var folderURL: URL { Self.folder }
+
     init() {
         narrator = iPhoneVoice
         use(VoicePackInstaller.load(from: Self.folder))

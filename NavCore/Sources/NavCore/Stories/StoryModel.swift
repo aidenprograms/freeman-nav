@@ -91,6 +91,9 @@ public struct StoryRegionFile: Codable, Sendable {
     public var bbox: [Double]          // minLat, minLon, maxLat, maxLon
     public var license: String
     public var stories: [Story]
+    public init(v: Int, region: String, built: String, bbox: [Double], license: String, stories: [Story]) {
+        self.v = v; self.region = region; self.built = built; self.bbox = bbox; self.license = license; self.stories = stories
+    }
     public static func decode(_ data: Data) throws -> StoryRegionFile { try JSONDecoder().decode(StoryRegionFile.self, from: data) }
 }
 
@@ -107,6 +110,25 @@ public enum StoryText {
     static let banned = try! NSRegularExpression(
         pattern: #"\b(left|rights?|turn|turns|turned|turning|exit|exits|exited|exiting|merge|merges|merged|merging|mergers?|ahead)\b"#,
         options: [.caseInsensitive])
+
+    /// Splits typed or dictated text into sentences for playback (so it can pause and resume at a sentence).
+    public static func sentences(_ text: String) -> [String] {
+        var out: [String] = [], cur = ""
+        let chars = Array(text.replacingOccurrences(of: "\n", with: " "))
+        for (i, ch) in chars.enumerated() {
+            cur.append(ch)
+            let end = ch == "." || ch == "!" || ch == "?"
+            let nextIsSpace = i + 1 >= chars.count || chars[i + 1] == " "
+            if end && nextIsSpace {
+                let t = cur.trimmingCharacters(in: .whitespaces)
+                if !t.isEmpty { out.append(t) }
+                cur = ""
+            }
+        }
+        let t = cur.trimmingCharacters(in: .whitespaces)
+        if !t.isEmpty { out.append(t) }
+        return out
+    }
 
     /// The banned words found in `text`, lowercased, in order.
     public static func directionWords(in text: String) -> [String] {

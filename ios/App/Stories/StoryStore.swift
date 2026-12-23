@@ -1,0 +1,241 @@
+import CoreLocation
+import Foundation
+import NavCore
+import Observation
+
+/// Stories (Beta): settings, the story files on this phone, listening history, the Trip Journal and My Stories.
+/// Everything stays on the phone. Region files come from the repo's `story-data` branch (built by
+/// .github/workflows/story-data.yml); stories are matched to the route here, and the route is never sent anywhere.
+@MainActor
+@Observable
+final class StoryStore {
+    /// Off by default (Beta).
+    var level: StoryLevel = StoryLevel(rawValue: UserDefaults.standard.string(forKey: "storyLevel") ?? "") ?? .off {
+        didSet { UserDefaults.standard.set(level.rawValue, forKey: "storyLevel") }
+    }
+    var categories: Set<StoryCategory> = StoryStore.loadCategories() {
+        didSet { UserDefaults.standard.set(categories.map(\.rawValue).sorted(), forKey: "storyCategories") }
+    }
+    /// Stories on train rides (Amtrak and other rail legs of a transit trip).
+    var onTrains: Bool = UserDefaults.standard.object(forKey: "storiesOnTrains") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(onTrains, forKey: "storiesOnTrains") }
+    }
+
+    private(set) var memory: StoryMemory
+    /// The last trip's stories, for the Trip Journal.
+    private(set) var journal: [JournalEntry]
+    private(set) var myStories: [MyStory]
+    /// Downloaded region files, by region id.
+    private(set) var regions: [String: StoryRegionFile] = [:]
+    private(set) var manifest: StoryManifest?
+    private(set) var downloadMessage: String?
+    /// How fast Apple's voice speaks on this phone, learned from finished sentences.
+    private(set) var rate: SpeechRateMeter
+
+    struct JournalEntry: Codable, Identifiable, Equatable {
+        var id: String
+        var title: String
+        var area: String
+        var sources: [StorySource]
+        var date: Date
+        var heardLong: Bool
+    }
+
+    struct MyStory: Codable, Identifiable, Equatable {
+        var id: String
+        var title: String
+        var text: String
+        var from: String
+        var lat: Double
+        var lon: Double
+        var created: Date
+
+        /// As a Story the director can tell. Kept short-ish: the director times it like any other.
+        var story: Story {
+            let sentences = StoryText.sentences(text)
+            return Story(id: id, kind: .story, title: title, area: "My Stories", lat: lat, lon: lon, radius: 400,
+                         category: .people, long: sentences, short: sentences,
+                         sources: [StorySource(title: from.isEmpty ? "My Stories" : "From \(from)", url: "", license: "Yours, on this iPhone")],
+                         quality: 0.8, mode: "any")
+        }
+    }
+
+    init() {
+        memory = Self.read(StoryMemory.self, "memory.json") ?? StoryMemory()
+        journal = Self.read([JournalEntry].self, "journal.json") ?? []
+        myStories = Self.read([MyStory].self, "my-stories.json") ?? []
+        rate = (UserDefaults.standard.data(forKey: "storySpeechRate")).flatMap { try? JSONDecoder().decode(SpeechRateMeter.self, from: $0) } ?? SpeechRateMeter()
+        for f in (try? FileManager.default.contentsOfDirectory(at: Self.regionDir, includingPropertiesForKeys: nil)) ?? []
+        where f.pathExtension == "json" && f.lastPathComponent != "manifest.json" {
+            if let r = try? JSONDecoder().decode(StoryRegionFile.self, from: Data(contentsOf: f)) { regions[r.region] = r }
+        }
+        manifest = (try? Data(contentsOf: Self.regionDir.appendingPathComponent("manifest.json")))
+            .flatMap { try? JSONDecoder().decode(StoryManifest.self, from: $0) }
+    }
+
+    var isOn: Bool { level != .off }
+    var storyCount: Int { regions.values.reduce(0) { $0 + $1.stories.filter { $0.kind == .story }.count } }
+
+    // MARK: Files
+
+    private static var dir: URL {
+        let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Stories", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+    private static var regionDir: URL {
+        let d = dir.appendingPathComponent("regions", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+    private static func read<T: Decodable>(_ t: T.Type, _ name: String) -> T? {
+        (try? Data(contentsOf: dir.appendingPathComponent(name))).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+    private static func write<T: Encodable>(_ v: T, _ name: String) {
+        if let d = try? JSONEncoder().encode(v) { try? d.write(to: dir.appendingPathComponent(name), options: .atomic) }
+    }
+    private static func loadCategories() -> Set<StoryCategory> {
+        guard let raw = UserDefaults.standard.array(forKey: "storyCategories") as? [String] else { return Set(StoryCategory.allCases) }
+        return Set(raw.compactMap(StoryCategory.init(rawValue:)))
+    }
+
+    static var base: URL? {
+        BuildConfig.gitHubRepo.flatMap { URL(string: "https://raw.githubusercontent.com/\($0)/story-data/") }
+    }
+
+    /// Downloads the regions a route passes through (once; refreshed when the published file changes).
+    /// Only the region list and region files are fetched: nothing about the route leaves the phone.
+    func prepare(for line: Polyline) async {
+        guard isOn, let base = Self.base else { return }
+        if let (d, _) = try? await TransitClient.shared.get(base.appendingPathComponent("manifest.json")),
+           let m = try? JSONDecoder().decode(StoryManifest.self, from: d) {
+            manifest = m
+            try? d.write(to: Self.regionDir.appendingPathComponent("manifest.json"), options: .atomic)
+        }
+        guard let m = manifest else { downloadMessage = "Stories aren't downloaded yet. They need a connection once."; return }
+        let box = line.points.reduce(into: (minLat: 90.0, minLon: 180.0, maxLat: -90.0, maxLon: -180.0)) {
+            $0.minLat = min($0.minLat, $1.lat); $0.maxLat = max($0.maxLat, $1.lat)
+            $0.minLon = min($0.minLon, $1.lon); $0.maxLon = max($0.maxLon, $1.lon)
+        }
+        var failed = 0
+        for r in m.regions where r.bbox.count == 4 && r.bbox[0] <= box.maxLat && r.bbox[2] >= box.minLat && r.bbox[1] <= box.maxLon && r.bbox[3] >= box.minLon {
+            if regions[r.id]?.built == r.built { continue }
+            do {
+                let (d, _) = try await TransitClient.shared.get(base.appendingPathComponent("\(r.id).json"))
+                let file = try JSONDecoder().decode(StoryRegionFile.self, from: d)
+                // Never trust a file that would put a direction-like word in a driving story.
+                let clean = StoryRegionFile(v: file.v, region: file.region, built: file.built, bbox: file.bbox, license: file.license,
+                                            stories: file.stories.filter { StoryText.problems($0).isEmpty })
+                regions[r.id] = clean
+                try? JSONEncoder().encode(clean).write(to: Self.regionDir.appendingPathComponent("\(r.id).json"), options: .atomic)
+            } catch {
+                failed += 1
+            }
+        }
+        downloadMessage = failed > 0 ? "Some story areas couldn't download; the ones already on this iPhone still work." : nil
+    }
+
+    /// Every story the director may use for a trip: downloaded regions, plus My Stories.
+    func stories(mode: String) -> [Story] {
+        var out = regions.values.flatMap(\.stories)
+        if mode != "rail" { out += myStories.map(\.story) }
+        return out
+    }
+
+    func durations(pack: VoicePackManifest?) -> any StoryDurations {
+        if let pack { return PackStoryDurations(manifest: pack, fallback: rate.estimate) }
+        return rate.estimate
+    }
+
+    // MARK: Memory and journal
+
+    func tripEnded(memory m: StoryMemory, heard: [(story: Story, long: Bool)]) {
+        memory = m
+        Self.write(memory, "memory.json")
+        guard !heard.isEmpty else { return }
+        journal = heard.map { JournalEntry(id: $0.story.id, title: $0.story.title, area: $0.story.area, sources: $0.story.sources,
+                                           date: Date(), heardLong: $0.long) }
+        Self.write(journal, "journal.json")
+    }
+
+    func rate(_ id: String, _ r: StoryMemory.Rating?) {
+        memory.ratings[id] = r
+        Self.write(memory, "memory.json")
+    }
+
+    func clearHistory() {
+        let ratings = memory.ratings
+        memory = StoryMemory()
+        memory.ratings = ratings
+        journal = []
+        Self.write(memory, "memory.json")
+        Self.write(journal, "journal.json")
+    }
+
+    func clearRatings() {
+        memory.ratings = [:]
+        Self.write(memory, "memory.json")
+    }
+
+    func recordSentence(words: Int, seconds: Double) {
+        rate.record(words: words, seconds: seconds)
+        if let d = try? JSONEncoder().encode(rate) { UserDefaults.standard.set(d, forKey: "storySpeechRate") }
+    }
+
+    func story(id: String) -> Story? {
+        regions.values.lazy.flatMap(\.stories).first { $0.id == id } ?? myStories.first { $0.id == id }?.story
+    }
+
+    // MARK: My Stories
+
+    /// Saves a story pinned at `c`. Returns a reason it can't be saved, or nil.
+    func saveMyStory(title: String, text: String, from: String, at c: CLLocationCoordinate2D, editing id: String? = nil) -> String? {
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines), body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, !body.isEmpty else { return "Give it a title and a story." }
+        let words = StoryText.directionWords(in: t + " " + body)
+        if !words.isEmpty {
+            return "Stories can't use words that sound like directions (\(Set(words.map { $0.lowercased() }).sorted().joined(separator: ", "))). Please reword."
+        }
+        let s = MyStory(id: id ?? "mine-\(UUID().uuidString.prefix(8).lowercased())", title: t, text: body, from: from.trimmingCharacters(in: .whitespaces),
+                        lat: c.latitude, lon: c.longitude, created: Date())
+        if let i = myStories.firstIndex(where: { $0.id == s.id }) { myStories[i] = s } else { myStories.append(s) }
+        Self.write(myStories, "my-stories.json")
+        return nil
+    }
+
+    func deleteMyStory(_ id: String) {
+        myStories.removeAll { $0.id == id }
+        Self.write(myStories, "my-stories.json")
+    }
+
+    /// A backup file of My Stories, for the share sheet (Files, AirDrop). It stays on this iPhone until shared.
+    func myStoriesBackup() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("My Stories.json")
+        let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]; e.dateEncodingStrategy = .iso8601
+        try? e.encode(myStories).write(to: url, options: .atomic)
+        return url
+    }
+
+    /// Adds stories from a backup; ones already here (same id) are kept as they are.
+    func restoreMyStories(from url: URL) -> String {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601
+        guard let data = try? Data(contentsOf: url), let list = try? d.decode([MyStory].self, from: data) else {
+            return "That file isn't a My Stories backup."
+        }
+        var added = 0
+        for s in list where !myStories.contains(where: { $0.id == s.id }) && StoryText.directionWords(in: s.title + " " + s.text).isEmpty {
+            myStories.append(s); added += 1
+        }
+        Self.write(myStories, "my-stories.json")
+        return "Added \(added) of \(list.count) stories."
+    }
+
+    /// The recording script: every downloaded story line with its voice-pack ID.
+    func scriptFile() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("story-lines.txt")
+        try? StoryScript.export(regions.values.sorted { $0.region < $1.region }).write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+}

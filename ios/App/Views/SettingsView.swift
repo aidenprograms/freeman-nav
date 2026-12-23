@@ -19,6 +19,8 @@ struct SettingsView: View {
             Form {
                 VoiceSection(pack: model.voicePack, isNavigating: model.session != nil)
 
+                StoriesSettingsSection()
+
                 Section {
                     Toggle("Avoid tolls", isOn: $avoidTolls)
                 } header: { Text("Routes") } footer: {
@@ -52,7 +54,7 @@ struct SettingsView: View {
                 Section("About") {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-")
                     LabeledContent("Build", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-")
-                    Text("Map, search and routes: Apple Maps. Speed limits and lane data © OpenStreetMap contributors (ODbL). Transit trip planning: Transitous.")
+                    Text("Map, search and routes: Apple Maps. Speed limits and lane data © OpenStreetMap contributors (ODbL). Transit trip planning: Transitous. Stories adapted from Wikipedia and other sources, CC BY-SA 4.0.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

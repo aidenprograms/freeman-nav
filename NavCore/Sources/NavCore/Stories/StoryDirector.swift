@@ -109,6 +109,9 @@ public struct StoryPlayback: Sendable, Equatable {
     public var connector: String?
     /// The story the connector links back to (its voice-pack line is "story.<id>.link.<linkedFrom>").
     public var linkedFrom: String? = nil
+    public init(story: Story, version: StoryVersion, fromSentence: Int, connector: String?, linkedFrom: String? = nil) {
+        self.story = story; self.version = version; self.fromSentence = fromSentence; self.connector = connector; self.linkedFrom = linkedFrom
+    }
     public var sentences: [String] { Array(story.sentences(version).dropFirst(fromSentence)) }
 }
 

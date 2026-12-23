@@ -20,7 +20,7 @@ extension StoryPlayback {
     /// What this playback says, in order: the linking sentence (if any), then the sentences from `fromSentence`.
     public var lines: [StoryLine] {
         var out: [StoryLine] = []
-        if let c = connector, let from = linkedFrom { out.append(StoryLine(id: story.linkLineID(from: from), text: c)) }
+        if let c = connector { out.append(StoryLine(id: story.linkLineID(from: linkedFrom ?? ""), text: c)) }
         out += story.lines(version).dropFirst(fromSentence)
         return out
     }

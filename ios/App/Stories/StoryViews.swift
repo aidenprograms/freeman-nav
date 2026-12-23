@@ -1,0 +1,250 @@
+import CoreLocation
+import NavCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+// MARK: - Driving: the small story card
+
+/// Title and source only, with two large buttons. Nothing to read while driving.
+struct StoryCard: View {
+    let story: Story
+    let onSkip: () -> Void
+    let onQuiet: () -> Void
+
+    var body: some View {
+        HStack(spacing: Theme.Space.m) {
+            Image(systemName: "text.book.closed.fill")
+                .font(.title3)
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(story.title).font(.headline).lineLimit(1)
+                Text(story.sources.first?.title ?? story.area)
+                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Story: \(story.title)")
+            Spacer(minLength: 0)
+            Button(action: onSkip) {
+                Image(systemName: "forward.end.fill").font(.title3)
+                    .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Skip story")
+            Button(action: onQuiet) {
+                Image(systemName: "speaker.slash.fill").font(.title3)
+                    .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Quiet for this trip")
+        }
+        .padding(.leading, Theme.Space.l)
+        .glassSurface(in: Capsule(), interactive: true)
+    }
+}
+
+// MARK: - Settings
+
+struct StoriesSettingsSection: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirmClear = false
+
+    var body: some View {
+        let store = model.stories
+        Section {
+            Picker("Stories", selection: Binding(get: { store.level }, set: { store.level = $0 })) {
+                Text("Off").tag(StoryLevel.off)
+                Text("Some").tag(StoryLevel.some)
+                Text("More").tag(StoryLevel.more)
+            }
+            .pickerStyle(.segmented)
+            if store.isOn {
+                NavigationLink("Topics") { StoryCategoriesView() }
+                Toggle("On train rides", isOn: Binding(get: { store.onTrains }, set: { store.onTrains = $0 }))
+                LabeledContent("On this iPhone", value: "\(store.storyCount) stories")
+            }
+            NavigationLink("Trip Journal") { TripJournalView() }
+            NavigationLink("My Stories") { MyStoriesView() }
+            ShareLink(item: store.scriptFile()) { Label("Export story lines (for a voice pack)", systemImage: "doc.plaintext") }
+                .disabled(store.storyCount == 0)
+            Button("Clear listening history", role: .destructive) { confirmClear = true }
+                .confirmationDialog("Clear listening history?", isPresented: $confirmClear, titleVisibility: .visible) {
+                    Button("Clear history", role: .destructive) { store.clearHistory() }
+                    Button("Also forget hearts and never-agains", role: .destructive) { store.clearHistory(); store.clearRatings() }
+                } message: {
+                    Text("Stories you've heard can play again. This can't be undone.")
+                }
+            if let m = store.downloadMessage { Text(m).font(.footnote).foregroundStyle(.secondary) }
+        } header: {
+            HStack(spacing: 6) { Text("Stories"); Text("Beta").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 1).background(.quaternary, in: Capsule()) }
+        } footer: {
+            Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. Story areas download once and work offline; your route never leaves this iPhone. Story text: CC BY-SA 4.0, with sources on each story.")
+        }
+    }
+}
+
+struct StoryCategoriesView: View {
+    @Environment(AppModel.self) private var model
+
+    private static let names: [StoryCategory: String] = [
+        .water: "Rivers and water", .industry: "Industry and business", .transport: "Railroads, roads and bridges",
+        .land: "Land and nature", .people: "People", .places: "Places and buildings", .sports: "Sports",
+        .history: "History", .crossing: "County and river crossings",
+    ]
+
+    var body: some View {
+        let store = model.stories
+        Form {
+            ForEach(StoryCategory.allCases, id: \.self) { c in
+                Toggle(Self.names[c] ?? c.rawValue, isOn: Binding(
+                    get: { store.categories.contains(c) },
+                    set: { on in if on { store.categories.insert(c) } else { store.categories.remove(c) } }))
+            }
+        }
+        .navigationTitle("Topics")
+    }
+}
+
+// MARK: - Trip Journal
+
+struct TripJournalView: View {
+    @Environment(AppModel.self) private var model
+    @State private var teller = ParkedStoryTeller()
+    @State private var playing: String?
+
+    var body: some View {
+        let store = model.stories
+        List {
+            if store.journal.isEmpty {
+                Text("Stories you hear on a trip show up here afterward.").foregroundStyle(.secondary)
+            }
+            ForEach(store.journal) { e in
+                VStack(alignment: .leading, spacing: Theme.Space.s) {
+                    Text(e.title).font(.headline)
+                    Text(e.area).font(.subheadline).foregroundStyle(.secondary)
+                    ForEach(e.sources, id: \.url) { s in
+                        if let url = URL(string: s.url), !s.url.isEmpty {
+                            Link(destination: url) { Label("\(s.title) · \(s.license)", systemImage: "link").font(.footnote) }
+                        } else {
+                            Text("\(s.title) · \(s.license)").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    HStack(spacing: Theme.Space.m) {
+                        rateButton(e.id, .loved, "heart", "heart.fill", "Loved it")
+                        rateButton(e.id, .never, "hand.raised", "hand.raised.fill", "Never again")
+                        Spacer()
+                        // While parked only: never during a drive.
+                        if model.session == nil, let s = store.story(id: e.id) {
+                            Button(playing == e.id ? "Stop" : (e.heardLong ? "Hear again" : "Tell me more")) {
+                                if playing == e.id { teller.stop(); playing = nil }
+                                else { teller.tell(s, pack: model.voicePack); playing = e.id }
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
+                }
+                .padding(.vertical, Theme.Space.xs)
+            }
+        }
+        .navigationTitle("Trip Journal")
+        .onDisappear { teller.stop() }
+    }
+
+    private func rateButton(_ id: String, _ r: StoryMemory.Rating, _ off: String, _ on: String, _ label: String) -> some View {
+        let store = model.stories
+        let isOn = store.memory.ratings[id] == r
+        return Button {
+            store.rate(id, isOn ? nil : r)
+        } label: {
+            Image(systemName: isOn ? on : off).font(.title3).frame(minWidth: Theme.minTarget, minHeight: Theme.minTarget)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+// MARK: - My Stories
+
+struct MyStoriesView: View {
+    @Environment(AppModel.self) private var model
+    @State private var restoring = false
+    @State private var message: String?
+
+    var body: some View {
+        let store = model.stories
+        List {
+            Section {
+                if store.myStories.isEmpty {
+                    Text("Pin a story to a place: where you grew up, a family farm, a favorite diner. It plays when you drive by. Stories stay on this iPhone.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(store.myStories) { s in
+                    NavigationLink { MyStoryEditor(existing: s) } label: {
+                        VStack(alignment: .leading) {
+                            Text(s.title).font(.headline)
+                            Text(s.from.isEmpty ? "No name" : "From \(s.from)").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .onDelete { idx in idx.map { store.myStories[$0].id }.forEach(store.deleteMyStory) }
+            }
+            Section {
+                NavigationLink { MyStoryEditor(existing: nil) } label: { Label("New story here", systemImage: "mappin.and.ellipse") }
+                    .disabled(!isParked)
+                ShareLink(item: store.myStoriesBackup()) { Label("Export backup", systemImage: "square.and.arrow.up") }
+                    .disabled(store.myStories.isEmpty)
+                Button { restoring = true } label: { Label("Restore from backup", systemImage: "square.and.arrow.down") }
+            } footer: {
+                Text(isParked ? "A new story is pinned where you are now." : "You can add a story when you're parked.")
+            }
+            if let message { Text(message).font(.footnote).foregroundStyle(.secondary) }
+        }
+        .navigationTitle("My Stories")
+        .fileImporter(isPresented: $restoring, allowedContentTypes: [.json]) { r in
+            if case .success(let url) = r { message = store.restoreMyStories(from: url) }
+        }
+    }
+
+    /// Parked: no trip running and not moving.
+    private var isParked: Bool {
+        model.session == nil && (model.location.lastLocation.map { $0.speed < 1 } ?? false)
+    }
+}
+
+struct MyStoryEditor: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let existing: StoryStore.MyStory?
+    @State private var title = ""
+    @State private var text = ""
+    @State private var from = ""
+    @State private var problem: String?
+
+    var body: some View {
+        Form {
+            Section("Title") { TextField("The old mill", text: $title) }
+            Section {
+                TextEditor(text: $text).frame(minHeight: 160)
+            } header: { Text("Story") } footer: {
+                Text("Type, or tap the microphone on the keyboard to dictate. It's read aloud with a soft tone first, so keep it short.")
+            }
+            Section("Who it's from") { TextField("Grandma, a friend, you", text: $from) }
+            if let problem { Section { Text(problem).foregroundStyle(.red) } }
+        }
+        .navigationTitle(existing == nil ? "New Story" : "Edit Story")
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    let c = existing.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) } ?? model.location.lastLocation?.coordinate
+                    guard let c else { problem = "Waiting for your location."; return }
+                    problem = model.stories.saveMyStory(title: title, text: text, from: from, at: c, editing: existing?.id)
+                    if problem == nil { dismiss() }
+                }
+            }
+        }
+        .onAppear {
+            if let e = existing { title = e.title; text = e.text; from = e.from }
+        }
+    }
+}

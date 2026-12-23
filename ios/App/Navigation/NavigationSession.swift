@@ -32,6 +32,10 @@ final class NavigationSession {
     @ObservationIgnored private var lastChime = Date.distantPast
     @ObservationIgnored private var clockStart = Date()
     @ObservationIgnored var speedChimeEnabled = false
+    /// Stories (Beta) for this drive, when they're on. Reads guidance; guidance never waits for it.
+    var stories: StoryTrip? {
+        didSet { stories?.setRoute(route.polyline, destination: Coordinate(destination.placemark.coordinate)) }
+    }
 
     init(route: MKRoute, destination: MKMapItem, narrator: Narrator, roads: RoadSource?, share: ShareETAService,
          walking: Bool = false, avoidTolls: Bool = false) {
@@ -76,6 +80,8 @@ final class NavigationSession {
     }
 
     func stop(lastLocation: CLLocation?) {
+        stories?.end()
+        stories = nil
         narrator.stop()
         let destinations = [Coordinate(destination.placemark.coordinate)] + [route.polyline.points.last].compactMap { $0 }
         share.end(TripEnd.outcome(guidanceArrived: hasArrived, last: lastLocation.map { Coordinate($0.coordinate) },
@@ -90,6 +96,7 @@ final class NavigationSession {
         let fix = LocationFix(location, clock: clock)
         currentSpeedMph = max(0, location.speed) * 2.236936
         handle(engine.update(fix))
+        stories?.tick(engine: engine, location: location)
         updateSpeedLimit(fix)
         refreshETAIfNeeded(from: location.coordinate)
         share.update(lat: location.coordinate.latitude, lon: location.coordinate.longitude,
@@ -103,6 +110,8 @@ final class NavigationSession {
         for e in events {
             switch e {
             case .announce(let a):
+                // Directions always win: any story stops before the direction starts.
+                stories?.directionStarting(seconds: narrator.durationEstimator.duration(of: a.utterance), along: state.distanceAlong)
                 narrator.speak(a.utterance)
                 DebugLog.shared.write("say[\(a.kind.rawValue) step \(a.stepIndex)]: \(a.text)")
             case .stepAdvanced(let i):
@@ -112,6 +121,7 @@ final class NavigationSession {
                 Task { await reroute() }
             case .arrived:
                 hasArrived = true
+                stories?.arrived()
                 share.end(.arrived)
                 DebugLog.shared.write("arrived")
             }
@@ -130,6 +140,7 @@ final class NavigationSession {
             mkRoute = r
             tollWarning = avoidTolls && r.hasTolls
             engine.replaceRoute(NavRoute(r), at: clock)
+            stories?.setRoute(engine.route.polyline, destination: Coordinate(destination.placemark.coordinate))
             logRoute(engine.route)
             computeLanes()
         } catch {

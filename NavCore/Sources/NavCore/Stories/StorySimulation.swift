@@ -62,7 +62,9 @@ public struct StorySimulation {
                 switch c {
                 case .play(let p):
                     var ds = d!.durations.durations(p.story, p.version).dropFirst(p.fromSentence).map { $0 }
-                    if let con = p.connector { ds.insert(d!.durations.duration(of: con), at: 0) }
+                    if let con = p.connector {
+                        ds.insert(p.linkedFrom.map { d!.durations.linkDuration(p.story, from: $0, text: con) } ?? d!.durations.duration(of: con), at: 0)
+                    }
                     var ends: [Double] = []; var x = t
                     for v in ds { x += v; ends.append(x) }
                     story = (p, t, ends, p.fromSentence > 0)
