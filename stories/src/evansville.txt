@@ -1,0 +1,213 @@
+## evansville-open
+kind: opening
+title: Evansville
+where: 37.9747, -87.5558
+radius: 8000
+category: places
+long: Evansville, the River City, sitting in a great curve of the Ohio.
+short: Evansville, the River City, sitting in a great curve of the Ohio.
+
+## evansville-arrive
+kind: arrival
+title: Evansville
+where: 37.9747, -87.5558
+radius: 8000
+category: places
+long: Here we are in Evansville.
+short: Here we are in Evansville.
+
+## evansville-angel-mounds
+title: Angel Mounds
+where: 37.9425, -87.4572
+radius: 2500
+category: history
+quality: 0.9
+sources: https://en.wikipedia.org/wiki/Angel_Mounds
+long: Long before Evansville, there was a town here. From about the year 1100 to 1450, people of the Mississippian culture built and lived in a walled community by the Ohio River. At its peak, as many as 1,000 people lived inside the walls. They built thirteen earthen mounds, hundreds of homes, and a stockade. It was the political and cultural center of a whole chiefdom. Today it's called Angel Mounds, and more than 600 acres of it are protected as a state historic site.
+short: From about 1100 to 1450, up to 1,000 people lived in a walled town at Angel Mounds, with thirteen earthen mounds by the Ohio.
+
+## evansville-angel-name
+title: Why Angel
+where: 37.9425, -87.4572
+radius: 2500
+category: history
+quality: 0.5
+sources: https://en.wikipedia.org/wiki/Angel_Mounds
+link evansville-angel-mounds: The name of that place has a much more recent story.
+long: Angel Mounds isn't named for anything heavenly. It's named for the Angel family, who began buying the farmland here in 1852. The mounds were on their farm. In 1938, the Indiana Historical Society, with money from Eli Lilly, bought 480 acres to protect the site and study it for the long term. So an ancient town carries the name of the farmers who happened to own it.
+short: Angel Mounds is named for the Angel family, who began buying the farmland in 1852. In 1938 the site was bought to protect it.
+
+## evansville-name
+title: McGary's Landing
+where: 37.9747, -87.5711
+radius: 2500
+category: history
+quality: 0.65
+sources: https://en.wikipedia.org/wiki/Evansville,_Indiana ; https://en.wikipedia.org/wiki/Robert_Morgan_Evans
+long: On March 27, 1812, Hugh McGary Jr. bought about 441 acres here by the river, and named the place McGary's Landing. Two years later, in 1814, he wanted to attract more settlers. So he renamed it Evansville, in honor of Colonel Robert Morgan Evans. Evans didn't found the city. But he did eventually move here, and he lived in Evansville until his death in 1844. The city still carries his name, not McGary's.
+short: Evansville began as McGary's Landing in 1812. Hugh McGary renamed it in 1814, for Colonel Robert Morgan Evans, to attract settlers.
+
+## evansville-crescent
+title: The Crescent Valley
+where: 37.9700, -87.5700
+radius: 4000
+category: water
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Evansville,_Indiana
+long: Evansville sits on a great meander of the Ohio River, a long curve that gives the city one of its nicknames: the Crescent Valley. Its other nickname is the River City. Early French explorers called the Ohio La Belle Rivière, the Beautiful River. Today the Evansville area is the hub of a three-state region, Illinois, Indiana and Kentucky, home to more than 911,000 people, all gathered around this bend of the river.
+short: Evansville sits on a big meander of the Ohio, so it's called the Crescent Valley, or just the River City.
+
+## evansville-shipyard
+title: Ships From a River Town
+where: 37.9660, -87.5880
+radius: 1500
+category: industry
+quality: 0.9
+sources: https://en.wikipedia.org/wiki/Evansville,_Indiana
+long: During World War Two, Evansville built oceangoing ships. A huge 45-acre shipyard went up on the riverfront, east of St. Joseph Avenue, to build LSTs, landing ships for tanks. Evansville built 167 of them, plus 35 other craft. That made it the largest inland producer of LSTs in the country. A river town, far from any sea, building ships for the beaches of the war.
+short: In World War Two, Evansville's riverfront shipyard built 167 landing ships, more than any other inland shipyard in the country.
+
+## evansville-lst-325
+title: LST-325
+where: 37.9729, -87.5804
+radius: 1200
+category: history
+quality: 0.9
+visible: yes
+sources: https://en.wikipedia.org/wiki/USS_LST-325
+link evansville-shipyard: One of those landing ships is docked here today.
+long: Docked on the Evansville riverfront is a Navy tank landing ship, LST-325. It was launched in 1942 in Philadelphia. On June 6, 1944, it was part of the largest armada in history, at Omaha Beach in Normandy. Over the next nine months it crossed the English Channel more than 40 times. In 1964 it went to Greece. In 2000, a group of retired military men acquired it, repaired it, and sailed it back to the United States. Today it's the last navigable tank landing ship in operation.
+short: LST-325, docked in Evansville, landed at Omaha Beach in 1944. Retired military men sailed it back from Greece to the United States in 2001.
+
+## evansville-thunderbolt
+title: The Thunderbolt Plant
+where: 38.0370, -87.5324
+radius: 2000
+category: industry
+quality: 0.8
+sources: https://en.wikipedia.org/wiki/Evansville,_Indiana
+long: In 1942, an aircraft factory went up beside the airport north of Evansville. It built the P-47 Thunderbolt, a fighter plane of World War Two. Evansville made 6,242 of them, almost half of all the P-47s built in the country during the war. At the same time, the Plymouth car factory here was converted to make bullets by the billions. One Thunderbolt built in Evansville, Hoosier Spirit II, is on display in the city today.
+short: An Evansville factory by the airport built 6,242 P-47 Thunderbolt fighters in World War Two, almost half of them all.
+
+## evansville-bosse-field
+title: Bosse Field
+where: 37.9928, -87.5622
+radius: 1200
+category: sports
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/Bosse_Field
+long: Bosse Field opened on June 17, 1915. It was the first sports stadium in the country owned by a city. Today it's the third-oldest ballpark still used regularly for professional baseball. Only Fenway Park in Boston and Wrigley Field in Chicago are older. In 1991, Columbia Pictures filmed the game scenes for A League of Their Own here. And seven members of the Baseball Hall of Fame played here in the minors, including Hank Greenberg and Warren Spahn.
+short: Bosse Field, from 1915, is the third-oldest pro ballpark still in regular use, behind Fenway and Wrigley. A League of Their Own was filmed there.
+
+## evansville-willard
+title: The Grey Lady
+where: 37.9783, -87.5742
+radius: 800
+category: places
+quality: 0.75
+sources: https://en.wikipedia.org/wiki/Willard_Library
+long: Willard Library was built and endowed by Willard Carpenter, in the Victorian Gothic style, with steep roofs, turrets and Gothic arches. It was incorporated in 1881, as a public library in a park. And it has a legend. People say it's haunted by a figure called the Grey Lady. The story goes that she's Louise Carpenter, Willard's daughter. People who say they've met her describe the smell of perfume, and strange noises. The library even set up cameras online to watch for her.
+short: Legend says Willard Library, built by Willard Carpenter, is haunted by the Grey Lady, said to be his daughter Louise.
+
+## evansville-reitz-home
+title: The Reitz Home
+where: 37.9690, -87.5735
+radius: 600
+category: places
+quality: 0.5
+sources: https://en.wikipedia.org/wiki/Reitz_Home_Museum
+long: John Augustus Reitz made a fortune in lumber. In 1871 he built a grand house downtown, in the French Second Empire style. When he died in the 1890s, his eldest son, Francis Joseph Reitz, took it over and redecorated the whole interior, in a mix of Victorian styles. In 1974 the house was donated to a preservation society, and today it's a museum of Victorian life in the Riverside Historic District.
+short: Lumber baron John Augustus Reitz built his Second Empire mansion in downtown Evansville in 1871. Today it's the Reitz Home Museum.
+
+## evansville-furniture
+title: Furniture City
+where: 37.9800, -87.5600
+radius: 4000
+category: industry
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Evansville,_Indiana ; https://en.wikipedia.org/wiki/Reitz_Home_Museum
+link evansville-reitz-home: That lumber fortune came from a city full of woodworkers.
+long: By 1900, Evansville was one of the largest hardwood furniture centers in the world. It had 41 furniture factories, employing about 2,000 workers. Lumber made fortunes here. One of them built the Reitz Home downtown, in 1871, for a man who made his money in the lumber business. In the next century, the city would add refrigerators, airplanes and ships to the list.
+short: By 1900, Evansville was one of the world's largest hardwood furniture centers, with 41 factories and about 2,000 workers.
+
+## evansville-servel
+title: The Gas Refrigerator
+where: 37.9800, -87.5600
+radius: 4000
+category: industry
+quality: 0.55
+sources: https://en.wikipedia.org/wiki/Servel ; https://en.wikipedia.org/wiki/Evansville,_Indiana
+long: Servel was a refrigerator company in Evansville. Its name came from its old slogan, Serving Electricity. But its big success was a refrigerator that ran on gas. In 1925, Servel bought the American patent for a Swedish design. The new fridge went on sale in 1926, and Servel soon dominated the market. From 1927 to 1956, it was the only American company making gas refrigerators. Later it went out of business, and Evansville had to find new industries.
+short: Evansville's Servel was the only American maker of gas refrigerators from 1927 to 1956. Its name came from Serving Electricity.
+
+## evansville-canal
+title: The End of the Canal
+where: 37.9747, -87.5711
+radius: 3000
+category: transport
+quality: 0.6
+sources: https://en.wikipedia.org/wiki/Wabash_and_Erie_Canal ; https://en.wikipedia.org/wiki/Evansville,_Indiana
+long: The Wabash and Erie Canal was the longest canal ever built in North America, more than 460 miles. It started at the Maumee River near Toledo, Ohio, crossed Indiana, reached Terre Haute in 1848, and reached Evansville in 1853. But by then, Evansville's first railroad was already open, running to Terre Haute. The longest canal on the continent arrived at the same time as the trains.
+short: The Wabash and Erie Canal, the longest in North America, reached Evansville in 1853, the same time as the city's first railroad.
+
+## evansville-courthouse
+title: The Old Courthouse
+where: 37.9737, -87.5679
+radius: 600
+category: places
+quality: 0.5
+visible: yes
+sources: https://en.wikipedia.org/wiki/Old_Vanderburgh_County_Courthouse
+long: In the heart of downtown, the Old Vanderburgh County Courthouse fills an entire city block, between Court, Fourth, Vine and Fifth Streets. It was ready for the county government in early 1891. Every side of it is covered in sculptures and stone carvings, all in Indiana limestone. More than a century later, it still sits at the center of downtown Evansville, one of the great landmarks of the city.
+short: The Old Vanderburgh County Courthouse, ready in 1891, fills a whole downtown block, and it's covered in Indiana limestone carvings.
+
+## evansville-four-freedoms
+title: The Four Freedoms
+where: 37.9705, -87.5737
+radius: 600
+category: places
+quality: 0.5
+visible: yes
+sources: https://en.wikipedia.org/wiki/Four_Freedoms_Monument
+long: On the Evansville riverfront stand four tall columns of Indiana limestone. Each is inscribed with one of the Four Freedoms that President Franklin Roosevelt described in his State of the Union address in 1941. Roosevelt believed art could inspire more people to appreciate those freedoms. This monument was designed by an Evansville architect, Rupert Condict. Around the columns are 50 matching blocks, one for each state.
+short: Evansville's Four Freedoms Monument has four limestone columns, one for each of the freedoms Franklin Roosevelt named in his 1941 address.
+
+## evansville-wesselman
+title: Wesselman Woods
+where: 37.9910, -87.5050
+radius: 1500
+category: land
+quality: 0.85
+sources: https://en.wikipedia.org/wiki/Wesselman_Woods_Nature_Preserve
+long: Inside the city limits of Evansville is a forest that has never been cut. Wesselman Woods has more than 190 acres of virgin bottomland hardwood forest. It's the largest tract of virgin forest inside any city in the United States. Some of its trees are more than 400 years old, older than the city by a couple of centuries. And 24 of its trees are state champions, the biggest of their kind in Indiana.
+short: Wesselman Woods is the largest virgin forest inside any city limits in the country. Some of its trees are over 400 years old.
+
+## evansville-zoo
+title: The Monkey Ship
+where: 37.9971, -87.6016
+radius: 1000
+category: places
+quality: 0.45
+sources: https://en.wikipedia.org/wiki/Mesker_Park_Zoo_and_Botanic_Garden
+long: Mesker Park Zoo opened in 1928, and it's one of the oldest and largest zoos in Indiana. In 1933 it opened a monkey exhibit in a one-third scale replica of the Santa Maria. The Monkey Ship was home first to rhesus monkeys, later to capuchins and lemurs, with young alligators in the pool around it. In 1991 the animals moved to more natural homes, and the ship became a bumper boat ride for kids.
+short: In 1933 Mesker Park Zoo opened its Monkey Ship, a one-third scale Santa Maria full of monkeys, with alligators in the pool.
+
+## evansville-ellis-park
+title: Kentucky on This Side
+where: 37.9135, -87.5547
+radius: 2000
+category: land
+quality: 0.9
+sources: https://en.wikipedia.org/wiki/Ellis_Park_Race_Course
+long: Ellis Park is a horse racing track between Evansville and the Twin Bridges. It's on the north side of the Ohio River. And yet it's in Kentucky. The border between the two states follows the river as it ran in 1792, when Kentucky became a state. Since then, the Ohio has moved. So this piece of Kentucky is now on the Indiana side of the water. The track has been running since 1922.
+short: Ellis Park racetrack is north of the Ohio, but it's in Kentucky, because the state line follows the river as it ran in 1792.
+
+## evansville-1937-flood
+title: The 1937 Flood
+where: 37.9700, -87.5700
+radius: 3000
+category: water
+quality: 0.7
+sources: https://en.wikipedia.org/wiki/Ohio_River_flood_of_1937
+long: In January 1937, after near record rains, the Ohio River flooded from Pittsburgh to Cairo, Illinois. In Evansville, on January 23 and 24, with the water at 54 feet, martial law was declared. Because many agencies had no other means to communicate, radio broadcasts relayed messages to rescue crews. Along the river, 385 people died and a million lost their homes. After the flood came new dams, built to keep it from happening again.
+short: In January 1937, the Ohio rose to 54 feet at Evansville, and martial law was declared. A million people along the river lost their homes.
