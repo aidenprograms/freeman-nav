@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 /// Screens inside Settings.
 enum SettingsPage: Hashable {
     case recorder, take(String), sideCheck
+    case stories, storyTopics, journal, myStories
 }
 
 struct SettingsView: View {
@@ -19,7 +20,15 @@ struct SettingsView: View {
             Form {
                 VoiceSection(pack: model.voicePack, isNavigating: model.session != nil)
 
-                StoriesSettingsSection()
+                Section {
+                    NavigationLink(value: SettingsPage.stories) {
+                        LabeledContent {
+                            Text(model.stories.level == .off ? "Off" : model.stories.level == .some ? "Some" : "More")
+                        } label: {
+                            HStack(spacing: 6) { Text("Stories"); BetaBadge() }
+                        }
+                    }
+                } footer: { Text("A narrator that knows the road and when to be quiet.") }
 
                 Section {
                     Toggle("Avoid tolls", isOn: $avoidTolls)
@@ -64,6 +73,10 @@ struct SettingsView: View {
                 case .recorder: RecorderView(store: model.voicePack)
                 case .take(let key): TakeView(rec: model.voicePack.recorder, key: key)
                 case .sideCheck: SideCheckView(rec: model.voicePack.recorder)
+                case .stories: StoriesSettingsView()
+                case .storyTopics: StoryCategoriesView()
+                case .journal: TripJournalView()
+                case .myStories: MyStoriesView()
                 }
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

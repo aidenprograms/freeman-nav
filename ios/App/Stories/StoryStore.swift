@@ -186,6 +186,15 @@ final class StoryStore {
         regions.values.lazy.flatMap(\.stories).first { $0.id == id } ?? myStories.first { $0.id == id }?.story
     }
 
+    #if DEBUG
+    /// Screenshots only.
+    func demo(journal entries: [Story], myStory: (String, String, String, CLLocationCoordinate2D)?) {
+        journal = entries.map { JournalEntry(id: $0.id, title: $0.title, area: $0.area, sources: $0.sources, date: Date(), heardLong: false) }
+        if let first = entries.first { memory.ratings[first.id] = .loved }
+        if let m = myStory, myStories.isEmpty { _ = saveMyStory(title: m.0, text: m.1, from: m.2, at: m.3) }
+    }
+    #endif
+
     // MARK: My Stories
 
     /// Saves a story pinned at `c`. Returns a reason it can't be saved, or nil.

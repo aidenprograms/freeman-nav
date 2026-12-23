@@ -12,6 +12,7 @@ enum Demo {
         case tolls, walkPreview = "walk-preview", walking, ride
         case transitPreview = "transit-preview", transitTrip = "transit-trip", nearby
         case regional
+        case storyCard = "story-card", stories, journal, myStories = "my-stories"
     }
 
     static var requested: Scenario? {
@@ -167,6 +168,38 @@ enum Demo {
             await model.choose(library)
             model.transit.when = .departAt(cal.date(byAdding: .hour, value: 9, to: day)!)
             await model.transit.replan()
+        case .storyCard:
+            await model.choose(fenway)
+            guard model.selectedRoute != nil else { return }
+            model.startNavigation()
+            guard let session = model.session else { return }
+            let r = session.route
+            let d = max(30, r.polyline.length / 3)
+            let course = r.polyline.bearing(from: d - 20, to: d)
+            for back in [60.0, 40, 20, 0] {
+                let fix = CLLocation(coordinate: r.polyline.coordinate(at: d - back).cl, altitude: 10, horizontalAccuracy: 5,
+                                     verticalAccuracy: 5, course: course, speed: 13, timestamp: Date())
+                model.carLocation = fix
+                session.handle(location: fix)
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+            session.demo(lanes: nil, limit: SpeedLimitResult(mph: 30, source: .posted, segmentId: 0), mph: 29)
+            let trip = StoryTrip(store: model.stories, pack: model.voicePack, train: false)
+            session.stories = trip
+            trip.demo(nowPlaying: demoStories[0])
+        case .stories:
+            model.stories.level = .some
+            model.showSettings = true
+            model.settingsPath = [.stories]
+        case .journal:
+            model.stories.demo(journal: demoStories, myStory: nil)
+            model.showSettings = true
+            model.settingsPath = [.stories, .journal]
+        case .myStories:
+            model.stories.demo(journal: [], myStory: ("Grandpa's diner", "Grandpa ran the diner on this corner for thirty years. Pie was a quarter.", "Mom",
+                                                      CLLocationCoordinate2D(latitude: 42.3551, longitude: -71.0654)))
+            model.showSettings = true
+            model.settingsPath = [.stories, .myStories]
         case .settings:
             model.showSettings = true
         case .recorder:
@@ -177,6 +210,18 @@ enum Demo {
             model.settingsPath = [.recorder, .take("man.turn_left")]
         }
     }
+
+    static let demoStories: [Story] = [
+        Story(id: "boston-molasses", title: "The Great Molasses Flood", area: "Boston", lat: 42.3683, lon: -71.0560, radius: 600,
+              category: .water, long: ["On January 15, 1919, a tank of molasses burst."], short: ["In 1919 a molasses tank burst."],
+              sources: [StorySource(title: "Great Molasses Flood", url: "https://en.wikipedia.org/wiki/Great_Molasses_Flood", license: "CC BY-SA 4.0 (Wikipedia)")]),
+        Story(id: "cambridge-smoots", title: "364.4 Smoots", area: "Cambridge", lat: 42.3546, lon: -71.0913, radius: 700,
+              category: .people, long: ["In October 1958, an MIT freshman lay down on the Harvard Bridge."], short: ["The bridge is 364.4 smoots long."],
+              sources: [StorySource(title: "Smoot", url: "https://en.wikipedia.org/wiki/Smoot", license: "CC BY-SA 4.0 (Wikipedia)")]),
+        Story(id: "boston-citgo", title: "The Citgo Sign", area: "Boston", lat: 42.3489, lon: -71.0954, radius: 600,
+              category: .places, long: ["The sign went up in 1965."], short: ["The sign went up in 1965."],
+              sources: [StorySource(title: "Citgo sign", url: "https://en.wikipedia.org/wiki/Citgo_sign", license: "CC BY-SA 4.0 (Wikipedia)")]),
+    ]
 
     /// Saves the chosen route's raw MapKit steps so a surprising screenshot can become a NavCore
     /// test fixture. The screenshot job copies these out of the simulator.

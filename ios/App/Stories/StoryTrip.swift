@@ -53,6 +53,11 @@ final class StoryTrip {
 
     static var now: Double { Date().timeIntervalSince1970 }
 
+    #if DEBUG
+    /// Screenshots only: show the card for a story without playing it.
+    func demo(nowPlaying s: Story) { nowPlaying = s }
+    #endif
+
     /// The route (again after every reroute). `destination` picks the arrival line.
     func setRoute(_ l: Polyline, destination: Coordinate?) {
         line = l

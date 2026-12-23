@@ -45,13 +45,22 @@ struct StoryCard: View {
 
 // MARK: - Settings
 
-struct StoriesSettingsSection: View {
+struct BetaBadge: View {
+    var body: some View {
+        Text("Beta").font(.caption2.weight(.semibold))
+            .padding(.horizontal, 6).padding(.vertical, 1)
+            .background(.quaternary, in: Capsule())
+            .accessibilityLabel("beta")
+    }
+}
+
+struct StoriesSettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var confirmClear = false
 
     var body: some View {
         let store = model.stories
-        Section {
+        Form { Section {
             Picker("Stories", selection: Binding(get: { store.level }, set: { store.level = $0 })) {
                 Text("Off").tag(StoryLevel.off)
                 Text("Some").tag(StoryLevel.some)
@@ -59,12 +68,12 @@ struct StoriesSettingsSection: View {
             }
             .pickerStyle(.segmented)
             if store.isOn {
-                NavigationLink("Topics") { StoryCategoriesView() }
+                NavigationLink("Topics", value: SettingsPage.storyTopics)
                 Toggle("On train rides", isOn: Binding(get: { store.onTrains }, set: { store.onTrains = $0 }))
                 LabeledContent("On this iPhone", value: "\(store.storyCount) stories")
             }
-            NavigationLink("Trip Journal") { TripJournalView() }
-            NavigationLink("My Stories") { MyStoriesView() }
+            NavigationLink("Trip Journal", value: SettingsPage.journal)
+            NavigationLink("My Stories", value: SettingsPage.myStories)
             ShareLink(item: store.scriptFile()) { Label("Export story lines (for a voice pack)", systemImage: "doc.plaintext") }
                 .disabled(store.storyCount == 0)
             Button("Clear listening history", role: .destructive) { confirmClear = true }
@@ -75,11 +84,11 @@ struct StoriesSettingsSection: View {
                     Text("Stories you've heard can play again. This can't be undone.")
                 }
             if let m = store.downloadMessage { Text(m).font(.footnote).foregroundStyle(.secondary) }
-        } header: {
-            HStack(spacing: 6) { Text("Stories"); Text("Beta").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 1).background(.quaternary, in: Capsule()) }
         } footer: {
             Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. Story areas download once and work offline; your route never leaves this iPhone. Story text: CC BY-SA 4.0, with sources on each story.")
-        }
+        } }
+        .navigationTitle("Stories")
+        .toolbar { ToolbarItem(placement: .principal) { HStack(spacing: 6) { Text("Stories").font(.headline); BetaBadge() } } }
     }
 }
 
