@@ -148,9 +148,20 @@ Everything below exists in this folder. "Tested" means the tests ran and passed.
   - The Transitland backup (optional) is skipped: Transitous covers both states.
   - "Get off next stop" voice alerts are not in 1.0.9.
 
+### Transit, part 2: agencies Transitous is missing (2026-12-23, app 1.0.10)
+- **Agencies (24):** Massachusetts: WRTA (Worcester), SRTA (New Bedford/Fall River), CCRTA (Cape Cod), MeVa, LRTA (Lowell), GATRA, CATA (Cape Ann), MART (Montachusett), FRTA (Franklin), BRTA (Berkshire), NRTA (Nantucket), VTA (Martha's Vineyard). Illinois: Rides MTD, Connect Transit, Decatur, Danville, JAX, Madison County, River Valley Metro (Kankakee), South Central, Galesburg, Quincy, DeKalb. Indiana: Evansville METS. Official feed URLs from transitland-atlas, in `config/regional_transit.json`.
+- **Weekly build** (`.github/workflows/regional-transit.yml`, Mondays, or run it by hand): `tools/build_regional_transit.py` downloads and checks each feed (required files, time zone, stops inside the state, end date), fills untimed stops by distance along the route, and writes an index plus one file per stop to the `transit-data` branch (raw.githubusercontent.com, gzip: the largest stop file is 31 KB on the wire). A failed download keeps last week's files; a schedule ending within 14 days shows as a warning on the run; an ended one is marked expired and the app skips it. First build 2026-12-23: 24 of 24 ok, earliest end 2027-01-22 (LRTA, GATRA).
+- **In the app:** direct trips (one ride, walking at each end, stops within 800 m) appear with the Transitous options; Nearby lists regional departures within 500 m. The map draws a dashed straight line between stops (these feeds' route shapes aren't kept). One-transfer trips are not offered yet.
+- **Live times without keys,** matched by trip id and service day (`LiveOverlay.apply(feed:agencyTag:)`):
+  - Live: LRTA, WRTA (3 of 3 matched), Madison County (24 of 24), Danville, Connect Transit (7 of 7 with ids).
+  - Scheduled: MeVa (matched 2 of 30). GATRA, MART and FRTA are marked "test" and show as Scheduled: their feeds were empty at 11 PM. **To do: check them on a weekday daytime** with the same script, then set `live_status` to `live` in the config and run the workflow. No app update needed.
+- **Checked:** one real trip per agency against the agency's own GTFS zip: all 24 match (River Valley's trip passes the destination twice; the app picks the earlier pass). Mount Carmel: the Aces route leaves Roads Church Shelter hourly 7:00-16:00 on weekdays, none on weekends or Christmas Eve/Day. NavCore `RegionalTests`: calendars and removed dates, loops, arrive-by, 25:10 trips, clock-change days, live matching, bad files. A failed or non-zip download keeps the previous files.
+- **Licenses:** Massachusetts feeds are under MassDOT's developer license (acknowledge MassDOT; shown). The Illinois and Indiana feeds state no license; they're public GTFS published for trip planners and are credited by name.
+- **Still held back:** Harvard shuttles, Champaign-Urbana MTD (ended 2026-12-19), Rockford (ended 2026-10-10), Quad Cities (download blocked).
 
 
-Steps 1-6 are done. 1.0.7 is the redesign; 1.0.8 is release 2 (tolls, modes, walking) with the MapKit step fix; 1.0.9 adds transit. **Next: 1.0.10 (regional agencies), Aiden tests transit, then step 7 (HUMAN GATE: test drive).**
+
+Steps 1-6 are done. 1.0.7 is the redesign; 1.0.8 is release 2 (tolls, modes, walking) with the MapKit step fix; 1.0.9 adds transit; 1.0.10 adds 24 regional agencies. **Next: Aiden tests transit, weekday live check for GATRA/MART/FRTA, then step 7 (HUMAN GATE: test drive).**
 
 1. **Repo.** `git init`; run `git status` and check that nothing under `voice/` except `AUDIO_SPEC.md` is staged. Then commit.
    **HUMAN GATE:** ask before `gh repo create freeman-nav --public --source . --push`.
