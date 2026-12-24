@@ -3,6 +3,7 @@ name: Tests
 on:
   push:
   pull_request:
+  workflow_dispatch:   # by hand, to also run the optional macOS NavCore job
 
 jobs:
   navcore-linux:
@@ -15,7 +16,11 @@ jobs:
           swift --version
           swift test
 
+  # Optional: it repeats the Linux tests, and GitHub's Macs are often short. Releases need the Linux tests,
+  # the NavCore tests on Aiden's Mac and a successful iPhone build (2026-12-24). Runs only when started by hand.
   navcore-macos:
+    if: github.event_name == 'workflow_dispatch'
+    continue-on-error: true
     runs-on: macos-15   # back on Apple silicon: the Intel pool dropped jobs on 2026-12-23
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +41,12 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      - run: brew install xcodegen
+      # The release binary takes seconds; `brew install xcodegen` took 7 minutes (2026-12-24).
+      - name: Install XcodeGen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Compile
         working-directory: ios
         run: |

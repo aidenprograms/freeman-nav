@@ -4,10 +4,9 @@ name: Screenshots
 # and saves the screenshots as artifacts. Publishes nothing.
 #
 # When it runs:
-#   - by hand (Actions tab or `gh workflow run screenshots.yml --ref <branch> -f screens="trip-cost toll-list"`),
-#     with a short list by default; screens="all" takes every screen;
-#   - once per release, every screen, after "Build iOS app" succeeds on main.
-# It no longer runs on every push.
+#   only by hand (Actions tab or `gh workflow run screenshots.yml --ref <branch> -f screens="trip-cost toll-list"`),
+#   with a short list by default; screens="all" takes every screen. Never on push, and releases never wait for it:
+#   after publishing, run it for the new or changed screens only, and fix anything ugly in the next release.
 #
 # One build job, then light, dark and large text as three jobs side by side.
 on:
@@ -21,26 +20,20 @@ on:
         description: "Which of light, dark and bigtext"
         required: false
         default: "light dark bigtext"
-  workflow_run:
-    workflows: ["Build iOS app"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: screenshots-${{ github.event_name == 'workflow_run' && 'release' || github.ref }}
+  group: screenshots-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # Every screen after a release; the hand-picked list otherwise.
-  SCREENS: ${{ github.event_name == 'workflow_run' && 'all' || inputs.screens }}
-  REF: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+  SCREENS: ${{ inputs.screens }}
+  REF: ${{ github.sha }}
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     # Intel machines: a separate pool, used when Apple-silicon machines are short (2026-12-22, again 2026-12-23).
     runs-on: macos-15-intel
     timeout-minutes: 30
@@ -76,7 +69,7 @@ jobs:
           retention-days: 1
       - id: modes
         env:
-          MODES: ${{ github.event_name == 'workflow_run' && 'light dark bigtext' || inputs.modes }}
+          MODES: ${{ inputs.modes }}
         run: echo "modes=$(python3 -c 'import json,os; print(json.dumps(os.environ["MODES"].split()))')" >> "$GITHUB_OUTPUT"
 
   shots:
