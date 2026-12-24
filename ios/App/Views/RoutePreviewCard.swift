@@ -115,6 +115,7 @@ struct RoutePreviewCard: View {
 }
 
 private struct RouteRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let route: MKRoute
     let fastest: Bool
     let selected: Bool
@@ -139,14 +140,23 @@ private struct RouteRow: View {
         Button(action: action) {
             HStack(spacing: Theme.Space.m) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
+                    // At accessibility sizes the labels go under the time, so no word breaks mid-letter.
+                    let header = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Theme.Space.s))
+                    header {
                         Text(Format.duration(route.expectedTravelTime)).font(.title2.weight(.bold)).monospacedDigit()
-                        if fastest {
-                            Text("Fastest").font(.caption.weight(.bold)).foregroundStyle(Theme.accent)
-                        }
-                        if showTolls && route.hasTolls {
-                            Label("Tolls", systemImage: "dollarsign.circle.fill")
-                                .font(.caption.weight(.bold)).foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: Theme.Space.s) {
+                            if fastest {
+                                Text("Fastest").font(.caption.weight(.bold)).foregroundStyle(Theme.accent)
+                                    .fixedSize()
+                            }
+                            if showTolls && route.hasTolls {
+                                Label("Tolls", systemImage: "dollarsign.circle.fill")
+                                    .font(.caption.weight(.bold)).foregroundStyle(.orange)
+                                    .fixedSize()
+                            }
                         }
                     }
                     Text("Arrive \(Format.clock(Date().addingTimeInterval(route.expectedTravelTime))) · \(Format.distance(route.distance))\(route.name.isEmpty ? "" : " · via \(route.name)")")
