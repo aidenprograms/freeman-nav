@@ -1903,7 +1903,8 @@
    "kind": "gantry",
    "price": "illinois.10",
    "osm": 863183472,
-   "plaza": "10"
+   "plaza": "10",
+   "radius": 10
   },
   {
    "id": "illinois.plaza101.3802901486",
@@ -1918,7 +1919,8 @@
    "kind": "gantry",
    "price": "illinois.101",
    "osm": 3802901486,
-   "plaza": "101"
+   "plaza": "101",
+   "radius": 10
   },
   {
    "id": "illinois.plaza101.3802901487",
@@ -1933,7 +1935,8 @@
    "kind": "gantry",
    "price": "illinois.101",
    "osm": 3802901487,
-   "plaza": "101"
+   "plaza": "101",
+   "radius": 10
   },
   {
    "id": "illinois.plaza11.14166555016",
@@ -1948,7 +1951,8 @@
    "kind": "gantry",
    "price": "illinois.11",
    "osm": 14166555016,
-   "plaza": "11"
+   "plaza": "11",
+   "radius": 10
   },
   {
    "id": "illinois.plaza11.235067814",
@@ -1963,7 +1967,8 @@
    "kind": "gantry",
    "price": "illinois.11",
    "osm": 235067814,
-   "plaza": "11"
+   "plaza": "11",
+   "radius": 10
   },
   {
    "id": "illinois.plaza11.3813292622",
@@ -1978,7 +1983,8 @@
    "kind": "gantry",
    "price": "illinois.11",
    "osm": 3813292622,
-   "plaza": "11"
+   "plaza": "11",
+   "radius": 10
   },
   {
    "id": "illinois.plaza11.4619730090",
@@ -1993,7 +1999,8 @@
    "kind": "gantry",
    "price": "illinois.11",
    "osm": 4619730090,
-   "plaza": "11"
+   "plaza": "11",
+   "radius": 10
   },
   {
    "id": "illinois.plaza11.856809363",
@@ -2008,7 +2015,8 @@
    "kind": "gantry",
    "price": "illinois.11",
    "osm": 856809363,
-   "plaza": "11"
+   "plaza": "11",
+   "radius": 10
   },
   {
    "id": "illinois.plaza13.5740074115",
@@ -2023,7 +2031,8 @@
    "kind": "gantry",
    "price": "illinois.13",
    "osm": 5740074115,
-   "plaza": "13"
+   "plaza": "13",
+   "radius": 10
   },
   {
    "id": "illinois.plaza13.5740074272",
@@ -2038,7 +2047,8 @@
    "kind": "gantry",
    "price": "illinois.13",
    "osm": 5740074272,
-   "plaza": "13"
+   "plaza": "13",
+   "radius": 10
   },
   {
    "id": "illinois.plaza14.863255818",
@@ -2053,7 +2063,8 @@
    "kind": "gantry",
    "price": "illinois.14",
    "osm": 863255818,
-   "plaza": "14"
+   "plaza": "14",
+   "radius": 10
   },
   {
    "id": "illinois.plaza16A.863255884",
@@ -2068,7 +2079,8 @@
    "kind": "gantry",
    "price": "illinois.16A",
    "osm": 863255884,
-   "plaza": "16A"
+   "plaza": "16A",
+   "radius": 10
   },
   {
    "id": "illinois.plaza16B.863265500",
@@ -2083,7 +2095,8 @@
    "kind": "gantry",
    "price": "illinois.16B",
    "osm": 863265500,
-   "plaza": "16B"
+   "plaza": "16B",
+   "radius": 10
   },
   {
    "id": "illinois.plaza17.1385442919",
@@ -2128,7 +2141,8 @@
    "kind": "gantry",
    "price": "illinois.18",
    "osm": 1122237806,
-   "plaza": "18"
+   "plaza": "18",
+   "radius": 10
   },
   {
    "id": "illinois.plaza18.264168030",
@@ -2143,7 +2157,8 @@
    "kind": "gantry",
    "price": "illinois.18",
    "osm": 264168030,
-   "plaza": "18"
+   "plaza": "18",
+   "radius": 10
   },
   {
    "id": "illinois.plaza18A.11478297143",
@@ -2158,7 +2173,8 @@
    "kind": "gantry",
    "price": "illinois.18A",
    "osm": 11478297143,
-   "plaza": "18A"
+   "plaza": "18A",
+   "radius": 10
   },
   {
    "id": "illinois.plaza18A.5181263254",
@@ -2173,7 +2189,8 @@
    "kind": "gantry",
    "price": "illinois.18A",
    "osm": 5181263254,
-   "plaza": "18A"
+   "plaza": "18A",
+   "radius": 10
   },
   {
    "id": "illinois.plaza19.1001598091",
@@ -2248,7 +2265,8 @@
    "kind": "gantry",
    "price": "illinois.2",
    "osm": 1872087242,
-   "plaza": "2"
+   "plaza": "2",
+   "radius": 10
   },
   {
    "id": "illinois.plaza2.846228490",
@@ -2263,7 +2281,8 @@
    "kind": "gantry",
    "price": "illinois.2",
    "osm": 846228490,
-   "plaza": "2"
+   "plaza": "2",
+   "radius": 10
   },
   {
    "id": "illinois.plaza20.235246532",
@@ -2278,7 +2297,8 @@
    "kind": "gantry",
    "price": "illinois.20",
    "osm": 235246532,
-   "plaza": "20"
+   "plaza": "20",
+   "radius": 10
   },
   {
    "id": "illinois.plaza20.618406347",
@@ -2293,7 +2313,8 @@
    "kind": "gantry",
    "price": "illinois.20",
    "osm": 618406347,
-   "plaza": "20"
+   "plaza": "20",
+   "radius": 10
   },
   {
    "id": "illinois.plaza21.235444648",
@@ -2368,7 +2389,8 @@
    "kind": "gantry",
    "price": "illinois.22",
    "osm": 1896055594,
-   "plaza": "22"
+   "plaza": "22",
+   "radius": 10
   },
   {
    "id": "illinois.plaza22.1896055597",
@@ -2383,7 +2405,8 @@
    "kind": "gantry",
    "price": "illinois.22",
    "osm": 1896055597,
-   "plaza": "22"
+   "plaza": "22",
+   "radius": 10
   },
   {
    "id": "illinois.plaza23.235240582",
@@ -2398,7 +2421,8 @@
    "kind": "gantry",
    "price": "illinois.23",
    "osm": 235240582,
-   "plaza": "23"
+   "plaza": "23",
+   "radius": 10
   },
   {
    "id": "illinois.plaza23.3743142328",
@@ -2413,7 +2437,8 @@
    "kind": "gantry",
    "price": "illinois.23",
    "osm": 3743142328,
-   "plaza": "23"
+   "plaza": "23",
+   "radius": 10
   },
   {
    "id": "illinois.plaza24.353741555",
@@ -2458,7 +2483,8 @@
    "kind": "gantry",
    "price": "illinois.26",
    "osm": 11715025908,
-   "plaza": "26"
+   "plaza": "26",
+   "radius": 10
   },
   {
    "id": "illinois.plaza26.353742936",
@@ -2473,7 +2499,8 @@
    "kind": "gantry",
    "price": "illinois.26",
    "osm": 353742936,
-   "plaza": "26"
+   "plaza": "26",
+   "radius": 10
   },
   {
    "id": "illinois.plaza26.353750127",
@@ -2488,7 +2515,8 @@
    "kind": "gantry",
    "price": "illinois.26",
    "osm": 353750127,
-   "plaza": "26"
+   "plaza": "26",
+   "radius": 10
   },
   {
    "id": "illinois.plaza27.11112412554",
@@ -2503,7 +2531,8 @@
    "kind": "gantry",
    "price": "illinois.27",
    "osm": 11112412554,
-   "plaza": "27"
+   "plaza": "27",
+   "radius": 10
   },
   {
    "id": "illinois.plaza27.11112412575",
@@ -2518,7 +2547,8 @@
    "kind": "gantry",
    "price": "illinois.27",
    "osm": 11112412575,
-   "plaza": "27"
+   "plaza": "27",
+   "radius": 10
   },
   {
    "id": "illinois.plaza27.845924145",
@@ -2533,7 +2563,8 @@
    "kind": "gantry",
    "price": "illinois.27",
    "osm": 845924145,
-   "plaza": "27"
+   "plaza": "27",
+   "radius": 10
   },
   {
    "id": "illinois.plaza27.845924174",
@@ -2548,7 +2579,8 @@
    "kind": "gantry",
    "price": "illinois.27",
    "osm": 845924174,
-   "plaza": "27"
+   "plaza": "27",
+   "radius": 10
   },
   {
    "id": "illinois.plaza28.3793551625",
@@ -2563,7 +2595,8 @@
    "kind": "gantry",
    "price": "illinois.28",
    "osm": 3793551625,
-   "plaza": "28"
+   "plaza": "28",
+   "radius": 10
   },
   {
    "id": "illinois.plaza28.3793551626",
@@ -2578,7 +2611,8 @@
    "kind": "gantry",
    "price": "illinois.28",
    "osm": 3793551626,
-   "plaza": "28"
+   "plaza": "28",
+   "radius": 10
   },
   {
    "id": "illinois.plaza29.3793551627",
@@ -2623,7 +2657,8 @@
    "kind": "gantry",
    "price": "illinois.30",
    "osm": 3793551624,
-   "plaza": "30"
+   "plaza": "30",
+   "radius": 10
   },
   {
    "id": "illinois.plaza300.12856622080",
@@ -2638,7 +2673,8 @@
    "kind": "gantry",
    "price": "illinois.300",
    "osm": 12856622080,
-   "plaza": "300"
+   "plaza": "300",
+   "radius": 10
   },
   {
    "id": "illinois.plaza31.29841555",
@@ -2653,7 +2689,8 @@
    "kind": "gantry",
    "price": "illinois.31",
    "osm": 29841555,
-   "plaza": "31"
+   "plaza": "31",
+   "radius": 10
   },
   {
    "id": "illinois.plaza32.110982766",
@@ -2668,7 +2705,8 @@
    "kind": "gantry",
    "price": "illinois.32",
    "osm": 110982766,
-   "plaza": "32"
+   "plaza": "32",
+   "radius": 10
   },
   {
    "id": "illinois.plaza320.5208451678",
@@ -2773,7 +2811,8 @@
    "kind": "gantry",
    "price": "illinois.325",
    "osm": 4408899584,
-   "plaza": "325"
+   "plaza": "325",
+   "radius": 10
   },
   {
    "id": "illinois.plaza326.268288957",
@@ -2923,7 +2962,8 @@
    "kind": "gantry",
    "price": "illinois.34",
    "osm": 385642961,
-   "plaza": "34"
+   "plaza": "34",
+   "radius": 10
   },
   {
    "id": "illinois.plaza34.385643371",
@@ -2938,7 +2978,8 @@
    "kind": "gantry",
    "price": "illinois.34",
    "osm": 385643371,
-   "plaza": "34"
+   "plaza": "34",
+   "radius": 10
   },
   {
    "id": "illinois.plaza35.385632624",
@@ -3043,7 +3084,8 @@
    "kind": "gantry",
    "price": "illinois.37",
    "osm": 770923444,
-   "plaza": "37"
+   "plaza": "37",
+   "radius": 10
   },
   {
    "id": "illinois.plaza37.770923552",
@@ -3058,7 +3100,8 @@
    "kind": "gantry",
    "price": "illinois.37",
    "osm": 770923552,
-   "plaza": "37"
+   "plaza": "37",
+   "radius": 10
   },
   {
    "id": "illinois.plaza38.261094603",
@@ -3073,7 +3116,8 @@
    "kind": "gantry",
    "price": "illinois.38",
    "osm": 261094603,
-   "plaza": "38"
+   "plaza": "38",
+   "radius": 10
   },
   {
    "id": "illinois.plaza38.261106655",
@@ -3088,7 +3132,8 @@
    "kind": "gantry",
    "price": "illinois.38",
    "osm": 261106655,
-   "plaza": "38"
+   "plaza": "38",
+   "radius": 10
   },
   {
    "id": "illinois.plaza39.385632889",
@@ -3133,7 +3178,8 @@
    "kind": "gantry",
    "price": "illinois.4",
    "osm": 1103683742,
-   "plaza": "4"
+   "plaza": "4",
+   "radius": 10
   },
   {
    "id": "illinois.plaza4.1103683745",
@@ -3148,7 +3194,8 @@
    "kind": "gantry",
    "price": "illinois.4",
    "osm": 1103683745,
-   "plaza": "4"
+   "plaza": "4",
+   "radius": 10
   },
   {
    "id": "illinois.plaza40.5209121983",
@@ -3163,7 +3210,8 @@
    "kind": "gantry",
    "price": "illinois.40",
    "osm": 5209121983,
-   "plaza": "40"
+   "plaza": "40",
+   "radius": 10
   },
   {
    "id": "illinois.plaza40.768966938",
@@ -3178,7 +3226,8 @@
    "kind": "gantry",
    "price": "illinois.40",
    "osm": 768966938,
-   "plaza": "40"
+   "plaza": "40",
+   "radius": 10
   },
   {
    "id": "illinois.plaza40.768967094",
@@ -3193,7 +3242,8 @@
    "kind": "gantry",
    "price": "illinois.40",
    "osm": 768967094,
-   "plaza": "40"
+   "plaza": "40",
+   "radius": 10
   },
   {
    "id": "illinois.plaza40.768967248",
@@ -3208,7 +3258,8 @@
    "kind": "gantry",
    "price": "illinois.40",
    "osm": 768967248,
-   "plaza": "40"
+   "plaza": "40",
+   "radius": 10
   },
   {
    "id": "illinois.plaza40.768967297",
@@ -3223,7 +3274,8 @@
    "kind": "gantry",
    "price": "illinois.40",
    "osm": 768967297,
-   "plaza": "40"
+   "plaza": "40",
+   "radius": 10
   },
   {
    "id": "illinois.plaza41.14166863076",
@@ -3298,7 +3350,8 @@
    "kind": "gantry",
    "price": "illinois.42",
    "osm": 5209121984,
-   "plaza": "42"
+   "plaza": "42",
+   "radius": 10
   },
   {
    "id": "illinois.plaza42.5209121985",
@@ -3313,7 +3366,8 @@
    "kind": "gantry",
    "price": "illinois.42",
    "osm": 5209121985,
-   "plaza": "42"
+   "plaza": "42",
+   "radius": 10
   },
   {
    "id": "illinois.plaza42.5209121986",
@@ -3328,7 +3382,8 @@
    "kind": "gantry",
    "price": "illinois.42",
    "osm": 5209121986,
-   "plaza": "42"
+   "plaza": "42",
+   "radius": 10
   },
   {
    "id": "illinois.plaza43.348229511",
@@ -3343,7 +3398,8 @@
    "kind": "gantry",
    "price": "illinois.43",
    "osm": 348229511,
-   "plaza": "43"
+   "plaza": "43",
+   "radius": 10
   },
   {
    "id": "illinois.plaza43.348437833",
@@ -3358,7 +3414,8 @@
    "kind": "gantry",
    "price": "illinois.43",
    "osm": 348437833,
-   "plaza": "43"
+   "plaza": "43",
+   "radius": 10
   },
   {
    "id": "illinois.plaza45.348437966",
@@ -3373,7 +3430,8 @@
    "kind": "gantry",
    "price": "illinois.45",
    "osm": 348437966,
-   "plaza": "45"
+   "plaza": "45",
+   "radius": 10
   },
   {
    "id": "illinois.plaza45.3681608242",
@@ -3388,7 +3446,8 @@
    "kind": "gantry",
    "price": "illinois.45",
    "osm": 3681608242,
-   "plaza": "45"
+   "plaza": "45",
+   "radius": 10
   },
   {
    "id": "illinois.plaza47.1899021685",
@@ -3403,7 +3462,8 @@
    "kind": "gantry",
    "price": "illinois.47",
    "osm": 1899021685,
-   "plaza": "47"
+   "plaza": "47",
+   "radius": 10
   },
   {
    "id": "illinois.plaza47.6565329088",
@@ -3418,7 +3478,8 @@
    "kind": "gantry",
    "price": "illinois.47",
    "osm": 6565329088,
-   "plaza": "47"
+   "plaza": "47",
+   "radius": 10
   },
   {
    "id": "illinois.plaza47.6565329091",
@@ -3433,7 +3494,8 @@
    "kind": "gantry",
    "price": "illinois.47",
    "osm": 6565329091,
-   "plaza": "47"
+   "plaza": "47",
+   "radius": 10
   },
   {
    "id": "illinois.plaza47.768966987",
@@ -3448,7 +3510,8 @@
    "kind": "gantry",
    "price": "illinois.47",
    "osm": 768966987,
-   "plaza": "47"
+   "plaza": "47",
+   "radius": 10
   },
   {
    "id": "illinois.plaza5.3813292617",
@@ -3479,6 +3542,22 @@
    "price": "illinois.5",
    "osm": 3813292618,
    "plaza": "5"
+  },
+  {
+   "id": "illinois.plaza5.way72851227",
+   "agency": "illinois",
+   "group": "illinois.plaza5",
+   "name": "Belvidere Toll Plaza",
+   "road": "Jane Addams Memorial Tollway",
+   "lat": 42.233359,
+   "lon": -88.853098,
+   "bearing": 89.6,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "illinois.5",
+   "osm": null,
+   "plaza": "5",
+   "note": "Other direction of the same plaza; OSM way 72851227 (no gantry node mapped there)."
   },
   {
    "id": "illinois.plaza51.29053611",
@@ -3553,7 +3632,8 @@
    "kind": "gantry",
    "price": "illinois.53",
    "osm": 237613978,
-   "plaza": "53"
+   "plaza": "53",
+   "radius": 10
   },
   {
    "id": "illinois.plaza54.1892892266",
@@ -3568,7 +3648,8 @@
    "kind": "gantry",
    "price": "illinois.54",
    "osm": 1892892266,
-   "plaza": "54"
+   "plaza": "54",
+   "radius": 10
   },
   {
    "id": "illinois.plaza54.9023124802",
@@ -3583,7 +3664,8 @@
    "kind": "gantry",
    "price": "illinois.54",
    "osm": 9023124802,
-   "plaza": "54"
+   "plaza": "54",
+   "radius": 10
   },
   {
    "id": "illinois.plaza55.237616773",
@@ -3598,7 +3680,8 @@
    "kind": "gantry",
    "price": "illinois.55",
    "osm": 237616773,
-   "plaza": "55"
+   "plaza": "55",
+   "radius": 10
   },
   {
    "id": "illinois.plaza56.237612304",
@@ -3613,7 +3696,8 @@
    "kind": "gantry",
    "price": "illinois.56",
    "osm": 237612304,
-   "plaza": "56"
+   "plaza": "56",
+   "radius": 10
   },
   {
    "id": "illinois.plaza56.237946646",
@@ -3628,7 +3712,8 @@
    "kind": "gantry",
    "price": "illinois.56",
    "osm": 237946646,
-   "plaza": "56"
+   "plaza": "56",
+   "radius": 10
   },
   {
    "id": "illinois.plaza57.1892892025",
@@ -3643,7 +3728,8 @@
    "kind": "gantry",
    "price": "illinois.57",
    "osm": 1892892025,
-   "plaza": "57"
+   "plaza": "57",
+   "radius": 10
   },
   {
    "id": "illinois.plaza57.1892892028",
@@ -3658,7 +3744,8 @@
    "kind": "gantry",
    "price": "illinois.57",
    "osm": 1892892028,
-   "plaza": "57"
+   "plaza": "57",
+   "radius": 10
   },
   {
    "id": "illinois.plaza59.1450154999",
@@ -3673,7 +3760,8 @@
    "kind": "gantry",
    "price": "illinois.59",
    "osm": 1450154999,
-   "plaza": "59"
+   "plaza": "59",
+   "radius": 10
   },
   {
    "id": "illinois.plaza59.1450159609",
@@ -3688,7 +3776,8 @@
    "kind": "gantry",
    "price": "illinois.59",
    "osm": 1450159609,
-   "plaza": "59"
+   "plaza": "59",
+   "radius": 10
   },
   {
    "id": "illinois.plaza59.1450165588",
@@ -3703,7 +3792,8 @@
    "kind": "gantry",
    "price": "illinois.59",
    "osm": 1450165588,
-   "plaza": "59"
+   "plaza": "59",
+   "radius": 10
   },
   {
    "id": "illinois.plaza59.1450207479",
@@ -3718,7 +3808,8 @@
    "kind": "gantry",
    "price": "illinois.59",
    "osm": 1450207479,
-   "plaza": "59"
+   "plaza": "59",
+   "radius": 10
   },
   {
    "id": "illinois.plaza5A.3067510933",
@@ -3733,7 +3824,8 @@
    "kind": "gantry",
    "price": "illinois.5A",
    "osm": 3067510933,
-   "plaza": "5A"
+   "plaza": "5A",
+   "radius": 10
   },
   {
    "id": "illinois.plaza5A.8843014593",
@@ -3748,7 +3840,8 @@
    "kind": "gantry",
    "price": "illinois.5A",
    "osm": 8843014593,
-   "plaza": "5A"
+   "plaza": "5A",
+   "radius": 10
   },
   {
    "id": "illinois.plaza60.3805588382",
@@ -3853,7 +3946,8 @@
    "kind": "gantry",
    "price": "illinois.63",
    "osm": 3805588384,
-   "plaza": "63"
+   "plaza": "63",
+   "radius": 10
   },
   {
    "id": "illinois.plaza63.3805588385",
@@ -3868,7 +3962,8 @@
    "kind": "gantry",
    "price": "illinois.63",
    "osm": 3805588385,
-   "plaza": "63"
+   "plaza": "63",
+   "radius": 10
   },
   {
    "id": "illinois.plaza64.461515823",
@@ -3883,7 +3978,8 @@
    "kind": "gantry",
    "price": "illinois.64",
    "osm": 461515823,
-   "plaza": "64"
+   "plaza": "64",
+   "radius": 10
   },
   {
    "id": "illinois.plaza64.461515824",
@@ -3898,7 +3994,8 @@
    "kind": "gantry",
    "price": "illinois.64",
    "osm": 461515824,
-   "plaza": "64"
+   "plaza": "64",
+   "radius": 10
   },
   {
    "id": "illinois.plaza64A.11073539304",
@@ -3913,7 +4010,8 @@
    "kind": "gantry",
    "price": "illinois.64A",
    "osm": 11073539304,
-   "plaza": "64A"
+   "plaza": "64A",
+   "radius": 10
   },
   {
    "id": "illinois.plaza64A.11073562505",
@@ -3928,7 +4026,8 @@
    "kind": "gantry",
    "price": "illinois.64A",
    "osm": 11073562505,
-   "plaza": "64A"
+   "plaza": "64A",
+   "radius": 10
   },
   {
    "id": "illinois.plaza65.1892892482",
@@ -3943,7 +4042,8 @@
    "kind": "gantry",
    "price": "illinois.65",
    "osm": 1892892482,
-   "plaza": "65"
+   "plaza": "65",
+   "radius": 10
   },
   {
    "id": "illinois.plaza65.234201782",
@@ -3958,7 +4058,8 @@
    "kind": "gantry",
    "price": "illinois.65",
    "osm": 234201782,
-   "plaza": "65"
+   "plaza": "65",
+   "radius": 10
   },
   {
    "id": "illinois.plaza66.461515487",
@@ -4003,7 +4104,8 @@
    "kind": "gantry",
    "price": "illinois.67",
    "osm": 1892892586,
-   "plaza": "67"
+   "plaza": "67",
+   "radius": 10
   },
   {
    "id": "illinois.plaza67.1892892603",
@@ -4018,7 +4120,8 @@
    "kind": "gantry",
    "price": "illinois.67",
    "osm": 1892892603,
-   "plaza": "67"
+   "plaza": "67",
+   "radius": 10
   },
   {
    "id": "illinois.plaza69.235358974",
@@ -4111,6 +4214,22 @@
    "plaza": "7"
   },
   {
+   "id": "illinois.plaza7.way89908528",
+   "agency": "illinois",
+   "group": "illinois.plaza7",
+   "name": "Marengo Toll Plaza",
+   "road": "Jane Addams Memorial Tollway",
+   "lat": 42.167982,
+   "lon": -88.589947,
+   "bearing": 294.0,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "illinois.7",
+   "osm": null,
+   "plaza": "7",
+   "note": "Other direction of the same plaza; OSM way 89908528 (no gantry node mapped there)."
+  },
+  {
    "id": "illinois.plaza73.276557240",
    "agency": "illinois",
    "group": "illinois.plaza73",
@@ -4183,7 +4302,8 @@
    "kind": "gantry",
    "price": "illinois.75",
    "osm": 237602615,
-   "plaza": "75"
+   "plaza": "75",
+   "radius": 10
   },
   {
    "id": "illinois.plaza75.864678579",
@@ -4198,7 +4318,8 @@
    "kind": "gantry",
    "price": "illinois.75",
    "osm": 864678579,
-   "plaza": "75"
+   "plaza": "75",
+   "radius": 10
   },
   {
    "id": "illinois.plaza77.237610864",
@@ -4213,7 +4334,8 @@
    "kind": "gantry",
    "price": "illinois.77",
    "osm": 237610864,
-   "plaza": "77"
+   "plaza": "77",
+   "radius": 10
   },
   {
    "id": "illinois.plaza77.864688480",
@@ -4228,7 +4350,8 @@
    "kind": "gantry",
    "price": "illinois.77",
    "osm": 864688480,
-   "plaza": "77"
+   "plaza": "77",
+   "radius": 10
   },
   {
    "id": "illinois.plaza79.237608059",
@@ -4243,7 +4366,8 @@
    "kind": "gantry",
    "price": "illinois.79",
    "osm": 237608059,
-   "plaza": "79"
+   "plaza": "79",
+   "radius": 10
   },
   {
    "id": "illinois.plaza79.281145486",
@@ -4258,7 +4382,8 @@
    "kind": "gantry",
    "price": "illinois.79",
    "osm": 281145486,
-   "plaza": "79"
+   "plaza": "79",
+   "radius": 10
   },
   {
    "id": "illinois.plaza8.14138232731",
@@ -4273,7 +4398,8 @@
    "kind": "gantry",
    "price": "illinois.8",
    "osm": 14138232731,
-   "plaza": "8"
+   "plaza": "8",
+   "radius": 10
   },
   {
    "id": "illinois.plaza8.235067903",
@@ -4288,7 +4414,8 @@
    "kind": "gantry",
    "price": "illinois.8",
    "osm": 235067903,
-   "plaza": "8"
+   "plaza": "8",
+   "radius": 10
   },
   {
    "id": "illinois.plaza81.237606807",
@@ -4333,7 +4460,8 @@
    "kind": "gantry",
    "price": "illinois.83",
    "osm": 237603748,
-   "plaza": "83"
+   "plaza": "83",
+   "radius": 10
   },
   {
    "id": "illinois.plaza83.237607577",
@@ -4348,7 +4476,8 @@
    "kind": "gantry",
    "price": "illinois.83",
    "osm": 237607577,
-   "plaza": "83"
+   "plaza": "83",
+   "radius": 10
   },
   {
    "id": "illinois.plaza85.237603121",
@@ -4363,7 +4492,8 @@
    "kind": "gantry",
    "price": "illinois.85",
    "osm": 237603121,
-   "plaza": "85"
+   "plaza": "85",
+   "radius": 10
   },
   {
    "id": "illinois.plaza85.237607070",
@@ -4378,7 +4508,8 @@
    "kind": "gantry",
    "price": "illinois.85",
    "osm": 237607070,
-   "plaza": "85"
+   "plaza": "85",
+   "radius": 10
   },
   {
    "id": "illinois.plaza87.237603077",
@@ -4393,7 +4524,8 @@
    "kind": "gantry",
    "price": "illinois.87",
    "osm": 237603077,
-   "plaza": "87"
+   "plaza": "87",
+   "radius": 10
   },
   {
    "id": "illinois.plaza87.237603088",
@@ -4408,7 +4540,8 @@
    "kind": "gantry",
    "price": "illinois.87",
    "osm": 237603088,
-   "plaza": "87"
+   "plaza": "87",
+   "radius": 10
   },
   {
    "id": "illinois.plaza89.374093556",
@@ -4543,7 +4676,8 @@
    "kind": "gantry",
    "price": "illinois.90",
    "osm": 3766452206,
-   "plaza": "90"
+   "plaza": "90",
+   "radius": 10
   },
   {
    "id": "illinois.plaza90.3766452210",
@@ -4558,7 +4692,8 @@
    "kind": "gantry",
    "price": "illinois.90",
    "osm": 3766452210,
-   "plaza": "90"
+   "plaza": "90",
+   "radius": 10
   },
   {
    "id": "illinois.plaza93.3802901537",
@@ -4573,7 +4708,8 @@
    "kind": "gantry",
    "price": "illinois.93",
    "osm": 3802901537,
-   "plaza": "93"
+   "plaza": "93",
+   "radius": 10
   },
   {
    "id": "illinois.plaza93.3802901538",
@@ -4588,7 +4724,8 @@
    "kind": "gantry",
    "price": "illinois.93",
    "osm": 3802901538,
-   "plaza": "93"
+   "plaza": "93",
+   "radius": 10
   },
   {
    "id": "illinois.plaza95.3802901480",
@@ -4603,7 +4740,8 @@
    "kind": "gantry",
    "price": "illinois.95",
    "osm": 3802901480,
-   "plaza": "95"
+   "plaza": "95",
+   "radius": 10
   },
   {
    "id": "illinois.plaza95.3802901481",
@@ -4618,7 +4756,8 @@
    "kind": "gantry",
    "price": "illinois.95",
    "osm": 3802901481,
-   "plaza": "95"
+   "plaza": "95",
+   "radius": 10
   },
   {
    "id": "illinois.plaza97.3802901539",
@@ -4633,7 +4772,8 @@
    "kind": "gantry",
    "price": "illinois.97",
    "osm": 3802901539,
-   "plaza": "97"
+   "plaza": "97",
+   "radius": 10
   },
   {
    "id": "illinois.plaza97.3802901540",
@@ -4648,7 +4788,8 @@
    "kind": "gantry",
    "price": "illinois.97",
    "osm": 3802901540,
-   "plaza": "97"
+   "plaza": "97",
+   "radius": 10
   },
   {
    "id": "illinois.plaza99.374055366",

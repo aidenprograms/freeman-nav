@@ -18,6 +18,16 @@ final class AppModel {
     let voicePack = VoicePackStore()
     let transit = TransitStore()
     let stories = StoryStore()
+    let tolls = TollStore()
+    /// Cost of each route on the card (drive only), parallel to `routes`.
+    private(set) var routeCosts: [RouteCost?] = []
+    /// Out and back, each priced on its own route; nil until asked for.
+    private(set) var roundTrip: RouteCost?
+    private(set) var loadingRoundTrip = false
+    /// The cost estimated when the trip started (shown on arrival and saved to the history).
+    private(set) var tripCost: RouteCost?
+    /// The toll list sheet (tapping a route's cost).
+    var tollListCost: RouteCost?
     /// Trip Journal sheet (after a trip with stories).
     var showJournal = false
     /// Stories on the current train ride of a transit trip.
@@ -88,6 +98,7 @@ final class AppModel {
         }
         #endif
         roads.load()
+        Task { await tolls.refreshIfDue() }
         if roads.base == nil { await roads.downloadBase() }
     }
 
@@ -99,6 +110,7 @@ final class AppModel {
         routes = []
         fastestRoutes = nil; avoidingRoutes = nil; walkingRoutes = nil
         tollAdvice = .unknown
+        roundTrip = nil
         transit.clear()
         avoidTolls = avoidTollsByDefault
         lookAroundScene = nil
@@ -154,6 +166,32 @@ final class AppModel {
             }
         }
         selectedRouteIndex = 0
+        refreshCosts()
+    }
+
+    /// Prices every driving route on the card (tolls + gas). Walking, transit and rides show no toll prices.
+    func refreshCosts() {
+        guard travelMode == .drive else { routeCosts = []; return }
+        let now = Date()
+        routeCosts = routes.map { tolls.cost(for: $0, departure: now) }
+        roundTrip = nil
+    }
+
+    /// Prices the way back on its own route (some tolls charge one direction only), then adds it to the way out.
+    func loadRoundTrip() async {
+        guard let destination, let out = selectedRoute, let outCost = routeCosts.indices.contains(selectedRouteIndex) ? routeCosts[selectedRouteIndex] : nil,
+              let here = (carLocation ?? location.lastLocation)?.coordinate else { return }
+        loadingRoundTrip = true
+        defer { loadingRoundTrip = false }
+        let home = MKMapItem(placemark: MKPlacemark(coordinate: here))
+        let start = MKMapItem(placemark: MKPlacemark(coordinate: destination.placemark.coordinate))
+        guard let back = try? await RouteService.routes(from: start.placemark.coordinate, to: home, avoidTolls: avoidTolls).first,
+              let backCost = tolls.cost(for: back, departure: Date().addingTimeInterval(out.expectedTravelTime)) else {
+            errorMessage = "Couldn't get the way back for a round-trip price."
+            return
+        }
+        roundTrip = RouteCost(trip: TripCost.roundTrip(outCost.trip, backCost.trip), highTolls: nil,
+                              seconds: out.expectedTravelTime + back.expectedTravelTime)
     }
 
     /// Quickest time for a mode, for the mode picker. nil while loading or if there is no route.
@@ -193,6 +231,12 @@ final class AppModel {
                                   roads: walking ? nil : roads.source, share: share,
                                   walking: walking, avoidTolls: !walking && avoidTolls)
         s.speedChimeEnabled = speedChimeEnabled
+        tripCost = walking ? nil : (routeCosts.indices.contains(selectedRouteIndex) ? routeCosts[selectedRouteIndex] : nil)
+        if !walking {
+            let store = tolls
+            s.tollEstimate = { route in store.tolls(for: route)?.estimate }
+            s.startingTolls = tripCost?.trip.tolls
+        }
         session = s
         phase = .navigating
         location.beginNavigation(walking: walking)
@@ -211,7 +255,20 @@ final class AppModel {
         }
     }
 
+    /// The trip's cost as driven: tolls recounted after any reroute, plus the gas estimated at the start.
+    func finalCost(_ s: NavigationSession) -> RouteCost? {
+        guard !s.walking, let start = tripCost else { return nil }
+        var c = start
+        if let t = s.tolls { c.trip.tolls = t }
+        c.highTolls = nil
+        return c
+    }
+
     func endNavigation() {
+        if let s = session, s.hasArrived, let c = finalCost(s) {
+            tolls.record(destination: s.destinationName, cost: c)
+        }
+        tripCost = nil
         let hadStories = session?.stories != nil
         session?.stop(lastLocation: location.lastLocation)
         if hadStories, !stories.journal.isEmpty, stories.journal.first.map({ Date().timeIntervalSince($0.date) < 60 }) == true {

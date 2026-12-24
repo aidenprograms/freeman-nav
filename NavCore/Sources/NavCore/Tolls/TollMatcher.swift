@@ -44,8 +44,9 @@ public struct TollMatcher: Sendable {
                     for i in grid[Int64(la) * 100_000 + Int64(lo)] ?? [] {
                         let p = data.points[i]
                         let proj = Geo.project(p.coordinate, ontoSegment: a, b)
-                        guard proj.distance <= radius,
-                              abs(Geo.angleDiff(from: segBearing, to: p.bearing)) <= p.tolerance else { continue }
+                        guard proj.distance <= (p.radius ?? radius),
+                              abs(Geo.angleDiff(from: segBearing, to: p.bearing)) <= p.tolerance
+                                || (p.bothWays == true && abs(Geo.angleDiff(from: segBearing, to: p.bearing + 180)) <= p.tolerance) else { continue }
                         hits.append((i, route.cumulative[s] + Geo.distance(a, proj.point)))
                     }
                     lo += 1

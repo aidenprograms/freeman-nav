@@ -100,7 +100,7 @@ def illinois(rates_2026, rates_2027):
         by = {}
         for t in json.load(open(path))["tollways"]:
             for pl in t["plazas"]:
-                by.setdefault(pl["number"], []).append((t["name"], pl["name"], pl["autoRates"]))
+                by.setdefault(pl["number"], []).append((t["name"], pl["name"], pl["autoRates"], pl["isRamp"]))
         return by
     y26, y27 = table(rates_2026), table(rates_2027)
 
@@ -130,7 +130,18 @@ def illinois(rates_2026, rates_2027):
         names = {v[1] for v in (y27.get(num) or y26.get(num))}
         tollway = (y27.get(num) or y26.get(num))[0][0]
         name = names.pop() if len(names) == 1 else t.get("name") or f"Plaza {num}"
-        points.append(node_point(p, "illinois", f"plaza{num}", name, tollway, price=key, tolerance=45, plaza=num))
+        ramp = all(v[3] for v in (y27.get(num) or y26.get(num)))
+        # A ramp booth counts only when the route is on the ramp: mainline traffic often passes 15-25 m away.
+        extra = {"radius": 10} if ramp else {}
+        points.append(node_point(p, "illinois", f"plaza{num}", name, tollway, price=key, tolerance=45, plaza=num, **extra))
+    # OpenStreetMap maps these two mainline plazas on one carriageway only, but the Tollway charges both directions
+    # there. Each added point sits on the other carriageway's OSM way, level with the mapped gantries.
+    for num, lat, lon, bearing, way in [("5", 42.233359, -88.853098, 89.6, 72851227), ("7", 42.167982, -88.589947, 294.0, 89908528)]:
+        name = {v[1] for v in y27[num]}.pop()
+        points.append({"id": f"illinois.plaza{num}.way{way}", "agency": "illinois", "group": f"illinois.plaza{num}", "name": name,
+                       "road": "Jane Addams Memorial Tollway", "lat": lat, "lon": lon, "bearing": bearing, "tolerance": 45,
+                       "kind": "gantry", "price": f"illinois.{num}", "osm": None, "plaza": num,
+                       "note": f"Other direction of the same plaza; OSM way {way} (no gantry node mapped there)."})
     write("illinois", {
         "agency": {"id": "illinois", "name": "Illinois Tollway", "timeZone": "America/Chicago", "checked": CHECKED, "status": "verified",
                    "sources": ["https://agency.illinoistollway.com/toll-rates",
@@ -267,11 +278,16 @@ def maine():
             name = f"{barriers[code][2]} toll"
         else:
             j = min(junctions, key=lambda j: km(j[1], j[2], p["lat"], p["lon"]))
-            if km(j[1], j[2], p["lat"], p["lon"]) > 1.0 or p["ways"][0]["highway"] != "motorway_link":
+            # 1.5 km: exit 44's gantries sit on the I-295 connector about 1.1 km from the junction node.
+            w = p["ways"][0]
+            off_mainline = w["highway"] == "motorway_link" or "I 95" not in (w.get("ref") or "")
+            if km(j[1], j[2], p["lat"], p["lon"]) > 1.5 or not off_mainline:
                 continue
-            code, name = j[0], f"Exit {j[0]} toll"
+            code = "44" if j[0] in ("44", "45") and (w.get("ref") or "").startswith("I 295") else j[0]   # the I-295 connector in Scarborough is exit 44
+            name = f"Exit {code} toll"
+        ramp = {} if code in barriers else {"radius": 10}   # exit booths are on ramps beside the mainline
         points.append(node_point(p, "maine", f"exit{code}", name, "I-95 Maine Turnpike", kind="ticket", price=None,
-                                 tolerance=45, system="maine", code=code))
+                                 tolerance=45, system="maine", code=code, **ramp))
     write("maine", {
         "agency": {"id": "maine", "name": "Maine Turnpike", "timeZone": "America/New_York", "checked": CHECKED, "status": "partial",
                    "sources": ["https://maineturnpike.com/Traveler-Services/Tolls",

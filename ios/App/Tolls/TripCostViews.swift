@@ -1,0 +1,297 @@
+import MapKit
+import NavCore
+import SwiftUI
+
+/// The cost line under a driving route: total, tolls and gas apart, and how it compares with the fastest route.
+/// Tapping it lists each toll with its price and agency.
+struct RouteCostLine: View {
+    let cost: RouteCost
+    /// "Saves $4.10, 12 min slower", against the fastest route; nil on the fastest route itself.
+    let comparison: String?
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Button { model.tollListCost = cost } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(cost.line)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(cost.trip.isFloor ? Color.orange : Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let comparison {
+                    Text(comparison).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows each toll, its price and its agency")
+    }
+}
+
+/// Each toll on the route: name, agency and price, plus what isn't included and any old prices.
+struct TollListSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let cost: RouteCost
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    if cost.trip.tolls.items.isEmpty {
+                        Text(cost.trip.tolls.status == .unknown
+                             ? "Apple Maps says this route has tolls, but Freeman Nav has no price for them."
+                             : "No tolls on this route.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(Array(cost.trip.tolls.items.enumerated()), id: \.offset) { _, item in
+                        LabeledContent {
+                            Text(item.price.map(TripCost.money) ?? "Price unknown")
+                                .foregroundStyle(item.price == nil ? Color.orange : Color.primary)
+                                .monospacedDigit()
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name)
+                                Text(item.agencyName).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } header: { Text("Tolls") } footer: {
+                    Text(paymentNote).fixedSize(horizontal: false, vertical: true)
+                }
+                if !cost.trip.tolls.notIncluded.isEmpty {
+                    Section("Not included") {
+                        ForEach(cost.trip.tolls.notIncluded, id: \.self) { Text($0) }
+                    }
+                }
+                let agencies = model.tolls.agencyNotes(Set(cost.trip.tolls.items.map(\.agency)))
+                if !agencies.isEmpty {
+                    Section("Sources") {
+                        ForEach(agencies, id: \.id) { a in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(a.name).font(.subheadline.weight(.semibold))
+                                Text(cost.trip.tolls.stale.contains(a.id) ? "Prices may have changed. Last checked \(a.checked)." : "Prices checked \(a.checked).")
+                                    .font(.footnote)
+                                    .foregroundStyle(cost.trip.tolls.stale.contains(a.id) ? Color.orange : Color.secondary)
+                                if model.tolls.payment == TollPayment.none, let fee = a.noTransponder {
+                                    Text(fee).font(.footnote).foregroundStyle(.secondary)
+                                }
+                                ForEach(a.sources, id: \.self) { s in
+                                    if let url = URL(string: s) { Link(url.host() ?? s, destination: url).font(.footnote) }
+                                }
+                            }
+                        }
+                    }
+                }
+                if let e = cost.trip.energy {
+                    Section(cost.trip.energyWord == "gas" ? "Gas" : "Charging") {
+                        LabeledContent("Estimated", value: TripCost.money(e))
+                    }
+                }
+            }
+            .navigationTitle("Trip cost")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+
+    private var paymentNote: String {
+        guard let p = model.tolls.payment else {
+            return "You haven't chosen how you pay tolls, so the card shows the lowest and highest price. Choose in Settings → Trip cost."
+        }
+        if p == .none { return "Priced at the pay-by-plate rate. Invoice and mailing fees are extra; see each agency below." }
+        return "Priced for \(p.label). Normal 2-axle car."
+    }
+}
+
+/// The trip cost block on the route card: the one-time payment question, "Add gas", the round trip, and reminders.
+struct TripCostPanel: View {
+    @Environment(AppModel.self) private var model
+    @State private var askPayment = false
+    @State private var showCar = false
+
+    var body: some View {
+        let store = model.tolls
+        let selected = model.routeCosts.indices.contains(model.selectedRouteIndex) ? model.routeCosts[model.selectedRouteIndex] : nil
+        VStack(alignment: .leading, spacing: Theme.Space.xs) {
+            HStack(spacing: Theme.Space.s) {
+                if !store.vehicle.isComplete {
+                    Button { showCar = true } label: { Label("Add gas", systemImage: "fuelpump") }
+                        .buttonStyle(.bordered).controlSize(.small)
+                }
+                if selected != nil {
+                    if let r = model.roundTrip {
+                        Text("Round trip: \(r.trip.headline)")
+                            .font(.footnote.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Button { Task { await model.loadRoundTrip() } } label: {
+                            if model.loadingRoundTrip { ProgressView().controlSize(.small) } else { Label("Round trip", systemImage: "arrow.triangle.2.circlepath") }
+                        }
+                        .buttonStyle(.bordered).controlSize(.small)
+                        .disabled(model.loadingRoundTrip)
+                    }
+                }
+            }
+            if store.vehicle.isComplete, store.vehicle.priceIsOld(now: Date()) {
+                Button { showCar = true } label: {
+                    Label("Gas price set \(store.vehicle.priceSet.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "a while ago"). Update it?",
+                          systemImage: "clock.arrow.circlepath")
+                        .font(.footnote)
+                }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
+            }
+            if let stale = selected?.trip.tolls.stale, !stale.isEmpty {
+                Label("Prices may have changed", systemImage: "exclamationmark.circle")
+                    .font(.footnote).foregroundStyle(.orange)
+            }
+        }
+        .onAppear { maybeAsk(selected) }
+        .onChange(of: model.routeCosts) { _, _ in maybeAsk(model.routeCosts.first ?? nil) }
+        .confirmationDialog("How do you pay tolls?", isPresented: $askPayment, titleVisibility: .visible) {
+            ForEach(TollPayment.allCases, id: \.self) { p in
+                Button(p.label) { store.payment = p; model.refreshCosts() }
+            }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("Discounts depend on which state issued your tag. You can change this in Settings → Trip cost.")
+        }
+        .sheet(isPresented: $showCar) {
+            NavigationStack { CarSettingsForm().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showCar = false; model.refreshCosts() } } } }
+        }
+    }
+
+    /// Ask once, on the first route with tolls.
+    private func maybeAsk(_ cost: RouteCost?) {
+        guard model.tolls.payment == nil, !model.tolls.askedPayment, let c = cost, c.trip.tolls.status != .none else { return }
+        model.tolls.askedPayment = true
+        askPayment = true
+    }
+}
+
+/// Settings → Trip cost.
+struct TripCostSettingsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var store = model.tolls
+        Form {
+            Section {
+                Picker("Toll payment", selection: $store.payment) {
+                    Text("Not chosen").tag(TollPayment?.none)
+                    ForEach(TollPayment.allCases, id: \.self) { Text($0.label).tag(TollPayment?.some($0)) }
+                }
+            } header: { Text("Tolls") } footer: {
+                Text("E-ZPass discounts often depend on which state issued the tag. With no transponder, tolls are priced at the pay-by-plate rate; invoice fees are extra. Until you choose, routes show the lowest and highest price.")
+            }
+            CarSettingsSections()
+            Section {
+                if store.history.isEmpty {
+                    Text("No trips yet.").foregroundStyle(.secondary)
+                }
+                ForEach(store.history.prefix(50)) { r in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(r.destination).font(.subheadline.weight(.semibold))
+                        Text(r.total).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                        Text(r.date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if !store.history.isEmpty {
+                    Button("Clear cost history", role: .destructive) { store.clearHistory() }
+                }
+            } header: { Text("Cost history") } footer: {
+                Text("Estimates only, kept on this iPhone. Your route and location are never sent anywhere.")
+            }
+            if let d = store.data {
+                Section {
+                    ForEach(d.agencies, id: \.id) { a in
+                        LabeledContent(a.name) {
+                            Text(a.status == "unknown" ? "Price unknown" : "Checked \(a.checked)")
+                                .foregroundStyle(a.status == "unknown" || d.stale(at: Date()).contains(a.id) ? Color.orange : Color.secondary)
+                        }
+                    }
+                } header: { Text("Toll prices") } footer: {
+                    Text("From each agency's official rate pages; toll locations © OpenStreetMap contributors (ODbL). New price files are checked at most once a week.\(store.lastProblem.map { " \($0)" } ?? "")")
+                }
+            }
+        }
+        .navigationTitle("Trip cost")
+        .onDisappear { model.refreshCosts() }
+    }
+}
+
+/// The car form on its own (from "Add gas" on the route card).
+struct CarSettingsForm: View {
+    var body: some View {
+        Form { CarSettingsSections() }.navigationTitle("Your car")
+    }
+}
+
+struct CarSettingsSections: View {
+    @Environment(AppModel.self) private var model
+    @State private var splitMPG = false
+
+    var body: some View {
+        @Bindable var store = model.tolls
+        Section {
+            Picker("Car", selection: $store.vehicle.kind) {
+                Text("Gas").tag(VehicleCost.Kind.gas)
+                Text("Electric").tag(VehicleCost.Kind.electric)
+            }
+            .pickerStyle(.segmented)
+            if store.vehicle.kind == .gas {
+                Toggle("City and highway MPG", isOn: $splitMPG)
+                if splitMPG {
+                    NumberField(title: "City MPG", value: $store.vehicle.mpgCity)
+                    NumberField(title: "Highway MPG", value: $store.vehicle.mpgHighway)
+                } else {
+                    NumberField(title: "MPG", value: $store.vehicle.mpg)
+                }
+                NumberField(title: "Gas price per gallon", value: $store.vehicle.pricePerGallon, money: true)
+                    .onChange(of: store.vehicle.pricePerGallon) { _, _ in store.vehicle.priceSet = Date() }
+            } else {
+                NumberField(title: "Miles per kWh", value: $store.vehicle.milesPerKWh)
+                NumberField(title: "Price per kWh", value: $store.vehicle.pricePerKWh, money: true)
+                    .onChange(of: store.vehicle.pricePerKWh) { _, _ in store.vehicle.priceSet = Date() }
+            }
+            if let d = store.vehicle.priceSet {
+                LabeledContent("Price updated", value: d.formatted(date: .abbreviated, time: .omitted))
+            }
+        } header: { Text("Gas") } footer: {
+            Text("Cost = distance ÷ MPG × price. With city and highway MPG, the split follows the route's average speed. Saved on this iPhone.")
+        }
+        .onAppear { splitMPG = store.vehicle.mpgCity != nil || store.vehicle.mpgHighway != nil }
+        .onChange(of: splitMPG) { _, on in
+            if on { store.vehicle.mpg = nil } else { store.vehicle.mpgCity = nil; store.vehicle.mpgHighway = nil }
+        }
+    }
+}
+
+private struct NumberField: View {
+    let title: String
+    @Binding var value: Double?
+    var money = false
+    @State private var text = ""
+
+    var body: some View {
+        LabeledContent(title) {
+            TextField(money ? "$0.00" : "0", text: $text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 120)
+                .onAppear { text = value.map { money ? String(format: "%.2f", $0) : String(format: "%g", $0) } ?? "" }
+                .onChange(of: text) { _, t in
+                    let v = Double(t.replacingOccurrences(of: "$", with: "").replacingOccurrences(of: ",", with: "."))
+                    value = v.flatMap { $0 > 0 && $0 < 1_000 ? $0 : nil }
+                }
+        }
+    }
+}
+
+/// For `.sheet(item:)`.
+struct IdentifiedCost: Identifiable {
+    let cost: RouteCost
+    var id: String { cost.line + String(cost.seconds) }
+}

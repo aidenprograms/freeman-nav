@@ -77,6 +77,8 @@ def build():
                 fail(f"{p['id']}: no system {p['system']}")
             if not (-90 <= p["lat"] <= 90 and -180 <= p["lon"] <= 180 and 0 <= p["bearing"] < 360.01 and 0 < p["tolerance"] <= 180):
                 fail(f"{p['id']}: bad location or direction")
+            if p["price"] is None and p["kind"] == "gantry":
+                p = p | {"bothWays": True}   # unknown price, unconfirmed direction: count it either way
             out["points"].append({k: v for k, v in p.items() if k != "osm"} | {"osm": p["osm"]})
     old = os.path.join(DIST, "tolls.json")
     if os.path.exists(old):

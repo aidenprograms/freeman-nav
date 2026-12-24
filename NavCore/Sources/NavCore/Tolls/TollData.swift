@@ -90,6 +90,12 @@ public struct TollPoint: Codable, Sendable, Equatable {
     public var price: String?
     public var system: String?
     public var code: String?
+    /// How close the route must pass, meters (nil = the matcher's default, 25 m). Ramp booths use less, because
+    /// mainline traffic often passes them 15-25 m away.
+    public var radius: Double?
+    /// Counted in either direction. Set for tolls with no official price, where the charged direction isn't
+    /// confirmed either: better "At least $X" than a total that may be missing a toll.
+    public var bothWays: Bool?
 
     public var coordinate: Coordinate { Coordinate(lat: lat, lon: lon) }
 }

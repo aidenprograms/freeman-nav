@@ -36,7 +36,10 @@ public struct TollEstimate: Sendable, Equatable {
     /// True when our match and MapKit disagree (logged by the app).
     public var mapKitDisagrees: Bool
 
-    public var knownTotal: Double { items.compactMap(\.price).reduce(0, +) }
+    /// Money to the cent (sums of cents drift in floating point: 5.799999 must be 5.80).
+    public static func cents(_ v: Double) -> Double { (v * 100).rounded() / 100 }
+
+    public var knownTotal: Double { TollEstimate.cents(items.compactMap(\.price).reduce(0, +)) }
 
     /// "$3.40", "At least $3.40", "Has tolls, price unknown", "About $3.40", "No tolls".
     public var label: String {
@@ -109,7 +112,8 @@ public struct TollEstimator: Sendable {
             var price: Double?
             if o.entry != o.last, let e = entry.code, let x = exit.code,
                let per = period(data.systems[sys], at: when(o.entry.distanceAlong), agency: entry.agency) {
-                price = per.matrix?[e]?[x]?.rates.price(payment)
+                // A pair of exits costs the same in either direction (Maine Turnpike), so the table lists each pair once.
+                price = (per.matrix?[e]?[x] ?? per.matrix?[x]?[e])?.rates.price(payment)
             }
             let name = o.entry == o.last ? entry.name : "\(entry.name) to \(exit.name)"
             items.append(TollItem(name: name, agency: entry.agency, agencyName: data.agency(entry.agency)?.name ?? entry.agency,
@@ -119,7 +123,7 @@ public struct TollEstimator: Sendable {
 
         // Unknown-price points only count as evidence when Apple also says the route has tolls.
         if !mapKitHasTolls { items.removeAll { $0.price == nil } }
-        let known = items.compactMap(\.price).reduce(0, +)
+        let known = TollEstimate.cents(items.compactMap(\.price).reduce(0, +))
         let anyUnknown = items.contains { $0.price == nil }
         let status: TollStatus
         var disagrees = false

@@ -16,6 +16,9 @@ struct RoutePreviewCard: View {
         }
         .padding(Theme.Space.l)
         .glassCard()
+        .sheet(item: Binding(get: { model.tollListCost.map(IdentifiedCost.init) }, set: { model.tollListCost = $0?.cost })) {
+            TollListSheet(cost: $0.cost)
+        }
         .alert("Add to Favorites", isPresented: $showAddFavorite) {
             TextField("Name (e.g. Home)", text: $favoriteName)
             Button("Add") { addFavorite() }
@@ -66,11 +69,13 @@ struct RoutePreviewCard: View {
                 VStack(spacing: Theme.Space.xs) {
                     ForEach(model.routes.indices, id: \.self) { i in
                         RouteRow(route: model.routes[i], fastest: model.routes.count > 1 && i == fastestIndex,
-                                 selected: i == model.selectedRouteIndex, showTolls: model.travelMode == .drive) {
+                                 selected: i == model.selectedRouteIndex, showTolls: model.travelMode == .drive,
+                                 cost: cost(i), comparison: comparison(i)) {
                             model.selectedRouteIndex = i
                         }
                     }
                 }
+                if model.travelMode == .drive, !model.routes.isEmpty, model.tolls.data != nil { TripCostPanel() }
             }
 
             if model.travelMode == .transit {
@@ -85,6 +90,16 @@ struct RoutePreviewCard: View {
                 .disabled(model.selectedRoute == nil)
             }
         }
+    }
+
+    private func cost(_ i: Int) -> RouteCost? {
+        model.travelMode == .drive && model.routeCosts.indices.contains(i) ? model.routeCosts[i] : nil
+    }
+
+    /// Each other route against the fastest one, tolls and gas together.
+    private func comparison(_ i: Int) -> String? {
+        guard let f = fastestIndex, f != i, let mine = cost(i), let fast = cost(f) else { return nil }
+        return mine.trip.compared(to: fast.trip, seconds: model.routes[i].expectedTravelTime, otherSeconds: model.routes[f].expectedTravelTime)
     }
 
     private var fastestIndex: Int? { model.routes.indices.min { model.routes[$0].expectedTravelTime < model.routes[$1].expectedTravelTime } }
@@ -104,9 +119,23 @@ private struct RouteRow: View {
     let fastest: Bool
     let selected: Bool
     var showTolls = false
+    var cost: RouteCost? = nil
+    var comparison: String? = nil
     let action: () -> Void
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row
+            if let cost {
+                RouteCostLine(cost: cost, comparison: comparison)
+                    .padding(.horizontal, Theme.Space.m).padding(.bottom, Theme.Space.s)
+            }
+        }
+        .background(selected ? Theme.accent.opacity(0.14) : .clear,
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
+    }
+
+    private var row: some View {
         Button(action: action) {
             HStack(spacing: Theme.Space.m) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -130,8 +159,6 @@ private struct RouteRow: View {
                     .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.5))
             }
             .padding(.horizontal, Theme.Space.m).padding(.vertical, Theme.Space.s + 2)
-            .background(selected ? Theme.accent.opacity(0.14) : .clear,
-                        in: RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
         }
         .buttonStyle(.plain)

@@ -74,7 +74,7 @@ public struct TripCost: Sendable, Equatable {
     }
 
     /// Dollars known for sure (tolls that are priced + energy).
-    public var knownTotal: Double { (tolls.amount ?? 0) + (energy ?? 0) }
+    public var knownTotal: Double { TollEstimate.cents((tolls.amount ?? 0) + (energy ?? 0)) }
 
     /// True when the total is a floor rather than the whole cost.
     public var isFloor: Bool {
@@ -112,28 +112,48 @@ public struct TripCost: Sendable, Equatable {
         let diff = other.knownTotal - knownTotal
         let minutes = Int(((seconds - otherSeconds) / 60).rounded())
         let time: String
-        if minutes > 0 { time = "\(minutes) min longer" } else if minutes < 0 { time = "\(-minutes) min faster" } else { time = "about the same time" }
+        if minutes > 0 { time = "\(minutes) min slower" } else if minutes < 0 { time = "\(-minutes) min faster" } else { time = "about the same time" }
         if abs(diff) < 0.005 { return "Same cost, \(time)" }
         return diff > 0 ? "Saves \(Self.money(diff)), \(time)" : "Costs \(Self.money(-diff)) more, \(time)"
     }
 
     /// Out and back, each direction priced on its own route (some tolls charge one way only).
     public static func roundTrip(_ out: TripCost, _ back: TripCost) -> TripCost {
-        let items = out.tolls.items + back.tolls.items
-        let known = items.compactMap(\.price).reduce(0, +)
-        let status: TollStatus
-        switch (out.tolls.status, back.tolls.status) {
-        case (.none, .none): status = .none
-        case (.unknown, _), (_, .unknown):
-            status = known > 0 ? .atLeast(known) : .unknown
-        case (.atLeast, _), (_, .atLeast): status = .atLeast(known)
-        case (.about, _), (_, .about): status = .about(known)
-        default: status = .exact(known)
-        }
-        let tolls = TollEstimate(items: items, status: status, notIncluded: Array(Set(out.tolls.notIncluded + back.tolls.notIncluded)).sorted(),
-                                 stale: Array(Set(out.tolls.stale + back.tolls.stale)).sorted(),
-                                 mapKitDisagrees: out.tolls.mapKitDisagrees || back.tolls.mapKitDisagrees)
         let energy = out.energy.flatMap { a in back.energy.map { a + $0 } }
-        return TripCost(tolls: tolls, energy: energy, energyWord: out.energyWord)
+        return TripCost(tolls: TollEstimate.combine([out.tolls, back.tolls]), energy: energy, energyWord: out.energyWord)
+    }
+}
+
+extension TollEstimate {
+    /// Several pieces of one journey (out and back, or the tolls already passed plus a new route after a reroute).
+    /// Unknown anywhere makes the whole an "at least"; nothing unknown is ever counted as $0.
+    public static func combine(_ parts: [TollEstimate]) -> TollEstimate {
+        let items = parts.flatMap(\.items)
+        let known = TollEstimate.cents(items.compactMap(\.price).reduce(0, +))
+        func isFloor(_ s: TollStatus) -> Bool { if case .unknown = s { return true }; if case .atLeast = s { return true }; return false }
+        func isAbout(_ s: TollStatus) -> Bool { if case .about = s { return true }; return false }
+        let statuses = parts.map(\.status)
+        let status: TollStatus
+        if statuses.allSatisfy({ $0 == .none }) { status = .none }
+        else if statuses.contains(where: isFloor) { status = known > 0 ? .atLeast(known) : .unknown }
+        else if statuses.contains(where: isAbout) { status = .about(known) }
+        else { status = .exact(known) }
+        return TollEstimate(items: items, status: status, notIncluded: Array(Set(parts.flatMap(\.notIncluded))).sorted(),
+                            stale: Array(Set(parts.flatMap(\.stale))).sorted(), mapKitDisagrees: parts.contains(where: \.mapKitDisagrees))
+    }
+
+    /// The tolls already passed at `distanceAlong` meters, and the ones still ahead (after a reroute: what the old
+    /// route would still have charged).
+    public func split(at distanceAlong: Double) -> (passed: TollEstimate, ahead: TollEstimate) {
+        func part(_ items: [TollItem]) -> TollEstimate {
+            let known = TollEstimate.cents(items.compactMap(\.price).reduce(0, +))
+            let s: TollStatus
+            if items.isEmpty { s = .none }
+            else if items.contains(where: { $0.price == nil }) { s = known > 0 ? .atLeast(known) : .unknown }
+            else if case .about = status { s = .about(known) }
+            else { s = .exact(known) }
+            return TollEstimate(items: items, status: s, notIncluded: [], stale: stale, mapKitDisagrees: mapKitDisagrees)
+        }
+        return (part(items.filter { $0.distanceAlong <= distanceAlong }), part(items.filter { $0.distanceAlong > distanceAlong }))
     }
 }

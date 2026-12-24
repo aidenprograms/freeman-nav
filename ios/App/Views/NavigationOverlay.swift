@@ -52,7 +52,7 @@ struct NavigationOverlay: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             if session.hasArrived {
-                ArrivedCard(name: session.destinationName) { model.endNavigation() }
+                ArrivedCard(name: session.destinationName, cost: model.finalCost(session)?.trip.headline) { model.endNavigation() }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
                 TripBar(session: session)
@@ -288,10 +288,14 @@ struct TripBar: View {
                 if session.tollWarning {
                     Label("Has tolls: no toll-free route", systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+                } else if let change = session.tollChange {
+                    // Only after a reroute changed the tolls; never spoken.
+                    Label(change, systemImage: "dollarsign.circle")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left\(session.tollWarning ? ", route has tolls" : "")")
+            .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left\(session.tollWarning ? ", route has tolls" : "")\(session.tollChange.map { ", \($0)" } ?? "")")
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             HStack(spacing: Theme.Space.l) {
             if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
@@ -323,6 +327,8 @@ struct TripBar: View {
 
 struct ArrivedCard: View {
     let name: String
+    /// The trip's estimated cost (drives only).
+    var cost: String? = nil
     let onDone: () -> Void
 
     var body: some View {
@@ -338,6 +344,13 @@ struct ArrivedCard: View {
                 Text(name).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .accessibilityElement(children: .combine)
+            if let cost {
+                VStack(spacing: 2) {
+                    Text("Estimated cost").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(cost).font(.headline).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
             Button("Done", action: onDone).buttonStyle(.primary)
         }
         .padding(Theme.Space.xl)

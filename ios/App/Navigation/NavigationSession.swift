@@ -22,6 +22,12 @@ final class NavigationSession {
     let avoidTolls: Bool
     /// The driver asked to avoid tolls but the current route has them (no toll-free way found).
     private(set) var tollWarning = false
+    /// Trip cost: the tolls estimated at the start; a reroute recounts what's left and keeps what was passed.
+    var startingTolls: TollEstimate? { didSet { tolls = startingTolls } }
+    private(set) var tolls: TollEstimate?
+    /// Set only when a reroute changed the toll estimate; the trip bar shows it until the next change.
+    private(set) var tollChange: String?
+    @ObservationIgnored var tollEstimate: ((MKRoute) -> TollEstimate?)?
 
     @ObservationIgnored private let narrator: Narrator
     @ObservationIgnored private let roads: RoadSource?
@@ -137,8 +143,10 @@ final class NavigationSession {
         do {
             guard let r = try await RouteService.routes(from: here, to: destination, type: transportType,
                                                          avoidTolls: avoidTolls, alternates: false).first else { return }
+            let passedAlong = state.distanceAlong
             mkRoute = r
             tollWarning = avoidTolls && r.hasTolls
+            recountTolls(newRoute: r, passedAlong: passedAlong)
             engine.replaceRoute(NavRoute(r), at: clock)
             stories?.setRoute(engine.route.polyline, destination: Coordinate(destination.placemark.coordinate))
             logRoute(engine.route)
@@ -146,6 +154,18 @@ final class NavigationSession {
         } catch {
             DebugLog.shared.write("reroute failed: \(error.localizedDescription)")
         }
+    }
+
+    /// Keeps the tolls already passed on the old route, prices the new one, and notes a change on screen (no speech).
+    private func recountTolls(newRoute r: MKRoute, passedAlong: Double) {
+        guard let old = tolls, let ahead = tollEstimate?(r) else { return }
+        let passed = old.split(at: passedAlong).passed
+        let updated = TollEstimate.combine([passed, ahead])
+        if updated.label != old.label {
+            tollChange = "Tolls now \(updated.label.prefix(1).lowercased() + updated.label.dropFirst())"
+            DebugLog.shared.write("tolls after reroute: \(old.label) -> \(updated.label)")
+        }
+        tolls = updated
     }
 
     private var transportType: MKDirectionsTransportType { walking ? .walking : .automobile }

@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 enum SettingsPage: Hashable {
     case recorder, take(String), sideCheck
     case stories, storyTopics, journal, myStories
+    case tripCost
 }
 
 struct SettingsView: View {
@@ -32,6 +33,9 @@ struct SettingsView: View {
 
                 Section {
                     Toggle("Avoid tolls", isOn: $avoidTolls)
+                    NavigationLink(value: SettingsPage.tripCost) {
+                        LabeledContent("Trip cost", value: model.tolls.payment?.label ?? "Payment not chosen")
+                    }
                 } header: { Text("Routes") } footer: {
                     Text("Each trip starts with this choice; you can change it on the route card. Reroutes keep the trip's choice.")
                 }
@@ -77,6 +81,7 @@ struct SettingsView: View {
                 case .storyTopics: StoryCategoriesView()
                 case .journal: TripJournalView()
                 case .myStories: MyStoriesView()
+                case .tripCost: TripCostSettingsView()
                 }
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

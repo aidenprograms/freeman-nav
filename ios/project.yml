@@ -24,6 +24,8 @@ targets:
     scheme: {}
     sources:
       - path: App
+      - path: ../tolls/dist/tolls.json
+        buildPhase: resources
     dependencies:
       - package: NavCore
       - package: ZIPFoundation

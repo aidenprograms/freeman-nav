@@ -10,6 +10,7 @@ enum Demo {
     enum Scenario: String, CaseIterable {
         case search, results, preview, driving, drivingEstimate = "driving-estimate", arrival, settings, recorder, take
         case tolls, walkPreview = "walk-preview", walking, ride
+        case tripCost = "trip-cost", tollList = "toll-list", tripCostSettings = "trip-cost-settings"
         case transitPreview = "transit-preview", transitTrip = "transit-trip", nearby
         case regional
         case storyCard = "story-card", stories, journal, myStories = "my-stories"
@@ -74,6 +75,15 @@ enum Demo {
         return its
     }
 
+    /// A sample car for the Trip cost screens: E-ZPass MA, 32 mpg, $3.09 a gallon.
+    @MainActor
+    static func seedCar(_ model: AppModel) {
+        model.tolls.payment = .ezpassMA
+        model.tolls.askedPayment = true
+        var car = VehicleCost(); car.mpg = 32; car.pricePerGallon = 3.09; car.priceSet = Date()
+        model.tolls.vehicle = car
+    }
+
     @MainActor
     static func run(_ s: Scenario, model: AppModel) async {
         model.carLocation = start
@@ -91,6 +101,14 @@ enum Demo {
         case .tolls:
             await model.choose(logan)
             model.avoidTolls = true
+        case .tripCost, .tollList:
+            seedCar(model)
+            await model.choose(logan)
+            if s == .tollList { model.tollListCost = model.routeCosts.first ?? nil }
+        case .tripCostSettings:
+            seedCar(model)
+            model.showSettings = true
+            model.settingsPath = [.tripCost]
         case .walkPreview:
             model.travelMode = .walk
             await model.choose(fenway)
@@ -114,6 +132,7 @@ enum Demo {
                 try? await Task.sleep(for: .milliseconds(150))
             }
         case .driving, .drivingEstimate, .arrival:
+            if s == .arrival { seedCar(model) }
             await model.choose(fenway)
             guard model.selectedRoute != nil else { return }
             model.startNavigation()

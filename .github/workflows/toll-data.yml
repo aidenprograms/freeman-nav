@@ -1,0 +1,49 @@
+# Publishes the checked toll file (tolls/dist/tolls.json, built by tools/tolls/build.py from official agency prices)
+# to the `toll-data` branch. The app has the same file built in and looks for a newer copy at most once a week;
+# it refuses a damaged file, impossible prices or a missing agency and keeps its last good copy.
+name: Toll data
+
+on:
+  push:
+    branches: [main]
+    paths: ["tolls/dist/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the file
+        run: |
+          git fetch -q origin toll-data 2>/dev/null && git show origin/toll-data:tolls.json > previous.json || echo '{"agencies":[]}' > previous.json
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("tolls/dist/tolls.json"))
+          prev = {a["id"] for a in json.load(open("previous.json")).get("agencies", [])}
+          ids = {a["id"] for a in d["agencies"]}
+          if prev - ids: sys.exit(f"agencies dropped: {sorted(prev - ids)}")
+          n = 0
+          for key, periods in d["prices"].items():
+              for p in periods:
+                  for pay, v in (p.get("rates") or {}).items():
+                      if v is not None and not (0 < v < 100): sys.exit(f"impossible price {key} {pay} {v}")
+                      n += 1
+          for p in d["points"]:
+              if p["agency"] not in ids: sys.exit(f"{p['id']}: unknown agency")
+              if p.get("price") and p["price"] not in d["prices"]: sys.exit(f"{p['id']}: unknown price")
+          print(f"{len(ids)} agencies, {len(d['points'])} points, {n} prices ok")
+          PY
+      - name: Publish to toll-data
+        run: |
+          mkdir out && cp tolls/dist/tolls.json out/
+          cd out
+          git init -q -b toll-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Toll data $(date -u +%Y-%m-%d)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" toll-data

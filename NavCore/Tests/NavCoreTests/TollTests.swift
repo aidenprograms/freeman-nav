@@ -255,8 +255,24 @@ final class TollTests: XCTestCase {
         let unknown = TollEstimate(items: [], status: .unknown, notIncluded: [], stale: [], mapKitDisagrees: false)
         XCTAssertEqual(TripCost(tolls: unknown, energy: 14.60).headline, "At least $14.60: tolls price unknown + $14.60 gas")
         let free = TripCost(tolls: TollEstimate(items: [], status: .none, notIncluded: [], stale: [], mapKitDisagrees: false), energy: 15.00)
-        XCTAssertEqual(free.compared(to: withGas, seconds: 40 * 60, otherSeconds: 28 * 60), "Saves $3.00, 12 min longer")
+        XCTAssertEqual(free.compared(to: withGas, seconds: 40 * 60, otherSeconds: 28 * 60), "Saves $3.00, 12 min slower")
         XCTAssertNil(free.compared(to: TripCost(tolls: unknown, energy: 14.6), seconds: 1, otherSeconds: 1))
+    }
+
+    func testRerouteKeepsTollsAlreadyPassedAndPricesTheNewRoute() {
+        let a = point("massdot.pike120.6040835538"), b = point("massdot.pike126.6040835536")
+        let route = through(a) + [Geo.destination(from: a.coordinate, bearing: a.bearing, distance: 3_000)] + through(b)
+        let e = run(route)
+        XCTAssertEqual(e.status, .exact(0.60))
+        let (passed, ahead) = e.split(at: e.items[0].distanceAlong + 100)
+        XCTAssertEqual(passed.status, .exact(0.25))
+        XCTAssertEqual(ahead.status, .exact(0.35))
+        // Rerouted off the Pike after Weston: the new route has no tolls.
+        let none = TollEstimate(items: [], status: .none, notIncluded: [], stale: [], mapKitDisagrees: false)
+        XCTAssertEqual(TollEstimate.combine([passed, none]).status, .exact(0.25))
+        // Rerouted onto a road whose toll price is unknown: at least what's known.
+        let unknown = run(through(point("massdot.tobin.1098970424")))
+        XCTAssertEqual(TollEstimate.combine([passed, unknown]).status, .atLeast(0.25))
     }
 
     func testRoundTripPricesEachDirection() {

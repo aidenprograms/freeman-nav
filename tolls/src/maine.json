@@ -265,6 +265,38 @@
    "code": "102"
   },
   {
+   "id": "maine.exit102.540343543",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "Exit 102 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.214438,
+   "lon": -69.824214,
+   "bearing": 183.7,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 540343543,
+   "system": "maine",
+   "code": "102"
+  },
+  {
+   "id": "maine.exit102.540343544",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "Exit 102 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.214667,
+   "lon": -69.824031,
+   "bearing": 3.8,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 540343544,
+   "system": "maine",
+   "code": "102"
+  },
+  {
    "id": "maine.exit102.9078287407",
    "agency": "maine",
    "group": "maine.exit102",
@@ -310,7 +342,8 @@
    "price": null,
    "osm": 4602695199,
    "system": "maine",
-   "code": "19"
+   "code": "19",
+   "radius": 10
   },
   {
    "id": "maine.exit19.4602695947",
@@ -326,7 +359,8 @@
    "price": null,
    "osm": 4602695947,
    "system": "maine",
-   "code": "19"
+   "code": "19",
+   "radius": 10
   },
   {
    "id": "maine.exit19.4602697893",
@@ -342,7 +376,8 @@
    "price": null,
    "osm": 4602697893,
    "system": "maine",
-   "code": "19"
+   "code": "19",
+   "radius": 10
   },
   {
    "id": "maine.exit25.102564827",
@@ -358,7 +393,8 @@
    "price": null,
    "osm": 102564827,
    "system": "maine",
-   "code": "25"
+   "code": "25",
+   "radius": 10
   },
   {
    "id": "maine.exit25.102571478",
@@ -374,7 +410,8 @@
    "price": null,
    "osm": 102571478,
    "system": "maine",
-   "code": "25"
+   "code": "25",
+   "radius": 10
   },
   {
    "id": "maine.exit32.102543906",
@@ -390,7 +427,8 @@
    "price": null,
    "osm": 102543906,
    "system": "maine",
-   "code": "32"
+   "code": "32",
+   "radius": 10
   },
   {
    "id": "maine.exit32.4602793993",
@@ -406,7 +444,42 @@
    "price": null,
    "osm": 4602793993,
    "system": "maine",
-   "code": "32"
+   "code": "32",
+   "radius": 10
+  },
+  {
+   "id": "maine.exit36.102802664",
+   "agency": "maine",
+   "group": "maine.exit36",
+   "name": "Exit 36 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.52442,
+   "lon": -70.446974,
+   "bearing": 310.4,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 102802664,
+   "system": "maine",
+   "code": "36",
+   "radius": 10
+  },
+  {
+   "id": "maine.exit36.102802695",
+   "agency": "maine",
+   "group": "maine.exit36",
+   "name": "Exit 36 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.524332,
+   "lon": -70.44709,
+   "bearing": 130.5,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 102802695,
+   "system": "maine",
+   "code": "36",
+   "radius": 10
   },
   {
    "id": "maine.exit36.12338259000",
@@ -422,7 +495,8 @@
    "price": null,
    "osm": 12338259000,
    "system": "maine",
-   "code": "36"
+   "code": "36",
+   "radius": 10
   },
   {
    "id": "maine.exit36.13279030428",
@@ -438,7 +512,8 @@
    "price": null,
    "osm": 13279030428,
    "system": "maine",
-   "code": "36"
+   "code": "36",
+   "radius": 10
   },
   {
    "id": "maine.exit42.101286749",
@@ -454,7 +529,8 @@
    "price": null,
    "osm": 101286749,
    "system": "maine",
-   "code": "42"
+   "code": "42",
+   "radius": 10
   },
   {
    "id": "maine.exit42.101292320",
@@ -470,7 +546,42 @@
    "price": null,
    "osm": 101292320,
    "system": "maine",
-   "code": "42"
+   "code": "42",
+   "radius": 10
+  },
+  {
+   "id": "maine.exit44.8180330936",
+   "agency": "maine",
+   "group": "maine.exit44",
+   "name": "Exit 44 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.625758,
+   "lon": -70.341081,
+   "bearing": 274.2,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 8180330936,
+   "system": "maine",
+   "code": "44",
+   "radius": 10
+  },
+  {
+   "id": "maine.exit44.8180330937",
+   "agency": "maine",
+   "group": "maine.exit44",
+   "name": "Exit 44 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.625616,
+   "lon": -70.340805,
+   "bearing": 91.7,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 8180330937,
+   "system": "maine",
+   "code": "44",
+   "radius": 10
   },
   {
    "id": "maine.exit45.11463811932",
@@ -486,7 +597,8 @@
    "price": null,
    "osm": 11463811932,
    "system": "maine",
-   "code": "45"
+   "code": "45",
+   "radius": 10
   },
   {
    "id": "maine.exit45.11463811933",
@@ -502,7 +614,8 @@
    "price": null,
    "osm": 11463811933,
    "system": "maine",
-   "code": "45"
+   "code": "45",
+   "radius": 10
   },
   {
    "id": "maine.exit46.101296508",
@@ -518,7 +631,8 @@
    "price": null,
    "osm": 101296508,
    "system": "maine",
-   "code": "46"
+   "code": "46",
+   "radius": 10
   },
   {
    "id": "maine.exit46.101329586",
@@ -534,7 +648,8 @@
    "price": null,
    "osm": 101329586,
    "system": "maine",
-   "code": "46"
+   "code": "46",
+   "radius": 10
   },
   {
    "id": "maine.exit46.101359443",
@@ -550,7 +665,8 @@
    "price": null,
    "osm": 101359443,
    "system": "maine",
-   "code": "46"
+   "code": "46",
+   "radius": 10
   },
   {
    "id": "maine.exit46.4612456597",
@@ -566,7 +682,8 @@
    "price": null,
    "osm": 4612456597,
    "system": "maine",
-   "code": "46"
+   "code": "46",
+   "radius": 10
   },
   {
    "id": "maine.exit47.101345450",
@@ -582,7 +699,8 @@
    "price": null,
    "osm": 101345450,
    "system": "maine",
-   "code": "47"
+   "code": "47",
+   "radius": 10
   },
   {
    "id": "maine.exit47.4614393804",
@@ -598,7 +716,8 @@
    "price": null,
    "osm": 4614393804,
    "system": "maine",
-   "code": "47"
+   "code": "47",
+   "radius": 10
   },
   {
    "id": "maine.exit48.4588608637",
@@ -614,7 +733,8 @@
    "price": null,
    "osm": 4588608637,
    "system": "maine",
-   "code": "48"
+   "code": "48",
+   "radius": 10
   },
   {
    "id": "maine.exit48.4614399767",
@@ -630,7 +750,8 @@
    "price": null,
    "osm": 4614399767,
    "system": "maine",
-   "code": "48"
+   "code": "48",
+   "radius": 10
   },
   {
    "id": "maine.exit53.101320362",
@@ -646,7 +767,8 @@
    "price": null,
    "osm": 101320362,
    "system": "maine",
-   "code": "53"
+   "code": "53",
+   "radius": 10
   },
   {
    "id": "maine.exit53.4614415881",
@@ -662,7 +784,8 @@
    "price": null,
    "osm": 4614415881,
    "system": "maine",
-   "code": "53"
+   "code": "53",
+   "radius": 10
   },
   {
    "id": "maine.exit63.101274707",
@@ -678,7 +801,8 @@
    "price": null,
    "osm": 101274707,
    "system": "maine",
-   "code": "63"
+   "code": "63",
+   "radius": 10
   },
   {
    "id": "maine.exit63.101286543",
@@ -694,7 +818,8 @@
    "price": null,
    "osm": 101286543,
    "system": "maine",
-   "code": "63"
+   "code": "63",
+   "radius": 10
   },
   {
    "id": "maine.exit63.101304418",
@@ -710,7 +835,8 @@
    "price": null,
    "osm": 101304418,
    "system": "maine",
-   "code": "63"
+   "code": "63",
+   "radius": 10
   },
   {
    "id": "maine.exit67.101527495",
