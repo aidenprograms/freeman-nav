@@ -17,6 +17,11 @@ struct RouteCostLine: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(cost.trip.isFloor ? Color.orange : Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
+                if let source = cost.priceLine() {
+                    Text(source).font(.footnote)
+                        .foregroundStyle(cost.quote?.area?.isOld(now: Date()) == true ? Color.orange : Color.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let comparison {
                     Text(comparison).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -114,8 +119,15 @@ struct TollListSheet: View {
                     }
                 }
                 if let e = cost.trip.energy {
-                    Section(cost.trip.energyWord == "gas" ? "Gas" : "Charging") {
+                    Section {
                         LabeledContent("Estimated", value: TripCost.money(e))
+                        if let q = cost.quote, cost.trip.energyWord == "gas" {
+                            LabeledContent("Price per gallon", value: TripCost.money(q.price))
+                        }
+                    } header: { Text(cost.trip.energyWord == "gas" ? "Gas" : "Charging") } footer: {
+                        if let q = cost.quote, q.source != .manual {
+                            Text("\(q.text(now: Date()).prefix(1).uppercased() + q.text(now: Date()).dropFirst()). Weekly average retail prices from the U.S. Energy Information Administration; where only a region's price exists it's adjusted for this state's gas tax.")
+                        }
                     }
                 } else if let m = cost.missing {
                     Section("Gas") { Text(m.hint + ". Settings → Trip cost.").foregroundStyle(.secondary) }
@@ -156,7 +168,7 @@ struct TripCostPanel: View {
         let selected = model.routeCosts.indices.contains(model.selectedRouteIndex) ? model.routeCosts[model.selectedRouteIndex] : nil
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
             HStack(spacing: Theme.Space.s) {
-                if !store.vehicle.isComplete {
+                if selected?.missing != nil || (selected == nil && !store.vehicle.isComplete) {
                     Button { showCar = true } label: { Label("Add gas", systemImage: "fuelpump") }
                         .buttonStyle(.bordered).controlSize(.small)
                 }
@@ -179,7 +191,7 @@ struct TripCostPanel: View {
                     }
                 }
             }
-            if store.vehicle.isComplete, store.vehicle.priceIsOld(now: Date()) {
+            if !store.vehicle.usesAreaPrice, store.vehicle.isComplete, store.vehicle.priceIsOld(now: Date()) {
                 Button { showCar = true } label: {
                     Label("Gas price set \(store.vehicle.priceSet.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "a while ago"). Update it?",
                           systemImage: "clock.arrow.circlepath")
@@ -251,6 +263,7 @@ struct TripCostSettingsView: View {
             }
             CarSettingsSections()
             FuelSettingsSection()
+            FillUpsSection()
             Section {
                 if store.history.isEmpty {
                     Text("No trips yet.").foregroundStyle(.secondary)
@@ -318,21 +331,31 @@ struct CarSettingsSections: View {
                 } else {
                     NumberField(title: "MPG", value: $store.vehicle.mpg).focused($focused, equals: .mpg)
                 }
-                NumberField(title: "Gas price per gallon", value: $store.vehicle.pricePerGallon, money: true).focused($focused, equals: .price)
-                    .onChange(of: store.vehicle.pricePerGallon) { _, _ in store.vehicle.priceSet = Date() }
+                Toggle("Use area price", isOn: Binding(get: { store.vehicle.usesAreaPrice },
+                                                       set: { store.vehicle.useAreaPrice = $0 }))
+                if store.vehicle.usesAreaPrice {
+                    AreaPriceRow()
+                } else {
+                    NumberField(title: "Gas price per gallon", value: $store.vehicle.pricePerGallon, money: true).focused($focused, equals: .price)
+                        .onChange(of: store.vehicle.pricePerGallon) { _, _ in store.vehicle.priceSet = Date() }
+                }
             } else {
                 NumberField(title: "Miles per kWh", value: $store.vehicle.milesPerKWh).focused($focused, equals: .milesPerKWh)
                 NumberField(title: "Price per kWh", value: $store.vehicle.pricePerKWh, money: true).focused($focused, equals: .pricePerKWh)
                     .onChange(of: store.vehicle.pricePerKWh) { _, _ in store.vehicle.priceSet = Date() }
             }
-            if let d = store.vehicle.priceSet {
+            if !store.vehicle.usesAreaPrice, let d = store.vehicle.priceSet {
                 LabeledContent("Price updated", value: d.formatted(date: .abbreviated, time: .omitted))
             }
         } header: { Text("Gas") } footer: {
-            Text("Cost = distance ÷ MPG × price. With city and highway MPG, the split follows the route's average speed. Saved on this iPhone.")
+            Text(store.vehicle.usesAreaPrice
+                 ? "Cost = distance ÷ MPG × price. The price is the weekly average where each trip starts (U.S. Energy Information Administration), moved by your own fill-ups nearby. Your location stays on this iPhone."
+                 : "Cost = distance ÷ MPG × price. With city and highway MPG, the split follows the route's average speed. Saved on this iPhone.")
         }
         .onAppear {
             splitMPG = store.vehicle.mpgCity != nil || store.vehicle.mpgHighway != nil || focus == .cityMPG || focus == .highwayMPG
+            // "Add your gas price" (no area price here): the typed field has to be showing.
+            if focus == .price, store.vehicle.usesAreaPrice { store.vehicle.useAreaPrice = false }
             if let focus {
                 if focus == .milesPerKWh || focus == .pricePerKWh { store.vehicle.kind = .electric }
                 Task { try? await Task.sleep(for: .milliseconds(450)); focused = focus }
@@ -369,4 +392,31 @@ private struct NumberField: View {
 struct IdentifiedCost: Identifiable {
     let cost: RouteCost
     var id: String { cost.line + String(cost.seconds) }
+}
+
+/// "Use area price" on: the price a trip starting here would use, and where it comes from.
+struct AreaPriceRow: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let here = (model.carLocation ?? model.location.lastLocation).map { Coordinate(lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
+        let q = model.gasPrices.quote(at: here, grade: model.gas.fuelGrade, vehicle: model.tolls.vehicle)
+        if let q, q.source != .manual {
+            LabeledContent {
+                Text(TripCost.money(q.price)).monospacedDigit()
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Area price")
+                    Text(q.text(now: Date()))
+                        .font(.footnote)
+                        .foregroundStyle(q.area?.isOld(now: Date()) == true ? Color.orange : Color.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            Text(here == nil ? "The area price is found where each trip starts." : "No area price here. Turn off Use area price to type one.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
 }

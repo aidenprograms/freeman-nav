@@ -26,7 +26,11 @@ final class GasStore {
     }
 
     var fuel: FuelLevel { didSet { save() } }
-    var grade: Grade { didSet { UserDefaults.standard.set(grade.rawValue, forKey: "gasGrade"); regrade() } }
+    var grade: Grade { didSet { UserDefaults.standard.set(grade.rawValue, forKey: "gasGrade"); regrade(); if grade != oldValue { onGradeChange?() } } }
+    /// The grade as NavCore knows it (for the area price).
+    var fuelGrade: FuelGrade { FuelGrade(rawValue: grade.rawValue) ?? .regular }
+    /// A new grade reprices every route (the area price is per grade).
+    @ObservationIgnored var onGradeChange: (() -> Void)?
     var includeMembers: Bool { didSet { UserDefaults.standard.set(includeMembers, forKey: "gasMembers") } }
 
     /// The current trip's stations (memory only).

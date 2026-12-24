@@ -12,6 +12,8 @@ public struct VehicleCost: Codable, Sendable, Equatable {
     public var pricePerKWh: Double?
     /// When the driver last set the fuel or electricity price.
     public var priceSet: Date?
+    /// "Use area price" (gas only). nil = the default: on until a price is typed. See `usesAreaPrice`.
+    public var useAreaPrice: Bool?
 
     public init() {}
 

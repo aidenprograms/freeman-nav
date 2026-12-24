@@ -1,0 +1,134 @@
+# Weekly gas prices for trip cost (no key, $0). Downloads EIA's public weekly spreadsheets, builds a small
+# gas-prices.json with tools/gas/build.py and publishes it to the `gas-data` branch, which the app reads.
+# The app never downloads the spreadsheets and never sends its location anywhere.
+#
+# - Wednesday after EIA's Monday survey (published Tuesday). Thursday tries again only if Wednesday didn't get
+#   the new week (holidays delay EIA).
+# - A failed download, a missing column or an impossible price keeps the last good file and opens an issue.
+# - EIA not publishing for 10+ days also opens an issue.
+# - GitHub turns off schedules after 60 days without repository activity, so every run turns this workflow back
+#   on through the API; the app also says "over 3 weeks old" if the file ever stops updating.
+name: Gas prices
+
+on:
+  schedule:
+    - cron: "23 15 * * 3"   # Wednesdays
+    - cron: "23 15 * * 4"   # Thursdays: retry
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      UA: "freeman-nav gas prices (https://github.com/${{ github.repository }})"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Keep the schedule on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/gas-data.yml/enable" || echo "could not re-enable (not fatal)"
+
+      - name: Last published file
+        id: prev
+        run: |
+          if git fetch -q origin gas-data 2>/dev/null && git show origin/gas-data:gas-prices.json > previous.json; then
+            week=$(python3 -c "import json;print(json.load(open('previous.json'))['week'])")
+          else
+            rm -f previous.json; week=""
+          fi
+          echo "week=$week" >> "$GITHUB_OUTPUT"
+          monday=$(date -u -d "last monday" +%Y-%m-%d); [ "$(date -u +%u)" = 1 ] && monday=$(date -u +%Y-%m-%d)
+          echo "monday=$monday" >> "$GITHUB_OUTPUT"
+          echo "published week: ${week:-none}, this week's survey: $monday"
+
+      - name: Thursday retry not needed
+        id: skip
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" = 4 ] && [[ "${{ steps.prev.outputs.week }}" > "${{ steps.prev.outputs.monday }}" || "${{ steps.prev.outputs.week }}" = "${{ steps.prev.outputs.monday }}" ]]; then
+            echo "Wednesday already published ${{ steps.prev.outputs.week }}"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download EIA spreadsheets
+        if: steps.skip.outputs.skip != '1'
+        run: |
+          set -o pipefail
+          mkdir -p in
+          get() { curl -fsSL --retry 3 --retry-delay 20 -A "$UA" -o "in/$1" "$2" || { echo "- Download failed: $2" >> problems.md; return 1; }; }
+          ok=1
+          get gas.xls https://www.eia.gov/petroleum/gasdiesel/xls/pswrgvwall.xls || ok=0
+          get diesel.xls https://www.eia.gov/petroleum/gasdiesel/xls/psw18vwall.xls || ok=0
+          # Taxes and fuel use change rarely; if they fail, the builder keeps the last good tax figures.
+          get taxes.xlsx https://www.eia.gov/petroleum/marketing/monthly/xls/fueltaxes.xlsx || touch in/taxes.xlsx
+          get use.csv https://www.eia.gov/state/seds/sep_use/total/csv/use_all_phy.csv || touch in/use.csv
+          if [ $ok = 0 ]; then
+            { echo; echo "The gas price file was not updated; the last good one is still published."; } >> problems.md
+          fi
+          ls -l in
+
+      - name: Build and check
+        id: build
+        if: steps.skip.outputs.skip != '1' && hashFiles('in/gas.xls') != '' && hashFiles('in/diesel.xls') != ''
+        run: |
+          pip install -q xlrd==2.0.1 openpyxl==3.1.5
+          python3 -m unittest tools/gas/test_build.py || { echo "- The builder's own tests failed; nothing was published." >> problems.md; exit 1; }
+          prev=""; [ -f previous.json ] && prev="--previous previous.json"
+          if python3 tools/gas/build.py --gas in/gas.xls --diesel in/diesel.xls --taxes in/taxes.xlsx --use in/use.csv \
+               $prev --out gas-prices.json --problems problems.md | tee -a "$GITHUB_STEP_SUMMARY"; then
+            echo "built=1" >> "$GITHUB_OUTPUT"
+          else
+            failed=1
+          fi
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, os
+          if os.path.exists("gas-prices.json"):
+              d = json.load(open("gas-prices.json"))
+              print("\n| Area | Regular | Midgrade | Premium | Diesel | Week |\n|---|---|---|---|---|---|")
+              for a in d["areas"]:
+                  p = a["prices"]
+                  cell = lambda g: f"{p[g]['price']:.3f}" if g in p else ""
+                  print(f"| {a['name']} | {cell('regular')} | {cell('midgrade')} | {cell('premium')} | {cell('diesel')} | {max(v['week'] for v in p.values())} |")
+          PY
+          [ -z "${failed:-}" ]
+
+      - name: EIA not updated for 10+ days
+        if: steps.skip.outputs.skip != '1' && hashFiles('gas-prices.json') != ''
+        run: |
+          python3 - <<'PY'
+          import json, datetime as dt
+          w = json.load(open("gas-prices.json"))["week"]
+          age = (dt.date.today() - dt.date.fromisoformat(w)).days
+          if age >= 10:
+              open("problems.md", "a").write(f"- EIA's newest weekly price is from {w} ({age} days ago). The app shows prices over 3 weeks old as such.\n")
+          PY
+
+      - name: Publish to gas-data
+        if: steps.build.outputs.built == '1'
+        run: |
+          if [ -f previous.json ] && python3 -c "import json,sys;a=json.load(open('previous.json'));b=json.load(open('gas-prices.json'));a.pop('built',None);b.pop('built',None);sys.exit(0 if a==b else 1)"; then
+            echo "No change since the published file."; exit 0
+          fi
+          mkdir out && cp gas-prices.json out/
+          cd out
+          git init -q -b gas-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Gas prices, week of $(python3 -c "import json;print(json.load(open('gas-prices.json'))['week'])")"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gas-data
+
+      - name: Open an issue
+        if: always() && hashFiles('problems.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> problems.md
+          cat problems.md >> "$GITHUB_STEP_SUMMARY"
+          n=$(gh issue list --state open --search "Gas price update problem in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file problems.md
+          else gh issue create --title "Gas price update problem ($(date -u +%Y-%m-%d))" --body-file problems.md; fi

@@ -27,6 +27,10 @@ targets:
       - path: App
       - path: ../tolls/dist/tolls.json
         buildPhase: resources
+      - path: ../gas/dist/gas-prices.json
+        buildPhase: resources
+      - path: ../gas/dist/us-states.json
+        buildPhase: resources
     dependencies:
       - package: NavCore
       - package: ZIPFoundation

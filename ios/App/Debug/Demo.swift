@@ -117,6 +117,7 @@ enum Demo {
     static func run(_ s: Scenario, model: AppModel) async {
         model.carLocation = start
         seedFavorites(model)
+        await model.gasPrices.ready()
         defer { dumpRoute(model, name: s.rawValue) }
         switch s {
         case .search:
@@ -173,6 +174,8 @@ enum Demo {
             }
         case .driving, .drivingEstimate, .arrival:
             if s == .arrival { seedCar(model) }
+            // MPG only: the area price fills in, so the driving bar shows the gas estimate.
+            if s == .driving { var car = VehicleCost(); car.mpg = 32; model.tolls.vehicle = car }
             await model.choose(fenway)
             guard model.selectedRoute != nil else { return }
             model.startNavigation()

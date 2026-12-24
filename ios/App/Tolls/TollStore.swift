@@ -19,6 +19,8 @@ final class TollStore {
     }
     /// Called when the payment or the car changes, so every route's cost is redone at once.
     @ObservationIgnored var onChange: (() -> Void)?
+    /// The gas price for a trip starting at a point (GasPriceStore: typed, fill-ups, or the area average).
+    @ObservationIgnored var priceQuote: ((Coordinate?) -> GasPriceQuote?)?
     /// The one-time "How do you pay tolls?" question has been asked.
     var askedPayment: Bool {
         didSet { UserDefaults.standard.set(askedPayment, forKey: "tollPaymentAsked") }
@@ -115,17 +117,20 @@ final class TollStore {
     /// Always a cost for a driving route: without the toll file, tolls are "price unknown" when MapKit says
     /// the route has them and "none" otherwise, so the gas part (or what's missing for it) still shows.
     func cost(for route: MKRoute, departure: Date = Date()) -> RouteCost {
-        let energy = vehicle.cost(meters: route.distance, seconds: route.expectedTravelTime)
+        // The gas price for where this route starts (worked out on the phone).
+        let quote = priceQuote?(NavRoute(route).polyline.points.first)
+        let car = priceQuote == nil ? vehicle : vehicle.priced(quote)
+        let energy = car.cost(meters: route.distance, seconds: route.expectedTravelTime)
         guard let t = tolls(for: route, departure: departure) else {
             let tolls = TollEstimate(items: [], status: route.hasTolls ? .unknown : .none, notIncluded: [], stale: [], mapKitDisagrees: false)
-            return RouteCost(trip: TripCost(tolls: tolls, energy: energy, energyWord: vehicle.energyWord), highTolls: nil,
-                             seconds: route.expectedTravelTime, missing: vehicle.missing)
+            return RouteCost(trip: TripCost(tolls: tolls, energy: energy, energyWord: car.energyWord), highTolls: nil,
+                             seconds: route.expectedTravelTime, missing: car.missing, quote: quote, car: car)
         }
         if t.estimate.mapKitDisagrees {
             DebugLog.shared.write("tolls: our match and MapKit disagree on \(route.name): \(t.estimate.label), MapKit hasTolls=\(route.hasTolls)")
         }
-        return RouteCost(trip: TripCost(tolls: t.estimate, energy: energy, energyWord: vehicle.energyWord),
-                         highTolls: t.high, seconds: route.expectedTravelTime, missing: vehicle.missing)
+        return RouteCost(trip: TripCost(tolls: t.estimate, energy: energy, energyWord: car.energyWord),
+                         highTolls: t.high, seconds: route.expectedTravelTime, missing: car.missing, quote: quote, car: car)
     }
 
     /// One debug-log line per route: what was known and what the card shows. Never the MPG or price values.
@@ -135,7 +140,18 @@ final class TollStore {
         DebugLog.shared.write("cost[route \(index)]: toll file \(file), payment \(payment?.rawValue ?? "not chosen"), car \(v.kind.rawValue), "
             + "mpg \(v.mpg != nil || (v.mpgCity != nil && v.mpgHighway != nil) ? "set" : "not set"), "
             + "price \((v.kind == .gas ? v.pricePerGallon : v.pricePerKWh) != nil ? "set" : "not set"), "
+            + "gas price \(Self.sourceWord(c.quote)), "
             + "shown \"\(c.line)\"\(c.missing.map { ", gas missing: \($0.rawValue)" } ?? "")")
+    }
+
+    /// Where the gas price came from, for the debug log (never the price or the place).
+    static func sourceWord(_ q: GasPriceQuote?) -> String {
+        switch q?.source {
+        case nil: return "none"
+        case .manual: return "typed"
+        case .area(let a): return "area \(a.kind.rawValue) week \(a.week)"
+        case .fillUps(let a, _, let n): return "area \(a.kind.rawValue) week \(a.week) + \(n) fill-ups"
+        }
     }
 
     func agencyNotes(_ ids: Set<String>) -> [TollAgency] { data?.agencies.filter { ids.contains($0.id) } ?? [] }
@@ -170,6 +186,15 @@ struct RouteCost: Equatable {
     var seconds: Double
     /// What the car still needs for the gas part (the card says so, and tapping opens that field).
     var missing: VehicleCost.Missing? = nil
+    /// Where the gas price came from, and the car with that price filled in (used again while driving).
+    var quote: GasPriceQuote? = nil
+    var car: VehicleCost? = nil
+
+    /// "$14.60 gas, Boston average, Dec 21": shown under the cost line when the price wasn't typed by hand.
+    func priceLine(now: Date = Date()) -> String? {
+        guard let e = trip.energy, let q = quote, q.source != .manual else { return nil }
+        return "\(TripCost.money(e)) gas, \(q.text(now: now))"
+    }
 
     /// The short estimate in the driving bar: "$14.60 gas", "$18.00 total", "$3.40 tolls". nil when nothing is known.
     var drivingLabel: String? {

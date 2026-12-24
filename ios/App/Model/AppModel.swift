@@ -20,6 +20,7 @@ final class AppModel {
     let stories = StoryStore()
     let tolls = TollStore()
     let gas = GasStore()
+    let gasPrices = GasPriceStore()
     var showGas = false
     /// After a gas stop: the trip's real destination, offered on the arrival card.
     var continueTo: MKMapItem?
@@ -103,6 +104,13 @@ final class AppModel {
         DebugLog.shared.write("launch: Freeman Nav \(version)")
         // A changed car, price or payment reprices every route on the card right away.
         tolls.onChange = { [weak self] in self?.refreshCosts() }
+        // The automatic gas price: where the route starts, the chosen grade, typed price or fill-ups.
+        tolls.priceQuote = { [weak self] start in
+            guard let self else { return nil }
+            return self.gasPrices.quote(at: start, grade: self.gas.fuelGrade, vehicle: self.tolls.vehicle)
+        }
+        gasPrices.onChange = { [weak self] in self?.refreshCosts() }
+        gas.onGradeChange = { [weak self] in self?.refreshCosts() }
         #if DEBUG
         if let scenario = Demo.requested {
             roads.load()
@@ -113,6 +121,7 @@ final class AppModel {
         #endif
         roads.load()
         Task { await tolls.refreshIfDue() }
+        Task { await gasPrices.refreshIfDue() }
         if roads.base == nil { await roads.downloadBase() }
     }
 
@@ -278,6 +287,12 @@ final class AppModel {
         }
     }
 
+    /// Not on a trip and not moving: "Filled up" is offered only then.
+    var isParked: Bool {
+        guard session == nil else { return false }
+        return (location.lastLocation?.speed ?? 0) < 2
+    }
+
     /// The trip's cost as it stands: tolls recounted after any reroute, gas for the miles already driven
     /// plus the current route (the same as the start estimate until a reroute).
     func liveCost(_ s: NavigationSession) -> RouteCost? {
@@ -285,9 +300,13 @@ final class AppModel {
         var c = start
         if let t = s.tolls { c.trip.tolls = t }
         c.highTolls = nil
-        c.trip.energy = s.odometer.energy(vehicle: tolls.vehicle, routeMeters: s.route.length, routeSeconds: s.route.expectedTravelTime)
-        c.trip.energyWord = tolls.vehicle.energyWord
-        c.missing = tolls.vehicle.missing
+        // The price chosen for where the trip started; the car's MPG as it is now.
+        let car = tolls.vehicle.kind == .gas && start.car?.kind == .gas
+            ? { var v = tolls.vehicle; v.pricePerGallon = start.car?.pricePerGallon; return v }() : tolls.vehicle
+        c.trip.energy = s.odometer.energy(vehicle: car, routeMeters: s.route.length, routeSeconds: s.route.expectedTravelTime)
+        c.trip.energyWord = car.energyWord
+        c.missing = car.missing
+        c.car = car
         return c
     }
 
@@ -296,7 +315,7 @@ final class AppModel {
     func finalCost(_ s: NavigationSession) -> (cost: RouteCost, unfinished: Bool)? {
         guard var c = liveCost(s) else { return nil }
         if TripOdometer.finished(arrived: s.hasArrived, remainingMeters: s.state.remainingDistance) { return (c, false) }
-        c.trip.energy = s.odometer.drivenEnergy(vehicle: tolls.vehicle, plusAlong: s.state.distanceAlong,
+        c.trip.energy = s.odometer.drivenEnergy(vehicle: c.car ?? tolls.vehicle, plusAlong: s.state.distanceAlong,
                                                 seconds: s.state.distanceAlong / max(1, s.route.length) * s.route.expectedTravelTime)
         return (c, true)
     }
