@@ -209,7 +209,7 @@ struct TripCostSettingsView: View {
                     ForEach(d.agencies, id: \.id) { a in
                         LabeledContent(a.name) {
                             Text(a.status == "unknown" ? "Price unknown" : "Checked \(a.checked)")
-                                .foregroundStyle(a.status == "unknown" || d.stale(at: Date()).contains(a.id) ? Color.orange : Color.secondary)
+                                .foregroundStyle(a.status == "unknown" || d.stale(at: Date()).contains { $0.id == a.id } ? Color.orange : Color.secondary)
                         }
                     }
                 } header: { Text("Toll prices") } footer: {
