@@ -94,6 +94,7 @@ final class AppModel {
         if let scenario = Demo.requested {
             roads.load()
             await Demo.run(scenario, model: self)
+            await Demo.markReady(scenario)
             return
         }
         #endif

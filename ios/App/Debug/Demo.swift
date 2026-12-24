@@ -23,6 +23,30 @@ enum Demo {
     }
     static var isRunning: Bool { requested != nil }
 
+    /// Screens with no map or route on them: the screenshot script gives these 3 seconds.
+    static let mapless: Set<Scenario> = [.settings, .recorder, .take, .stories, .journal, .myStories, .tripCostSettings]
+    /// When the map camera last finished moving (ContentView sets it).
+    @MainActor static var cameraSettledAt: Date?
+
+    /// Tells the screenshot script the screen is ready: writes Documents/demo-ready once the scenario has run
+    /// (routes loaded), the map camera has been still for a second, and tiles have had a moment to draw.
+    /// The script waits at most 28 seconds for it either way.
+    @MainActor
+    static func markReady(_ s: Scenario) async {
+        if !mapless.contains(s) {
+            let start = Date()
+            while Date().timeIntervalSince(start) < 20 {
+                if let t = cameraSettledAt, Date().timeIntervalSince(t) >= 1 { break }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            try? await Task.sleep(for: .milliseconds(1500))   // map tiles and Look Around after the camera stops
+        } else {
+            try? await Task.sleep(for: .milliseconds(300))    // one layout pass for the sheet
+        }
+        guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        try? Data(s.rawValue.utf8).write(to: dir.appendingPathComponent("demo-ready"))
+    }
+
     /// Boston Common, heading toward Fenway Park.
     static let start = CLLocation(coordinate: CLLocationCoordinate2D(latitude: 42.35510, longitude: -71.06540), altitude: 10,
                                   horizontalAccuracy: 5, verticalAccuracy: 5, course: 250, speed: 0, timestamp: Date())

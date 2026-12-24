@@ -126,6 +126,9 @@ struct ContentView: View {
             }
         }
         .onMapCameraChange(frequency: .onEnd) { _ in
+            #if DEBUG
+            Demo.cameraSettledAt = Date()
+            #endif
             if isDriving && camera.positionedByUser && following {
                 withAnimation(reduceMotion ? nil : .snappy) { following = false }
             }

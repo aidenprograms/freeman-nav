@@ -1,36 +1,64 @@
 name: Screenshots
 
-# Builds a debug app for the simulator, opens every main screen with sample data (ios/App/Debug/Demo.swift)
-# in light and dark mode, and saves the screenshots as an artifact. Publishes nothing.
+# Builds a debug app for the simulator, opens the main screens with sample data (ios/App/Debug/Demo.swift)
+# and saves the screenshots as artifacts. Publishes nothing.
+#
+# When it runs:
+#   - by hand (Actions tab or `gh workflow run screenshots.yml --ref <branch> -f screens="trip-cost toll-list"`),
+#     with a short list by default; screens="all" takes every screen;
+#   - once per release, every screen, after "Build iOS app" succeeds on main.
+# It no longer runs on every push.
+#
+# One build job, then light, dark and large text as three jobs side by side.
 on:
   workflow_dispatch:
     inputs:
       screens:
-        description: "Only these screens, separated by spaces (empty: all)"
+        description: 'Screens, separated by spaces ("all" for every screen)'
         required: false
-        default: ""
-  push:
-    branches-ignore: [main]
-    paths: ["ios/**", "scripts/take_screenshots.sh", ".github/workflows/screenshots.yml"]
+        default: "preview driving arrival settings"
+      modes:
+        description: "Which of light, dark and bigtext"
+        required: false
+        default: "light dark bigtext"
+  workflow_run:
+    workflows: ["Build iOS app"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: screenshots-${{ github.ref }}
+  group: screenshots-${{ github.event_name == 'workflow_run' && 'release' || github.ref }}
   cancel-in-progress: true
 
+env:
+  # Every screen after a release; the hand-picked list otherwise.
+  SCREENS: ${{ github.event_name == 'workflow_run' && 'all' || inputs.screens }}
+  REF: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
-  screenshots:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     # Intel machines: a separate pool, used when Apple-silicon machines are short (2026-12-22, again 2026-12-23).
     runs-on: macos-15-intel
-    timeout-minutes: 90  # about 50 min with 51 screens on Intel
+    timeout-minutes: 30
+    outputs:
+      modes: ${{ steps.modes.outputs.modes }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      - run: brew install xcodegen
+      # The release binary takes seconds; `brew install xcodegen` took 7 minutes here (2026-12-24).
+      - name: Install XcodeGen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Build for the simulator
         working-directory: ios
         run: |
@@ -40,13 +68,46 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             GITHUB_REPO="${{ github.repository }}" ETA_SERVER_URL="${{ vars.ETA_SERVER_URL }}" build 2>&1 \
             | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+          cd build/Build/Products/Debug-iphonesimulator && zip -qry "$RUNNER_TEMP/app.zip" FreemanNav.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-app
+          path: ${{ runner.temp }}/app.zip
+          retention-days: 1
+      - id: modes
+        env:
+          MODES: ${{ github.event_name == 'workflow_run' && 'light dark bigtext' || inputs.modes }}
+        run: echo "modes=$(python3 -c 'import json,os; print(json.dumps(os.environ["MODES"].split()))')" >> "$GITHUB_OUTPUT"
+
+  shots:
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(needs.build.outputs.modes) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+          sparse-checkout: scripts
+      # Same Xcode as the build, so its simulator runtime matches the app.
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+          path: ${{ runner.temp }}
+      - run: unzip -q "$RUNNER_TEMP/app.zip" -d "$RUNNER_TEMP"
       - name: Take screenshots
         env:
-          SCREENS: ${{ inputs.screens }}
-        run: scripts/take_screenshots.sh ios/build/Build/Products/Debug-iphonesimulator/FreemanNav.app shots
+          MODES: ${{ matrix.mode }}
+        run: scripts/take_screenshots.sh "$RUNNER_TEMP/FreemanNav.app" shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.mode }}
           path: shots/
           retention-days: 14
