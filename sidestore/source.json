@@ -16,6 +16,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.0.11",
+          "buildVersion": "11",
+          "date": "2026-12-24T00:23:59Z",
+          "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.11/FreemanNav.ipa",
+          "size": 1837377,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.10",
           "buildVersion": "10",
           "date": "2026-12-23T09:08:06Z",
@@ -45,14 +53,6 @@
           "date": "2026-12-22T21:50:52Z",
           "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.7/FreemanNav.ipa",
           "size": 971214,
-          "minOSVersion": "17.0"
-        },
-        {
-          "version": "1.0.6",
-          "buildVersion": "6",
-          "date": "2026-12-22T09:33:06Z",
-          "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.6/FreemanNav.ipa",
-          "size": 842818,
           "minOSVersion": "17.0"
         }
       ],
