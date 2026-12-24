@@ -173,7 +173,7 @@ final class GasStore {
         }
         let step = max(1, ahead.count / 400)
         let thin = ahead.enumerated().filter { $0.offset % step == 0 || $0.offset == ahead.count - 1 }.map(\.element)
-        let body: [String: Any] = ["mode": "route", "polyline": Polyline.encode(thin),
+        let body: [String: Any] = ["mode": "route", "polyline": PolylineCodec.encode(thin),
                                    "origin": ["lat": here.latitude, "lon": here.longitude]]
         await run(body, here: here, line: line, vehicle: vehicle, fromButton: fromButton, atStart: atStart)
     }
