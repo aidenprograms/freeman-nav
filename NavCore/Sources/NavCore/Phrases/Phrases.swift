@@ -39,6 +39,8 @@ public enum PhraseToken: Sendable, Equatable, Hashable, Codable {
     case maneuver(String)      // e.g. "turn_left", "take_exit", "roundabout_exit_2"
     case connector(String)     // "onto", "toward", "then"
     case street(String)        // normalized street key
+    /// A place turned into, e.g. "into the parking lot". Always said by the iPhone voice; not a recorded phrase.
+    case place(String)
     case number(Int)
     case letter(String)        // "A"..."F"
     case system(String)        // "starting_route", "rerouting", "arrived", ...
@@ -49,6 +51,7 @@ public enum PhraseToken: Sendable, Equatable, Hashable, Codable {
         case .maneuver(let m): return "man.\(m)"
         case .connector(let c): return "conn.\(c)"
         case .street(let s): return "street:\(s)"
+        case .place(let s): return "place:\(s)"
         case .number(let n): return "num.\(n)"
         case .letter(let l): return "letter.\(l.uppercased())"
         case .system(let s): return "sys.\(s)"
@@ -62,6 +65,7 @@ public enum PhraseToken: Sendable, Equatable, Hashable, Codable {
         case .maneuver(let m): return PhraseBank.maneuverText[m] ?? m.replacingOccurrences(of: "_", with: " ")
         case .connector(let c): return c
         case .street(let s): return StreetNormalizer.displayCase(s)
+        case .place(let s): return s
         case .number(let n): return String(n)
         case .letter(let l): return l.uppercased()
         case .system(let s): return PhraseBank.systemText[s] ?? s
@@ -72,9 +76,9 @@ public enum PhraseToken: Sendable, Equatable, Hashable, Codable {
 extension StreetNormalizer {
     /// "massachusetts avenue" -> "Massachusetts Avenue", "interstate 93 north" -> "Interstate 93 North".
     public static func displayCase(_ s: String) -> String {
-        if s.hasPrefix("u.s. ") { return "U.S. " + s.dropFirst(5).split(separator: " ").map { $0.capitalized }.joined(separator: " ") }
-        return s.split(separator: " ").map { w in
-            w.first?.isNumber == true ? String(w).uppercased() : w.prefix(1).uppercased() + w.dropFirst()
+        s.split(separator: " ").map { w in
+            if w == "u.s." { return "U.S." }
+            return w.first?.isNumber == true ? String(w).uppercased() : w.prefix(1).uppercased() + w.dropFirst()
         }.joined(separator: " ")
     }
 }
@@ -188,6 +192,8 @@ public enum PhraseComposer {
         guard includeStreet else { return out }
         if let s = m.street.map(StreetNormalizer.normalize), !s.isEmpty {
             out.append(.connector("onto")); out.append(.street(s))
+        } else if let place = m.into, !place.isEmpty {
+            out.append(.place("into " + place))
         } else if let tw = m.toward.map(StreetNormalizer.normalize), !tw.isEmpty, m.kind.isExitLike || m.kind == .keepLeft || m.kind == .keepRight {
             out.append(.connector("toward")); out.append(.street(tw))
         }
@@ -203,6 +209,11 @@ public enum PhraseComposer {
             t += maneuverTokens(n, includeStreet: false)
         }
         return Utterance(tokens: t)
+    }
+
+    /// The short prompt at the turn itself: just the maneuver ("Turn left.", "Take exit 26.").
+    public static func turnNow(_ m: Maneuver) -> Utterance {
+        Utterance(tokens: maneuverTokens(m, includeStreet: false))
     }
 
     static func splitExit(_ s: String) -> (Int, String?)? {

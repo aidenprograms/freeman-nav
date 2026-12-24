@@ -54,7 +54,7 @@ public struct RecordingProgress: Codable, Sendable, Equatable {
             case .connector: return 3
             case .letter: return 4
             case .number: return 5
-            case .street: return 6
+            case .street, .place: return 6
             }
         }
         return all.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)

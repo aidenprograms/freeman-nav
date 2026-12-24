@@ -24,7 +24,29 @@ public struct MapMatcher: Sendable {
 
     /// Returns one entry per sample; nil where no road matched.
     public func match(_ line: Polyline, roads: RoadSource) -> [MatchedSample?] {
-        let samples = line.samples(every: sampleSpacing)
+        match(line, roads: roads, range: nil)
+    }
+
+    /// Matches only the samples within `range` (meters along the line), with nil for the rest, so a long
+    /// route's first miles can be matched first and the rest later. `merge` joins the parts.
+    public func match(_ line: Polyline, roads: RoadSource, range: ClosedRange<Double>?) -> [MatchedSample?] {
+        let all = line.samples(every: sampleSpacing)
+        guard let range else { return solve(line, all, roads: roads) }
+        // A sample on the boundary belongs to the first part only.
+        let keep = all.indices.filter { range.contains(all[$0].distance) && !(range.lowerBound > 0 && all[$0].distance == range.lowerBound) }
+        guard let lo = keep.first, let hi = keep.last else { return Array(repeating: nil, count: all.count) }
+        let part = solve(line, Array(all[lo...hi]), roads: roads)
+        var out = [MatchedSample?](repeating: nil, count: all.count)
+        for (k, m) in part.enumerated() { out[lo + k] = m }
+        return out
+    }
+
+    /// Joins matches of different stretches: each sample takes whichever part matched it.
+    public static func merge(_ a: [MatchedSample?], _ b: [MatchedSample?]) -> [MatchedSample?] {
+        zip(a, b).map { $0 ?? $1 }
+    }
+
+    private func solve(_ line: Polyline, _ samples: [(distance: Double, coordinate: Coordinate)], roads: RoadSource) -> [MatchedSample?] {
         var cands: [[Candidate]] = []
         for (i, s) in samples.enumerated() {
             let d1 = max(0, s.distance - 5), d2 = min(line.length, s.distance + 5)

@@ -54,6 +54,7 @@ public struct VoicePackManifest: Codable, Sendable, Equatable {
         for t in kept {
             if let c = clips[t.key] { parts.append(.clip(c)) }
             else if case .street = t { parts.append(.spoken(t.text)) }
+            else if case .place = t { parts.append(.spoken(t.text)) }
             else { return nil }
         }
         guard !parts.isEmpty else { return nil }

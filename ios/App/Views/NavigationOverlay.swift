@@ -56,7 +56,7 @@ struct NavigationOverlay: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             if session.hasArrived {
-                ArrivedCard(name: session.destinationName, cost: model.finalCost(session)?.trip.headline,
+                ArrivedCard(name: session.destinationName, cost: model.finalCost(session)?.cost.trip.headline,
                             continueName: model.continueTo.map { $0.name ?? "your destination" },
                             onContinue: { Task { await model.continueAfterStop() } }, onDone: { model.endNavigation() })
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -287,6 +287,7 @@ struct TripBar: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.m)) : AnyLayout(HStackLayout(spacing: Theme.Space.l))
         layout {
             VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                 Text(Format.clock(session.arrivalDate))
                     .font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
                 Text("\(Format.duration(session.state.remainingTime)) · \(Format.distance(session.state.remainingDistance))")
@@ -299,9 +300,26 @@ struct TripBar: View {
                     Label(change, systemImage: "dollarsign.circle")
                         .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                 }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left\(session.tollWarning ? ", route has tolls" : "")\(session.tollChange.map { ", \($0)" } ?? "")")
+                // Trip cost: shown, never spoken. Tapping it lists the tolls and gas.
+                if let cost = model.liveCost(session), let label = cost.drivingLabel {
+                    Button { model.tollListCost = cost } label: {
+                        Label(label, systemImage: "dollarsign.circle")
+                            .font(.footnote.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(cost.trip.isFloor ? Color.orange : Color.secondary)
+                            .frame(minHeight: 32, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Trip cost estimate, \(label)")
+                    .accessibilityHint("Shows tolls and gas")
+                    .sheet(item: Binding(get: { model.tollListCost.map(IdentifiedCost.init) }, set: { model.tollListCost = $0?.cost })) {
+                        TollListSheet(cost: $0.cost)
+                    }
+                }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Arriving \(Format.clock(session.arrivalDate)), \(Format.duration(session.state.remainingTime)), \(Format.distance(session.state.remainingDistance)) left\(session.tollWarning ? ", route has tolls" : "")\(session.tollChange.map { ", \($0)" } ?? "")")
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             HStack(spacing: Theme.Space.l) {
             if typeSize.isAccessibilitySize { Spacer(minLength: 0) }

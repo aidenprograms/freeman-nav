@@ -56,6 +56,8 @@ public struct Maneuver: Sendable, Codable, Equatable {
     public var roundaboutExit: Int?
     /// For .arrive: which side the destination is on.
     public var arrivalSide: Side?
+    /// A place turned into rather than a street, e.g. "the parking lot" ("Turn left into the parking lot").
+    public var into: String?
 
     public init(kind: ManeuverKind, street: String? = nil, toward: String? = nil, exitNumber: String? = nil,
                 roundaboutExit: Int? = nil, arrivalSide: Side? = nil) {

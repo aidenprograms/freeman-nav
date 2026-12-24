@@ -19,6 +19,12 @@ struct RoutePreviewCard: View {
         .sheet(item: Binding(get: { model.tollListCost.map(IdentifiedCost.init) }, set: { model.tollListCost = $0?.cost })) {
             TollListSheet(cost: $0.cost)
         }
+        .sheet(item: Binding(get: { model.carField }, set: { model.carField = $0 })) { field in
+            NavigationStack {
+                CarSettingsForm(focus: field)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { model.carField = nil } } }
+            }
+        }
         .alert("Add to Favorites", isPresented: $showAddFavorite) {
             TextField("Name (e.g. Home)", text: $favoriteName)
             Button("Add") { addFavorite() }

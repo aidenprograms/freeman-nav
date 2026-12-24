@@ -28,6 +28,7 @@ public enum InstructionParser {
         // Street / toward extraction works on the original casing.
         m.street = extractStreet(raw)
         m.toward = capture(raw, #"(?i)\btowards?\s+(.+?)\s*[.]?$"#)
+        if m.street == nil { m.into = capture(raw, #"(?i)^(?:turn|keep|bear|slight|sharp|make a)\s+(?:sharp\s+)?(?:left|right)\s+into\s+(.+?)\s*[.]?$"#).map { $0.lowercased() } }
 
         if isFirst && t.isEmpty {
             m.kind = .depart

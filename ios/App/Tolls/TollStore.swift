@@ -15,14 +15,16 @@ final class TollStore {
     private(set) var lastProblem: String?
 
     var payment: TollPayment? {
-        didSet { UserDefaults.standard.set(payment?.rawValue, forKey: "tollPayment") }
+        didSet { UserDefaults.standard.set(payment?.rawValue, forKey: "tollPayment"); if payment != oldValue { onChange?() } }
     }
+    /// Called when the payment or the car changes, so every route's cost is redone at once.
+    @ObservationIgnored var onChange: (() -> Void)?
     /// The one-time "How do you pay tolls?" question has been asked.
     var askedPayment: Bool {
         didSet { UserDefaults.standard.set(askedPayment, forKey: "tollPaymentAsked") }
     }
     var vehicle: VehicleCost {
-        didSet { Self.save(vehicle, "vehicle.json") }
+        didSet { Self.save(vehicle, "vehicle.json"); if vehicle != oldValue { onChange?() } }
     }
     private(set) var history: [CostRecord] = []
 
@@ -34,6 +36,8 @@ final class TollStore {
         var tollAmount: Double?
         var energy: Double?
         var total: String
+        /// Ended by hand before reaching the destination (gas is for what was driven).
+        var unfinished: Bool? = nil
     }
 
     init() {
@@ -68,6 +72,7 @@ final class TollStore {
     private func use(_ d: TollData?) {
         data = d
         estimator = d.map(TollEstimator.init(data:))
+        DebugLog.shared.write(d.map { "toll file loaded: version \($0.version), \($0.points.count) points" } ?? "toll file NOT loaded: trip cost shows gas only")
     }
 
     static var base: URL? {
@@ -107,24 +112,40 @@ final class TollStore {
         return (r.low, r.high.amount != r.low.amount ? r.high : nil)
     }
 
-    func cost(for route: MKRoute, departure: Date = Date()) -> RouteCost? {
-        guard let t = tolls(for: route, departure: departure) else { return nil }
+    /// Always a cost for a driving route: without the toll file, tolls are "price unknown" when MapKit says
+    /// the route has them and "none" otherwise, so the gas part (or what's missing for it) still shows.
+    func cost(for route: MKRoute, departure: Date = Date()) -> RouteCost {
         let energy = vehicle.cost(meters: route.distance, seconds: route.expectedTravelTime)
+        guard let t = tolls(for: route, departure: departure) else {
+            let tolls = TollEstimate(items: [], status: route.hasTolls ? .unknown : .none, notIncluded: [], stale: [], mapKitDisagrees: false)
+            return RouteCost(trip: TripCost(tolls: tolls, energy: energy, energyWord: vehicle.energyWord), highTolls: nil,
+                             seconds: route.expectedTravelTime, missing: vehicle.missing)
+        }
         if t.estimate.mapKitDisagrees {
             DebugLog.shared.write("tolls: our match and MapKit disagree on \(route.name): \(t.estimate.label), MapKit hasTolls=\(route.hasTolls)")
         }
         return RouteCost(trip: TripCost(tolls: t.estimate, energy: energy, energyWord: vehicle.energyWord),
-                         highTolls: t.high, seconds: route.expectedTravelTime)
+                         highTolls: t.high, seconds: route.expectedTravelTime, missing: vehicle.missing)
+    }
+
+    /// One debug-log line per route: what was known and what the card shows. Never the MPG or price values.
+    func logCost(_ c: RouteCost, route: MKRoute, index: Int) {
+        let v = vehicle
+        let file = data.map { "loaded v\($0.version)" } ?? "not loaded"
+        DebugLog.shared.write("cost[route \(index)]: toll file \(file), payment \(payment?.rawValue ?? "not chosen"), car \(v.kind.rawValue), "
+            + "mpg \(v.mpg != nil || (v.mpgCity != nil && v.mpgHighway != nil) ? "set" : "not set"), "
+            + "price \((v.kind == .gas ? v.pricePerGallon : v.pricePerKWh) != nil ? "set" : "not set"), "
+            + "shown \"\(c.line)\"\(c.missing.map { ", gas missing: \($0.rawValue)" } ?? "")")
     }
 
     func agencyNotes(_ ids: Set<String>) -> [TollAgency] { data?.agencies.filter { ids.contains($0.id) } ?? [] }
 
     // MARK: history
 
-    func record(destination: String, cost: RouteCost) {
+    func record(destination: String, cost: RouteCost, unfinished: Bool = false) {
         let c = cost.trip
         history.insert(CostRecord(date: Date(), destination: destination, tolls: c.tolls.label, tollAmount: c.tolls.amount,
-                                  energy: c.energy, total: c.headline), at: 0)
+                                  energy: c.energy, total: c.headline, unfinished: unfinished ? true : nil), at: 0)
         Self.save(history, "cost-history.json")
     }
 
@@ -147,6 +168,22 @@ struct RouteCost: Equatable {
     /// With no payment chosen yet: the highest toll estimate (the card shows low–high).
     var highTolls: TollEstimate?
     var seconds: Double
+    /// What the car still needs for the gas part (the card says so, and tapping opens that field).
+    var missing: VehicleCost.Missing? = nil
+
+    /// The short estimate in the driving bar: "$14.60 gas", "$18.00 total", "$3.40 tolls". nil when nothing is known.
+    var drivingLabel: String? {
+        let t = trip.tolls
+        if let e = trip.energy {
+            if t.status == .none { return "\(TripCost.money(e)) \(trip.energyWord)" }
+            return "\(trip.isFloor ? "At least " : "")\(TripCost.money(trip.knownTotal)) total"
+        }
+        switch t.status {
+        case .none: return nil
+        case .unknown: return "Tolls: price unknown"
+        default: return t.amount.map { "\(trip.isFloor ? "At least " : "")\(TripCost.money($0)) tolls" }
+        }
+    }
 
     /// The line under a route's time.
     var line: String {

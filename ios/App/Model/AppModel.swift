@@ -25,6 +25,8 @@ final class AppModel {
     var continueTo: MKMapItem?
     /// Cost of each route on the card (drive only), parallel to `routes`.
     private(set) var routeCosts: [RouteCost?] = []
+    /// The car form opened from the route card, on the field that's missing.
+    var carField: CarField?
     /// Out and back, each priced on its own route; nil until asked for.
     private(set) var roundTrip: RouteCost?
     private(set) var loadingRoundTrip = false
@@ -97,6 +99,10 @@ final class AppModel {
             }
         }
         location.requestPermission()
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+        DebugLog.shared.write("launch: Freeman Nav \(version)")
+        // A changed car, price or payment reprices every route on the card right away.
+        tolls.onChange = { [weak self] in self?.refreshCosts() }
         #if DEBUG
         if let scenario = Demo.requested {
             roads.load()
@@ -186,8 +192,11 @@ final class AppModel {
     func refreshCosts() {
         guard travelMode == .drive else { routeCosts = []; return }
         let now = Date()
-        routeCosts = routes.map { tolls.cost(for: $0, departure: now) }
+        let costs: [RouteCost?] = routes.map { tolls.cost(for: $0, departure: now) }
+        let changed = costs != routeCosts
+        routeCosts = costs
         roundTrip = nil
+        if changed { for (i, c) in costs.enumerated() { if let c { tolls.logCost(c, route: routes[i], index: i) } } }
     }
 
     /// Prices the way back on its own route (some tolls charge one direction only), then adds it to the way out.
@@ -198,11 +207,11 @@ final class AppModel {
         defer { loadingRoundTrip = false }
         let home = MKMapItem(placemark: MKPlacemark(coordinate: here))
         let start = MKMapItem(placemark: MKPlacemark(coordinate: destination.placemark.coordinate))
-        guard let back = try? await RouteService.routes(from: start.placemark.coordinate, to: home, avoidTolls: avoidTolls).first,
-              let backCost = tolls.cost(for: back, departure: Date().addingTimeInterval(out.expectedTravelTime)) else {
+        guard let back = try? await RouteService.routes(from: start.placemark.coordinate, to: home, avoidTolls: avoidTolls).first else {
             errorMessage = "Couldn't get the way back for a round-trip price."
             return
         }
+        let backCost = tolls.cost(for: back, departure: Date().addingTimeInterval(out.expectedTravelTime))
         roundTrip = RouteCost(trip: TripCost.roundTrip(outCost.trip, backCost.trip), highTolls: nil,
                               seconds: out.expectedTravelTime + back.expectedTravelTime)
     }
@@ -269,18 +278,32 @@ final class AppModel {
         }
     }
 
-    /// The trip's cost as driven: tolls recounted after any reroute, plus the gas estimated at the start.
-    func finalCost(_ s: NavigationSession) -> RouteCost? {
+    /// The trip's cost as it stands: tolls recounted after any reroute, gas for the miles already driven
+    /// plus the current route (the same as the start estimate until a reroute).
+    func liveCost(_ s: NavigationSession) -> RouteCost? {
         guard !s.walking, let start = tripCost else { return nil }
         var c = start
         if let t = s.tolls { c.trip.tolls = t }
         c.highTolls = nil
+        c.trip.energy = s.odometer.energy(vehicle: tolls.vehicle, routeMeters: s.route.length, routeSeconds: s.route.expectedTravelTime)
+        c.trip.energyWord = tolls.vehicle.energyWord
+        c.missing = tolls.vehicle.missing
         return c
     }
 
+    /// At the end: arrived (or ended by hand within 400 m) is the whole trip; ended earlier is marked unfinished
+    /// and its gas is for the miles actually driven.
+    func finalCost(_ s: NavigationSession) -> (cost: RouteCost, unfinished: Bool)? {
+        guard var c = liveCost(s) else { return nil }
+        if TripOdometer.finished(arrived: s.hasArrived, remainingMeters: s.state.remainingDistance) { return (c, false) }
+        c.trip.energy = s.odometer.drivenEnergy(vehicle: tolls.vehicle, plusAlong: s.state.distanceAlong,
+                                                seconds: s.state.distanceAlong / max(1, s.route.length) * s.route.expectedTravelTime)
+        return (c, true)
+    }
+
     func endNavigation() {
-        if let s = session, s.hasArrived, let c = finalCost(s) {
-            tolls.record(destination: s.destinationName, cost: c)
+        if let s = session, let f = finalCost(s) {
+            tolls.record(destination: s.destinationName, cost: f.cost, unfinished: f.unfinished)
         }
         tripCost = nil
         let hadStories = session?.stories != nil
@@ -432,7 +455,7 @@ extension AppModel {
     func continueAfterStop() async {
         guard let next = continueTo else { return }
         continueTo = nil
-        if let s = session, s.hasArrived, let c = finalCost(s) { tolls.record(destination: s.destinationName, cost: c) }
+        if let s = session, let f = finalCost(s) { tolls.record(destination: s.destinationName, cost: f.cost, unfinished: f.unfinished) }
         session?.stop(lastLocation: location.lastLocation, endShare: false)
         session = nil
         location.endNavigation()

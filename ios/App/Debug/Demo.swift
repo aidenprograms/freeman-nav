@@ -15,6 +15,10 @@ enum Demo {
         case regional
         case storyCard = "story-card", stories, journal, myStories = "my-stories"
         case gas, gasPing = "gas-ping"
+        /// Trip cost with each car setup (1.0.14). Run in this order: cost-restart sets nothing and shows what
+        /// cost-split saved, as after closing and reopening the app.
+        case costNone = "cost-none", costMPG = "cost-mpg", costPrice = "cost-price", costBoth = "cost-both"
+        case costSplit = "cost-split", costRestart = "cost-restart"
     }
 
     static var requested: Scenario? {
@@ -130,6 +134,17 @@ enum Demo {
             seedCar(model)
             await model.choose(logan)
             if s == .tollList { model.tollListCost = model.routeCosts.first ?? nil }
+        case .costNone, .costMPG, .costPrice, .costBoth, .costSplit:
+            model.tolls.payment = nil
+            model.tolls.askedPayment = true
+            var car = VehicleCost()
+            if s == .costMPG || s == .costBoth { car.mpg = 32 }
+            if s == .costPrice || s == .costBoth || s == .costSplit { car.pricePerGallon = 3.09; car.priceSet = Date() }
+            if s == .costSplit { car.mpgCity = 26; car.mpgHighway = 35 }
+            model.tolls.vehicle = car
+            await model.choose(logan)
+        case .costRestart:
+            await model.choose(logan)
         case .tripCostSettings:
             seedCar(model)
             model.showSettings = true

@@ -28,6 +28,12 @@ final class NavigationSession {
     /// Set only when a reroute changed the toll estimate; the trip bar shows it until the next change.
     private(set) var tollChange: String?
     @ObservationIgnored var tollEstimate: ((MKRoute) -> TollEstimate?)?
+    /// Miles and minutes driven on earlier routes of this trip (gas after a reroute counts them).
+    private(set) var odometer = TripOdometer()
+    @ObservationIgnored private var routeStartClock = 0.0
+    /// Lane matching belongs to one route: a reroute or End makes older results stale.
+    @ObservationIgnored private var laneJobs = RouteJobs()
+    @ObservationIgnored private var laneTask: Task<Void, Never>?
 
     @ObservationIgnored private let narrator: Narrator
     @ObservationIgnored private let roads: RoadSource?
@@ -94,6 +100,8 @@ final class NavigationSession {
 
     /// `endShare: false` when the trip goes on to a gas stop or on from one: a shared ETA keeps running.
     func stop(lastLocation: CLLocation?, endShare: Bool = true) {
+        laneJobs.cancel()
+        laneTask?.cancel()
         stories?.end()
         stories = nil
         narrator.stop()
@@ -154,6 +162,8 @@ final class NavigationSession {
             guard let r = try await RouteService.routes(from: here, to: destination, type: transportType,
                                                          avoidTolls: avoidTolls, alternates: false).first else { return }
             let passedAlong = state.distanceAlong
+            odometer.reroute(passedAlong: passedAlong, elapsed: clock - routeStartClock)
+            routeStartClock = clock
             mkRoute = r
             tollWarning = avoidTolls && r.hasTolls
             recountTolls(newRoute: r, passedAlong: passedAlong)
@@ -190,28 +200,55 @@ final class NavigationSession {
 
     // MARK: roads: lanes and speed limits
 
+    /// Matches the route to the road file: the first 20 miles first (lanes for the next turns appear quickly),
+    /// then the rest in the background. Results for a route that has since been replaced or ended are dropped.
     private func computeLanes() {
-        guard let roads else { lanes = [:]; return }
+        laneTask?.cancel()
+        lanes = [:]; matchedSegmentIds = []
+        guard let roads else { return }
         let r = engine.route
-        Task.detached(priority: .utility) {
-            let matches = MapMatcher().match(r.polyline, roads: roads)
-            var result: [Int: LaneGuidance] = [:]
-            for i in r.steps.indices.dropFirst() {
-                let s = r.steps[i]
-                let next = r.steps.indices.contains(i + 1) ? r.steps[i + 1] : nil
-                if let g = LaneAdvisor.guidance(matches: matches, maneuverDistance: s.maneuverDistance, kind: s.maneuver.kind,
-                                                nextKind: next?.maneuver.kind, nextDistance: next?.maneuverDistance) {
-                    result[i] = g
-                }
-            }
-            let ids = Set(matches.compactMap { $0?.segment.id })
-            let coverage = matches.isEmpty ? 0 : Double(matches.compactMap { $0 }.count) / Double(matches.count)
-            await MainActor.run {
-                self.lanes = result
-                self.matchedSegmentIds = ids
-                DebugLog.shared.write("road match: \(Int(coverage * 100))% of route, lane guidance at \(result.count) maneuvers")
+        let job = laneJobs.begin()
+        let firstStretch = 20 * Geo.metersPerMile
+        let started = Date()
+        laneTask = Task.detached(priority: .utility) { [weak self] in
+            let matcher = MapMatcher()
+            let long = r.polyline.length > firstStretch * 1.25
+            var matches = long ? matcher.match(r.polyline, roads: roads, range: 0...firstStretch) : matcher.match(r.polyline, roads: roads)
+            if Task.isCancelled { return }
+            let first = Self.laneResult(r, matches)
+            guard await self?.acceptLanes(first, matches: matches, job: job, label: long ? "first 20 mi" : "route", started: started) == true,
+                  long, !Task.isCancelled else { return }
+            matches = MapMatcher.merge(matches, matcher.match(r.polyline, roads: roads, range: firstStretch...r.polyline.length))
+            if Task.isCancelled { return }
+            _ = await self?.acceptLanes(Self.laneResult(r, matches), matches: matches, job: job, label: "rest of route", started: started)
+        }
+    }
+
+    nonisolated private static func laneResult(_ r: NavRoute, _ matches: [MatchedSample?]) -> [Int: LaneGuidance] {
+        var result: [Int: LaneGuidance] = [:]
+        for i in r.steps.indices.dropFirst() {
+            let s = r.steps[i]
+            let next = r.steps.indices.contains(i + 1) ? r.steps[i + 1] : nil
+            if let g = LaneAdvisor.guidance(matches: matches, maneuverDistance: s.maneuverDistance, kind: s.maneuver.kind,
+                                            nextKind: next?.maneuver.kind, nextDistance: next?.maneuverDistance) {
+                result[i] = g
             }
         }
+        return result
+    }
+
+    /// Takes lane results only if they belong to the route now being driven.
+    private func acceptLanes(_ result: [Int: LaneGuidance], matches: [MatchedSample?], job: Int, label: String, started: Date) -> Bool {
+        guard laneJobs.isCurrent(job), !hasArrived else {
+            DebugLog.shared.write("road match (\(label)) dropped: the route changed")
+            return false
+        }
+        lanes = result
+        matchedSegmentIds = Set(matches.compactMap { $0?.segment.id })
+        let done = matches.compactMap { $0 }.count
+        let tried = matches.isEmpty ? 1 : matches.count
+        DebugLog.shared.write("road match (\(label)): \(Int(Double(done) / Double(tried) * 100))% of route samples, lane guidance at \(result.count) maneuvers, \(String(format: "%.1f", Date().timeIntervalSince(started))) s")
+        return true
     }
 
     private func updateSpeedLimit(_ fix: LocationFix) {

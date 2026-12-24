@@ -56,6 +56,7 @@ public struct GasPing: Sendable, Equatable {
     public var kind: Kind
     public var station: GasStation
     public var text: String
+    public init(kind: Kind, station: GasStation, text: String) { self.kind = kind; self.station = station; self.text = text }
 }
 
 public struct GasConfig: Sendable {

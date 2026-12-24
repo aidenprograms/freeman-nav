@@ -30,8 +30,10 @@ final class SimulatedDriveTests: XCTestCase {
         XCTAssertEqual(texts, [
             "In a quarter mile, turn right onto Elm Street.",
             "In 500 feet, turn right onto Elm Street.",
+            "Turn right.",
             "In a quarter mile, turn left onto Oak Avenue.",
             "In 500 feet, turn left onto Oak Avenue.",
+            "Turn left.",
             "Your destination is on the right.",
         ])
         XCTAssertEqual(log.announcements.first?.text, "Starting route.")
@@ -49,7 +51,7 @@ final class SimulatedDriveTests: XCTestCase {
         XCTAssertTrue(step1[0].text.hasSuffix("turn right onto Elm Street, then turn left."), step1[0].text)
         // The left turn gets no early heads-up (it was chained) but still gets its own final.
         let step2 = log.maneuverAnnouncements.filter { $0.stepIndex == 2 }
-        XCTAssertEqual(step2.map(\.kind), [.final])
+        XCTAssertEqual(step2.map(\.kind), [.final, .now])   // 1.0.14: the short "Turn left." at the corner
         XCTAssertTrue(step2[0].text.contains("turn left onto Oak Avenue"))
         XCTAssertEqual(log.offRouteCount, 0)
         assertInvariants(log, route: route)
@@ -135,10 +137,11 @@ final class SimulatedDriveTests: XCTestCase {
         var engine = GuidanceEngine(route: route)
         let log = drive(&engine, DriveSimulator(path: route.polyline, speed: 30).fixes())
         let exitAnns = log.maneuverAnnouncements.filter { $0.stepIndex == 1 }
-        XCTAssertEqual(exitAnns.map(\.kind), [.early, .early, .final])
-        XCTAssertEqual(exitAnns.map(\.tier), [.twoMiles, .oneMile, .quarterMile])
-        XCTAssertEqual(exitAnns.last?.text, "In a quarter mile, take exit 26 toward Storrow Drive.")
-        XCTAssertTrue(exitAnns.last!.utterance.tokens.contains(.number(26)))
+        XCTAssertEqual(exitAnns.map(\.kind), [.early, .early, .final, .now])
+        XCTAssertEqual(exitAnns.map(\.tier), [.twoMiles, .oneMile, .quarterMile, .now])
+        XCTAssertEqual(exitAnns[2].text, "In a quarter mile, take exit 26 toward Storrow Drive.")
+        XCTAssertEqual(exitAnns[3].text, "Take exit 26.")
+        XCTAssertTrue(exitAnns[2].utterance.tokens.contains(.number(26)))
         XCTAssertEqual(log.offRouteCount, 0)
         assertInvariants(log, route: route)
     }

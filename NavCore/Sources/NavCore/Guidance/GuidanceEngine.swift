@@ -34,8 +34,26 @@ public struct GuidanceConfig: Sendable {
     /// Above this speed (m/s, ~49 mph) the highway announcement tiers apply.
     public var highwaySpeed = 22.0
     public var chainDistance = 300.0
-    /// The city quarter-mile heads-up is given only if the turn is more than this many seconds away.
-    public var cityEarlyMinSeconds = 30.0
+    /// A town heads-up is given only if the turn is more than this many seconds away (0: whenever it fits
+    /// before the final prompt; walking uses 15). Driving was 30, which skipped it at 31 mph and up.
+    public var cityEarlyMinSeconds = 0.0
+    /// The short "Turn left." just before the turn, this many seconds ahead (nil: off, as on foot).
+    public var turnNowLead: ClosedRange<Double>? = 2.5...5.0
+    /// Seconds of quiet the turn-now prompt needs after the last prompt ends.
+    public var turnNowGap = 1.0
+    /// After a start or a reroute, turn prompts wait until this many fixes in a row point along the route
+    /// (or the car has moved `settleDistance` along it). Off-route checks never wait. 0: off.
+    public var settleFixes = 2
+    public var settleDistance = 40.0
+    public var settleHeadingDiff = 45.0
+    /// Arrival without reaching the route's last meters: slow (under `dwellSpeed`) for `dwellSeconds`
+    /// in a parking lot or off the road near the destination, or for `dwellOnRoadSeconds` close to it on the road.
+    public var dwellSpeed = 2.0
+    public var dwellSeconds = 8.0
+    public var dwellRadius = 150.0
+    public var dwellOffRoad = 10.0
+    public var dwellOnRoadSeconds = 120.0
+    public var dwellOnRoadRadius = 60.0
     /// Heads-up distances below highway speed, and at highway speed.
     public var cityEarlyTiers: [DistanceTier] = [.quarterMile]
     public var highwayEarlyTiers: [DistanceTier] = [.twoMiles, .oneMile, .quarterMile]
@@ -64,13 +82,20 @@ public struct GuidanceConfig: Sendable {
         c.cityEarlyTiers = [.ft300]
         c.cityEarlyMinSeconds = 15            // 300 ft is only ~22 s away at a run
         c.highwayEarlyTiers = []
+        c.turnNowLead = nil
+        c.settleFixes = 0
+        c.dwellSeconds = .infinity; c.dwellOnRoadSeconds = .infinity
         // Near a corner, one noisy fix can sit closer to the next street than to this one.
         c.maxForwardJump = 20
         return c
     }
 }
 
-public enum AnnouncementKind: String, Sendable, Equatable { case early, final, system }
+public enum AnnouncementKind: String, Sendable, Equatable {
+    case early, final, system
+    /// The short prompt just before the turn ("Turn left."), 3-5 s ahead.
+    case now
+}
 
 public struct Announcement: Sendable, Equatable {
     public var stepIndex: Int
@@ -112,6 +137,13 @@ public struct GuidanceEngine: Sendable {
 
     private var earlyDone: [Int: Set<DistanceTier>] = [:]
     private var finalDone: Set<Int> = []
+    private var nowDone: Set<Int> = []
+    /// When the last spoken prompt is expected to end (fix clock).
+    private var speechEnds = -Double.infinity
+    private var settleCount = 0
+    private var settleStart: Double?
+    private var settled = false
+    private var slowSince: Double?
     private var offCount = 0
     private var offSince: Double?
     private var heldJumps = 0
@@ -135,7 +167,8 @@ public struct GuidanceEngine: Sendable {
         state.remainingDistance = route.length
         state.remainingTime = route.expectedTravelTime
         state.distanceToManeuver = route.steps.indices.contains(state.upcomingStep) ? route.steps[state.upcomingStep].maneuverDistance : 0
-        earlyDone = [:]; finalDone = []
+        earlyDone = [:]; finalDone = []; nowDone = []
+        settleCount = 0; settleStart = nil; settled = config.settleFixes == 0; slowSince = nil
         offCount = 0; offSince = nil; joinedRoute = false; heldJumps = 0
         remainingTimeBase = (route.length, route.expectedTravelTime)
     }
@@ -161,6 +194,14 @@ public struct GuidanceEngine: Sendable {
     }
 
     public mutating func update(_ fix: LocationFix) -> [GuidanceEvent] {
+        let events = step(fix)
+        for case .announce(let a) in events {
+            speechEnds = max(speechEnds, fix.timestamp) + estimator.duration(of: a.utterance)
+        }
+        return events
+    }
+
+    private mutating func step(_ fix: LocationFix) -> [GuidanceEvent] {
         guard !state.hasArrived, route.polyline.points.count >= 2 else { return [] }
         if startTime == nil { startTime = fix.timestamp }
         let dt = lastFixTime.map { max(0, fix.timestamp - $0) } ?? 0
@@ -171,12 +212,43 @@ public struct GuidanceEngine: Sendable {
         let v0 = max(state.speed, fix.speed ?? 0, 15)
         let low = max(0, state.distanceAlong - 60)
         let high = min(route.length, state.distanceAlong + max(600, v0 * dt * 1.5 + 200))
-        guard let proj = route.polyline.project(fix.coordinate, window: low...high, course: fix.course) else { return [] }
+        // Until the heading has settled (start, reroute, parking lot), a wrong-way heading must not pull the
+        // snap ahead to the next corner: snap by position alone.
+        guard let proj = route.polyline.project(fix.coordinate, window: low...high, course: settled ? fix.course : nil) else { return [] }
         state.snapped = proj.point
         state.distanceFromRoute = proj.distanceFromLine
 
-        // 2. Off-route detection.
-        let far = proj.distanceFromLine > config.offRouteDistance
+        // 1b. Arrival by stopping near the destination (parking lots, where the route's last meters are rarely reached).
+        let lastIndex = route.steps.count - 1
+        let destination = route.polyline.points[route.polyline.points.count - 1]
+        let toDestination = Geo.distance(fix.coordinate, destination)
+        let slow = (fix.speed ?? state.speed) < config.dwellSpeed
+        let nearEnd = state.upcomingStep == lastIndex && toDestination <= config.dwellRadius
+        if nearEnd && slow {
+            if slowSince == nil { slowSince = fix.timestamp }
+        } else {
+            slowSince = nil
+        }
+        if let since = slowSince {
+            let held = fix.timestamp - since
+            let intoPlace = lastIndex >= 1 && route.steps[lastIndex - 1].maneuver.into != nil
+            let offRoad = proj.distanceFromLine >= config.dwellOffRoad
+            let byPlace = (intoPlace || offRoad) && held >= config.dwellSeconds
+            let byRoad = toDestination <= config.dwellOnRoadRadius && held >= config.dwellOnRoadSeconds
+            if byPlace || byRoad {
+                var out: [GuidanceEvent] = []
+                if !finalDone.contains(lastIndex) {
+                    finalDone.insert(lastIndex)
+                    out.append(.announce(Announcement(stepIndex: lastIndex, kind: .system, tier: nil, utterance: Utterance(tokens: [.system("arrived")]))))
+                }
+                state.remainingDistance = 0
+                state.hasArrived = true
+                return out + [.arrived]
+            }
+        }
+
+        // 2. Off-route detection. Not while creeping around near the destination: there is nowhere to reroute to.
+        let far = proj.distanceFromLine > config.offRouteDistance && !(nearEnd && slow)
         let usable = fix.horizontalAccuracy <= config.maxAccuracyForOffRoute
         if !far && proj.distanceFromLine < 30 { joinedRoute = true }
         let checking = joinedRoute || (fix.timestamp - (startTime ?? fix.timestamp)) >= config.joinGraceSeconds
@@ -231,6 +303,19 @@ public struct GuidanceEngine: Sendable {
             state.remainingTime = remainingTimeBase.seconds * state.remainingDistance / remainingTimeBase.distance
         }
 
+        // 3b. Has the heading settled since the start or the last reroute?
+        if !settled {
+            let from = settleStart ?? along
+            settleStart = from
+            if let c = fix.course, (fix.speed ?? state.speed) >= 1 {
+                let routeDir = route.polyline.bearing(from: along, to: min(route.length, along + 20))
+                settleCount = abs(Geo.angleDiff(from: routeDir, to: c)) <= config.settleHeadingDiff ? settleCount + 1 : 0
+            } else {
+                settleCount = 0
+            }
+            if settleCount >= config.settleFixes || along - from >= config.settleDistance { settled = true }
+        }
+
         // 4. Step advance. Maneuvers passed during a GPS gap are skipped silently.
         let last = route.steps.count - 1
         while state.upcomingStep < last,
@@ -247,6 +332,7 @@ public struct GuidanceEngine: Sendable {
 
         // 5. Arrival.
         if u == last && state.remainingDistance <= config.arrivalRadius {
+            slowSince = nil
             if !finalDone.contains(u) {
                 finalDone.insert(u)
                 events.append(.announce(Announcement(stepIndex: u, kind: .final, tier: nil,
@@ -257,9 +343,21 @@ public struct GuidanceEngine: Sendable {
             return events
         }
 
-        // 6. Announcements for the upcoming maneuver. Never for one already reached.
-        guard d > 5, !finalDone.contains(u) else { return events }
+        // 6. Announcements for the upcoming maneuver. Never for one already reached,
+        // and none until the heading agrees with the route.
+        guard d > 5, settled else { return events }
         let v = max(state.speed, 2)
+        if finalDone.contains(u) {
+            // 6b. The short prompt at the turn: "Turn left.", 3-5 s ahead, in a quiet moment.
+            guard let window = config.turnNowLead, !nowDone.contains(u), Self.hasTurnNow(step.maneuver) else { return events }
+            let t = d / v
+            if t < window.lowerBound { nowDone.insert(u); return events }
+            if t <= window.upperBound && fix.timestamp >= speechEnds + config.turnNowGap {
+                nowDone.insert(u)
+                events.append(.announce(Announcement(stepIndex: u, kind: .now, tier: .now, utterance: PhraseComposer.turnNow(step.maneuver))))
+            }
+            return events
+        }
         let highway = state.speed >= config.highwaySpeed
         let next: Maneuver? = {
             guard u + 1 <= last else { return nil }
@@ -275,6 +373,7 @@ public struct GuidanceEngine: Sendable {
 
         if timeTo <= finalDuration + lead {
             finalDone.insert(u)
+            if finalTier == .now { nowDone.insert(u) }   // the final prompt was already the turn itself
             events.append(.announce(Announcement(stepIndex: u, kind: .final, tier: finalTier, utterance: finalUtterance)))
             if next != nil { earlyDone[u + 1, default: []].formUnion(DistanceTier.allCases) }
             return events
@@ -285,11 +384,12 @@ public struct GuidanceEngine: Sendable {
             var done = earlyDone[u, default: []]
             for tier in tiers where !done.contains(tier) {
                 if d > tier.meters + v * 1.5 { continue }          // not there yet
-                done.insert(tier)                                   // reached or passed this tier
-                guard d >= tier.meters * 0.75 else { continue }     // too late for this one
-                if !highway && timeTo < config.cityEarlyMinSeconds { continue }
-                if timeTo < finalDuration + lead + 8 { continue }   // final is about to play anyway
                 let utt = PhraseComposer.utterance(distance: tier, maneuver: step.maneuver)
+                // Room: the heads-up must end, with a breath, before the final prompt is due.
+                let room = timeTo - estimator.duration(of: utt) - 2 >= finalDuration + lead
+                let tooLate = d < tier.meters * 0.75 || !room || (!highway && timeTo < config.cityEarlyMinSeconds)
+                done.insert(tier)                                   // spoken now, or it can only get later
+                if tooLate { continue }
                 events.append(.announce(Announcement(stepIndex: u, kind: .early, tier: tier, utterance: utt)))
                 break
             }
@@ -325,6 +425,8 @@ public struct GuidanceEngine: Sendable {
                 let longest = PhraseComposer.utterance(distance: .quarterMile, maneuver: step.maneuver, then: n)
                 let trigger = d - v * (estimator.duration(of: longest) + lead)
                 best = min(best, max(0, trigger / v))
+            } else if let w = config.turnNowLead, !nowDone.contains(s), Self.hasTurnNow(step.maneuver) {
+                best = min(best, max(0, (d - v * w.upperBound) / v))
             }
             if step.maneuver.kind != .arrive {
                 let done = earlyDone[s, default: []]
@@ -346,6 +448,14 @@ public struct GuidanceEngine: Sendable {
     }
 
     /// Distance wording for the final announcement.
+    /// Maneuvers that get the short prompt at the turn. Not arrival, start, "continue" or a merge.
+    static func hasTurnNow(_ m: Maneuver) -> Bool {
+        switch m.kind {
+        case .arrive, .depart, .continueStraight, .merge, .unknown: return false
+        default: return true
+        }
+    }
+
     static func finalTier(forDistance d: Double, isArrival: Bool) -> DistanceTier {
         if isArrival || d < 75 { return .now }
         let options: [DistanceTier] = [.quarterMile, .ft1000, .ft500, .ft300]

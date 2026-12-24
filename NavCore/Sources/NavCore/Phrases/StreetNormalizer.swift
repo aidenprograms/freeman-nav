@@ -48,14 +48,14 @@ public enum StreetNormalizer {
 
     /// Road references: Interstates, US routes, state routes.
     static func normalizeRef(_ s: String) -> String? {
-        let pattern = #"^(?i)(I|IH|Interstate|US|U\.S\.|SR|MA|IL|Mass|Route|Rte|Rt|State Route|State Highway)[\s-]*(\d{1,4}[A-Za-z]?)(?:\s+(N|S|E|W|North|South|East|West|NB|SB|EB|WB))?\s*(?:\((?:.*)\))?$"#
+        let pattern = #"^(?i)(?:(N|S|E|W|North|South|East|West)\.?\s+)?(I|IH|Interstate|US|U\.S\.|SR|MA|IL|Mass|Route|Rte|Rt|State Route|State Highway)[\s-]*(\d{1,4}[A-Za-z]?)(?:\s+(N|S|E|W|North|South|East|West|NB|SB|EB|WB))?\s*(?:\((?:.*)\))?$"#
         guard let re = try? NSRegularExpression(pattern: pattern),
               let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
         func g(_ i: Int) -> String? {
             guard let r = Range(m.range(at: i), in: s) else { return nil }
             return String(s[r])
         }
-        guard let prefix = g(1)?.lowercased(), let num = g(2)?.lowercased() else { return nil }
+        guard let prefix = g(2)?.lowercased(), let num = g(3)?.lowercased() else { return nil }
         let kind: String
         switch prefix {
         case "i", "ih", "interstate": kind = "interstate"
@@ -63,7 +63,8 @@ public enum StreetNormalizer {
         default: kind = "route"
         }
         var out = "\(kind) \(num)"
-        if let d = g(3)?.lowercased() { out += " " + (compass[d] ?? d) }
+        if let lead = g(1)?.lowercased() { out = (compass[lead] ?? lead) + " " + out }
+        if let d = g(4)?.lowercased() { out += " " + (compass[d] ?? d) }
         return out
     }
 }

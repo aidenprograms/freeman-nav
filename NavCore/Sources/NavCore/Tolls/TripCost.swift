@@ -23,6 +23,52 @@ public struct VehicleCost: Codable, Sendable, Equatable {
         }
     }
 
+    /// What the car still needs before gas (or charging) can be priced; nil when it's complete.
+    public enum Missing: String, Sendable, Equatable {
+        case mpgAndPrice, mpg, price, highwayMPG, cityMPG, kwhAndPrice, milesPerKWh, pricePerKWh
+
+        /// The words on the route card.
+        public var hint: String {
+            switch self {
+            case .mpgAndPrice: return "Add your MPG and gas price to see gas cost"
+            case .mpg: return "Add your MPG to see gas cost"
+            case .price: return "Add your gas price to see gas cost"
+            case .highwayMPG: return "Add your highway MPG to see gas cost"
+            case .cityMPG: return "Add your city MPG to see gas cost"
+            case .kwhAndPrice: return "Add miles per kWh and the price per kWh to see charging cost"
+            case .milesPerKWh: return "Add miles per kWh to see charging cost"
+            case .pricePerKWh: return "Add the price per kWh to see charging cost"
+            }
+        }
+    }
+
+    public var missing: Missing? {
+        func set(_ v: Double?) -> Bool { (v ?? 0) > 0 }
+        switch kind {
+        case .gas:
+            let price = set(pricePerGallon)
+            let split = set(mpgCity) || set(mpgHighway)
+            if split && !set(mpg) {
+                if !set(mpgHighway) { return .highwayMPG }
+                if !set(mpgCity) { return .cityMPG }
+                return price ? nil : .price
+            }
+            switch (set(mpg), price) {
+            case (true, true): return nil
+            case (true, false): return .price
+            case (false, true): return .mpg
+            case (false, false): return .mpgAndPrice
+            }
+        case .electric:
+            switch (set(milesPerKWh), set(pricePerKWh)) {
+            case (true, true): return nil
+            case (true, false): return .pricePerKWh
+            case (false, true): return .milesPerKWh
+            case (false, false): return .kwhAndPrice
+            }
+        }
+    }
+
     /// The in-app reminder: the price is more than 30 days old.
     public func priceIsOld(now: Date) -> Bool {
         guard let priceSet else { return isComplete }
@@ -157,4 +203,46 @@ extension TollEstimate {
         }
         return (part(items.filter { $0.distanceAlong <= distanceAlong }), part(items.filter { $0.distanceAlong > distanceAlong }))
     }
+}
+
+/// Distance and time driven on earlier routes of this trip, so gas after a reroute counts
+/// the miles already driven plus the new route (not the first route's estimate).
+public struct TripOdometer: Sendable, Equatable {
+    public private(set) var drivenMeters = 0.0
+    public private(set) var drivenSeconds = 0.0
+
+    public init() {}
+
+    /// Before a new route goes in: how far along the old one the car got, and the seconds spent on it.
+    public mutating func reroute(passedAlong: Double, elapsed: Double) {
+        drivenMeters += max(0, passedAlong)
+        drivenSeconds += max(0, elapsed)
+    }
+
+    /// Gas for the whole trip: driven so far plus the current route.
+    public func energy(vehicle: VehicleCost, routeMeters: Double, routeSeconds: Double) -> Double? {
+        vehicle.cost(meters: drivenMeters + routeMeters, seconds: drivenSeconds + routeSeconds)
+    }
+
+    /// Gas for what was actually driven (a trip ended early).
+    public func drivenEnergy(vehicle: VehicleCost, plusAlong: Double, seconds: Double) -> Double? {
+        vehicle.cost(meters: drivenMeters + max(0, plusAlong), seconds: drivenSeconds + max(0, seconds))
+    }
+
+    /// Ending by hand this close to the destination counts as a finished trip.
+    public static let nearDestination = 400.0
+    public static func finished(arrived: Bool, remainingMeters: Double) -> Bool {
+        arrived || remainingMeters <= nearDestination
+    }
+}
+
+/// Work tied to one route (lane matching): a reroute or End makes older results stale.
+public struct RouteJobs: Sendable, Equatable {
+    private var current = 0
+    public init() {}
+    /// Starts work for a new route; results must carry this number back.
+    public mutating func begin() -> Int { current += 1; return current }
+    /// End: no running work is current any more.
+    public mutating func cancel() { current += 1 }
+    public func isCurrent(_ job: Int) -> Bool { job == current }
 }

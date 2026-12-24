@@ -26,6 +26,35 @@ struct RouteCostLine: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Shows each toll, its price and its agency")
+        // Gas can't be priced yet: say exactly what's missing; tapping opens that field.
+        if let missing = cost.missing {
+            Button { model.carField = CarField(missing) } label: {
+                Label(missing.hint, systemImage: "fuelpump")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens your car's settings")
+        }
+    }
+}
+
+/// Which car field to open from the route card.
+enum CarField: Hashable, Identifiable {
+    case mpg, cityMPG, highwayMPG, price, milesPerKWh, pricePerKWh
+    var id: Self { self }
+
+    init(_ m: VehicleCost.Missing) {
+        switch m {
+        case .mpgAndPrice, .mpg: self = .mpg
+        case .price: self = .price
+        case .highwayMPG: self = .highwayMPG
+        case .cityMPG: self = .cityMPG
+        case .kwhAndPrice, .milesPerKWh: self = .milesPerKWh
+        case .pricePerKWh: self = .pricePerKWh
+        }
     }
 }
 
@@ -88,6 +117,8 @@ struct TollListSheet: View {
                     Section(cost.trip.energyWord == "gas" ? "Gas" : "Charging") {
                         LabeledContent("Estimated", value: TripCost.money(e))
                     }
+                } else if let m = cost.missing {
+                    Section("Gas") { Text(m.hint + ". Settings → Trip cost.").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("Trip cost")
@@ -258,14 +289,18 @@ struct TripCostSettingsView: View {
 
 /// The car form on its own (from "Add gas" on the route card).
 struct CarSettingsForm: View {
+    var focus: CarField? = nil
     var body: some View {
-        Form { CarSettingsSections() }.navigationTitle("Your car")
+        Form { CarSettingsSections(focus: focus) }.navigationTitle("Your car")
     }
 }
 
 struct CarSettingsSections: View {
     @Environment(AppModel.self) private var model
     @State private var splitMPG = false
+    /// Opened from "Add your MPG…" on the route card: that field gets the keyboard.
+    var focus: CarField? = nil
+    @FocusState private var focused: CarField?
 
     var body: some View {
         @Bindable var store = model.tolls
@@ -278,16 +313,16 @@ struct CarSettingsSections: View {
             if store.vehicle.kind == .gas {
                 Toggle("City and highway MPG", isOn: $splitMPG)
                 if splitMPG {
-                    NumberField(title: "City MPG", value: $store.vehicle.mpgCity)
-                    NumberField(title: "Highway MPG", value: $store.vehicle.mpgHighway)
+                    NumberField(title: "City MPG", value: $store.vehicle.mpgCity).focused($focused, equals: .cityMPG)
+                    NumberField(title: "Highway MPG", value: $store.vehicle.mpgHighway).focused($focused, equals: .highwayMPG)
                 } else {
-                    NumberField(title: "MPG", value: $store.vehicle.mpg)
+                    NumberField(title: "MPG", value: $store.vehicle.mpg).focused($focused, equals: .mpg)
                 }
-                NumberField(title: "Gas price per gallon", value: $store.vehicle.pricePerGallon, money: true)
+                NumberField(title: "Gas price per gallon", value: $store.vehicle.pricePerGallon, money: true).focused($focused, equals: .price)
                     .onChange(of: store.vehicle.pricePerGallon) { _, _ in store.vehicle.priceSet = Date() }
             } else {
-                NumberField(title: "Miles per kWh", value: $store.vehicle.milesPerKWh)
-                NumberField(title: "Price per kWh", value: $store.vehicle.pricePerKWh, money: true)
+                NumberField(title: "Miles per kWh", value: $store.vehicle.milesPerKWh).focused($focused, equals: .milesPerKWh)
+                NumberField(title: "Price per kWh", value: $store.vehicle.pricePerKWh, money: true).focused($focused, equals: .pricePerKWh)
                     .onChange(of: store.vehicle.pricePerKWh) { _, _ in store.vehicle.priceSet = Date() }
             }
             if let d = store.vehicle.priceSet {
@@ -296,7 +331,13 @@ struct CarSettingsSections: View {
         } header: { Text("Gas") } footer: {
             Text("Cost = distance ÷ MPG × price. With city and highway MPG, the split follows the route's average speed. Saved on this iPhone.")
         }
-        .onAppear { splitMPG = store.vehicle.mpgCity != nil || store.vehicle.mpgHighway != nil }
+        .onAppear {
+            splitMPG = store.vehicle.mpgCity != nil || store.vehicle.mpgHighway != nil || focus == .cityMPG || focus == .highwayMPG
+            if let focus {
+                if focus == .milesPerKWh || focus == .pricePerKWh { store.vehicle.kind = .electric }
+                Task { try? await Task.sleep(for: .milliseconds(450)); focused = focus }
+            }
+        }
         .onChange(of: splitMPG) { _, on in
             if on { store.vehicle.mpg = nil } else { store.vehicle.mpgCity = nil; store.vehicle.mpgHighway = nil }
         }

@@ -58,6 +58,14 @@ final class RoadLibrary {
 
     // MARK: downloads
 
+    /// The same failure for the same file within two minutes is one try (taps and retries in a row): log it once.
+    @ObservationIgnored private var lastFailure: [String: (line: String, at: Date)] = [:]
+    private func logOnce(_ key: String, _ line: String) {
+        if let last = lastFailure[key], last.line == line, Date().timeIntervalSince(last.at) < 120 { return }
+        lastFailure[key] = (line, Date())
+        DebugLog.shared.write(line)
+    }
+
     func refresh() async {
         do {
             guard let base = BuildConfig.roadPacksURL else { throw RoadDBError.notConfigured }
@@ -68,7 +76,7 @@ final class RoadLibrary {
             available = index
         } catch {
             message = "Couldn't check for road data: \(error.localizedDescription)"
-            DebugLog.shared.write("road index failed: \(error.localizedDescription)")
+            logOnce("road index", "road index failed: \(error.localizedDescription)")
         }
     }
 
@@ -98,7 +106,7 @@ final class RoadLibrary {
             try install(file, from: tmp)
         } catch {
             message = "\(file.name): \(error.localizedDescription)"
-            DebugLog.shared.write("road download \(file.file) failed: \(error.localizedDescription)")
+            logOnce(file.file, "road download \(file.file) failed: \(error.localizedDescription)")
         }
     }
 
