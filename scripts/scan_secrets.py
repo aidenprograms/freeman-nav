@@ -8,9 +8,9 @@ Usage: scripts/scan_secrets.py [git-revision-range]   (the pre-push hook passes 
 import hashlib, os, re, subprocess, sys
 
 HASHES = os.path.expanduser(os.environ.get("FREEMAN_SECRET_HASHES", "~/.config/freeman-nav/secret-hashes"))
-# The Worker's keys: MBTA, CTA Train, CTA Bus (Metra joins when its key arrives).
-EXPECTED = int(os.environ.get("FREEMAN_SECRET_COUNT", "4"))
-TOKEN = re.compile(rb"[A-Za-z0-9]{20,64}")
+# The Worker's keys: MBTA, CTA Train, CTA Bus, Metra, Google Places, and the gas app token.
+EXPECTED = int(os.environ.get("FREEMAN_SECRET_COUNT", "6"))
+TOKEN = re.compile(rb"[A-Za-z0-9_-]{20,64}")   # Google keys use - and _
 
 def main() -> int:
     # Fail closed: without the fingerprints nothing could be checked, so the push is refused.
@@ -24,14 +24,14 @@ def main() -> int:
         print(f"scan_secrets: {len(wanted)} key fingerprint(s) saved, {EXPECTED} expected. Push refused.\n"
               "  Add the missing ones with scripts/save_key_fingerprint.py.")
         return 1
-    blobs = [subprocess.run(["git", "grep", "-I", "-h", "-E", "--cached", "[A-Za-z0-9]{20,}"], capture_output=True).stdout]
+    blobs = [subprocess.run(["git", "grep", "-I", "-h", "-E", "--cached", "[A-Za-z0-9_-]{20,}"], capture_output=True).stdout]
     if len(sys.argv) > 1:
         blobs.append(subprocess.run(["git", "log", "-p", "--no-color", sys.argv[1]], capture_output=True).stdout)
     hits = 0
     for b in blobs:
         for t in set(TOKEN.findall(b)):
             # also catch a key embedded in a longer run of letters/digits
-            for n in (25, 32):
+            for n in (25, 32, 39):   # 39: Google API keys
                 for i in range(0, max(1, len(t) - n + 1)):
                     if hashlib.sha256(t[i:i + n]).hexdigest() in wanted:
                         hits += 1

@@ -17,6 +17,7 @@ settings:
     # Filled in by CI (build-ios.yml); empty values hide the related features.
     GITHUB_REPO: ""
     ETA_SERVER_URL: ""
+    GAS_APP_TOKEN: ""   # filled by CI from the GitHub secret; never written here
 targets:
   FreemanNav:
     type: application
@@ -48,6 +49,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         FNGitHubRepo: $(GITHUB_REPO)
         FNETAServerURL: $(ETA_SERVER_URL)
+        FNGasAppToken: $(GAS_APP_TOKEN)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aidenmcbroom.freemannav

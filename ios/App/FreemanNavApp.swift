@@ -25,6 +25,8 @@ enum BuildConfig {
     static var gitHubRepo: String? { string("FNGitHubRepo") }
     /// Base URL of the shared-ETA Cloudflare Worker, e.g. https://freeman-eta.<you>.workers.dev
     static var etaServerURL: URL? { string("FNETAServerURL").flatMap(URL.init(string:)) }
+    /// Sent as x-freeman-app on gas searches, so only this app can spend the Worker's Google searches.
+    static var gasAppToken: String? { string("FNGasAppToken") }
     static var roadPacksURL: URL? {
         gitHubRepo.flatMap { URL(string: "https://github.com/\($0)/releases/download/roads-v2/") }
     }

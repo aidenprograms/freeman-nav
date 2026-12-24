@@ -16,8 +16,10 @@
 import { DurableObject } from "cloudflare:workers";
 import { viewerHtml } from "./viewer";
 import { handleTransit, type TransitEnv } from "./transit";
+import { handleGas, type GasEnv } from "./gas";
+export { GasQuota } from "./gas";
 
-export interface Env extends TransitEnv {
+export interface Env extends TransitEnv, GasEnv {
   TRIPS: DurableObjectNamespace<Trip>;
 }
 
@@ -272,6 +274,8 @@ export default {
       const cache = typeof caches !== "undefined" ? (caches as unknown as { default: Cache }).default : null;
       return handleTransit(req, env, { fetch: (u, i) => fetch(u, i), now: () => Date.now(), cache });
     }
+
+    if (url.pathname.startsWith("/gas/v1/")) return (await handleGas(req, env))!;
 
     if (url.pathname === "/") return new Response("Freeman Nav ETA sharing.", { headers: { "content-type": "text/plain" } });
     return json({ error: "not found" }, 404);

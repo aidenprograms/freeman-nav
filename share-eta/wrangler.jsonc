@@ -4,15 +4,18 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-04-01",
   "durable_objects": {
-    "bindings": [{ "name": "TRIPS", "class_name": "Trip" }]
+    "bindings": [{ "name": "TRIPS", "class_name": "Trip" }, { "name": "GAS_QUOTA", "class_name": "GasQuota" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Trip"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Trip"] }, { "tag": "v2", "new_sqlite_classes": ["GasQuota"] }],
   // Transit live times: per caller, and per upstream service (keeps the agencies' quotas safe).
   // Keys are Worker secrets (MBTA_API_KEY, CTA_TRAIN_KEY, CTA_BUS_KEY, METRA_API_KEY), never in this file.
   "ratelimits": [
     { "name": "TRANSIT_CLIENT_LIMIT", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
     { "name": "TRANSIT_UPSTREAM_LOW", "namespace_id": "1002", "simple": { "limit": 25, "period": 60 } },
-    { "name": "TRANSIT_UPSTREAM_HIGH", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
+    { "name": "TRANSIT_UPSTREAM_HIGH", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
+    // Gas prices (1.0.13): per caller. The Google count itself (30 a day, 900 a month) is the GasQuota object.
+    // Secrets GOOGLE_PLACES_KEY and GAS_APP_TOKEN (and EIA_API_KEY when added), never in this file.
+    { "name": "GAS_CLIENT_LIMIT", "namespace_id": "1004", "simple": { "limit": 6, "period": 60 } }
   ],
   "observability": { "enabled": false }
 }

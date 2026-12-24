@@ -46,7 +46,7 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            GITHUB_REPO="${{ github.repository }}" ETA_SERVER_URL="${{ vars.ETA_SERVER_URL }}" \
+            GITHUB_REPO="${{ github.repository }}" ETA_SERVER_URL="${{ vars.ETA_SERVER_URL }}" GAS_APP_TOKEN="${{ secrets.GAS_APP_TOKEN }}" \
             build 2>&1 | tee build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
           mkdir -p Payload
