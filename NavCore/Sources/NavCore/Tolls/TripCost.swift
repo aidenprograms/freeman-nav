@@ -101,11 +101,12 @@ public struct TripCost: Sendable, Equatable {
             default: return tollPart.prefix(1).uppercased() + tollPart.dropFirst()
             }
         }
+        if tolls.status == .none { return "About \(Self.money(energy)) \(energyWord), no tolls" }
         let lead = isFloor ? "At least" : "About"
         return "\(lead) \(Self.money(knownTotal)): \(tollPart) + \(Self.money(energy)) \(energyWord)"
     }
 
-    /// Plain-words comparison of this route against another: "Saves $4.10, 12 min longer".
+    /// Plain-words comparison of this route against another: "Saves $4.10, 12 min slower".
     /// nil when either cost is incomplete in a way that makes the comparison unsafe.
     public func compared(to other: TripCost, seconds: Double, otherSeconds: Double) -> String? {
         guard !isFloor, !other.isFloor else { return nil }

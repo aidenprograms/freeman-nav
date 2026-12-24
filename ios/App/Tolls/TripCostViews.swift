@@ -78,7 +78,7 @@ struct TollListSheet: View {
                                     Text(fee).font(.footnote).foregroundStyle(.secondary)
                                 }
                                 ForEach(a.sources, id: \.self) { s in
-                                    if let url = URL(string: s) { Link(url.host() ?? s, destination: url).font(.footnote) }
+                                    if let url = URL(string: s) { Link(Self.linkLabel(url), destination: url).font(.footnote) }
                                 }
                             }
                         }
@@ -94,6 +94,15 @@ struct TollListSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
+    }
+
+    /// "ezdrivema.com: Toll Calculator", so two pages on one site don't look the same.
+    static func linkLabel(_ url: URL) -> String {
+        let host = (url.host() ?? "").replacingOccurrences(of: "www.", with: "")
+        let page = url.deletingPathExtension().lastPathComponent
+            .replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: "_", with: " ")
+        let words = page.replacingOccurrences(of: "([a-z])([A-Z])", with: "$1 $2", options: .regularExpression)
+        return words.isEmpty || words == "/" ? host : "\(host): \(words.prefix(1).uppercased() + words.dropFirst())"
     }
 
     private var paymentNote: String {

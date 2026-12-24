@@ -252,6 +252,8 @@ final class TollTests: XCTestCase {
         let withGas = TripCost(tolls: tolls, energy: 14.60)
         XCTAssertEqual(withGas.headline, "About $18.00: $3.40 tolls + $14.60 gas")
         XCTAssertEqual(TripCost(tolls: tolls, energy: nil).headline, "$3.40 tolls")
+        let noTolls = TollEstimate(items: [], status: .none, notIncluded: [], stale: [], mapKitDisagrees: false)
+        XCTAssertEqual(TripCost(tolls: noTolls, energy: 0.21).headline, "About $0.21 gas, no tolls")
         let unknown = TollEstimate(items: [], status: .unknown, notIncluded: [], stale: [], mapKitDisagrees: false)
         XCTAssertEqual(TripCost(tolls: unknown, energy: 14.60).headline, "At least $14.60: tolls price unknown + $14.60 gas")
         let free = TripCost(tolls: TollEstimate(items: [], status: .none, notIncluded: [], stale: [], mapKitDisagrees: false), energy: 15.00)
