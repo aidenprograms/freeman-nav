@@ -1,0 +1,844 @@
+{
+ "agency": {
+  "id": "maine",
+  "name": "Maine Turnpike",
+  "timeZone": "America/New_York",
+  "checked": "2026-12-23",
+  "status": "partial",
+  "sources": [
+   "https://maineturnpike.com/Traveler-Services/Tolls",
+   "https://maineturnpike.com/getattachment/46204781-2f7f-45e2-a267-bb905aee820d/AllClassesCashE-ZPassComparison-2025_Part1.pdf"
+  ],
+  "noTransponder": "Cash at the plaza; the Turnpike does not send bills.",
+  "notes": [
+   "Priced for trips entering at York (from New Hampshire or York); other Maine trips show price unknown.",
+   "The lower E-ZPass price is for Maine Turnpike accounts only; other E-ZPass tags pay the cash price."
+  ]
+ },
+ "systems": {
+  "maine": [
+   {
+    "from": "2021-11-01",
+    "to": null,
+    "matrix": {
+     "7": {
+      "19": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 0.95
+      },
+      "25": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 1.45
+      },
+      "32": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 1.95
+      },
+      "35": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 2.2
+      },
+      "36": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 2.25
+      },
+      "42": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 2.8
+      },
+      "44": {
+       "rates": {
+        "ezpass_ma": 5.0,
+        "ipass": 5.0,
+        "ezpass_other": 5.0,
+        "none": 5.0
+       },
+       "maineAccount": 2.95
+      },
+      "45": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 3.0
+      },
+      "46": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 3.1
+      },
+      "47": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 3.2
+      },
+      "48": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 3.3
+      },
+      "52": {
+       "rates": {
+        "ezpass_ma": 5.0,
+        "ipass": 5.0,
+        "ezpass_other": 5.0,
+        "none": 5.0
+       },
+       "maineAccount": 3.55
+      },
+      "53": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 3.6
+      },
+      "63": {
+       "rates": {
+        "ezpass_ma": 4.0,
+        "ipass": 4.0,
+        "ezpass_other": 4.0,
+        "none": 4.0
+       },
+       "maineAccount": 4.0
+      },
+      "67": {
+       "rates": {
+        "ezpass_ma": 6.25,
+        "ipass": 6.25,
+        "ezpass_other": 6.25,
+        "none": 6.25
+       },
+       "maineAccount": 5.4
+      },
+      "75": {
+       "rates": {
+        "ezpass_ma": 6.25,
+        "ipass": 6.25,
+        "ezpass_other": 6.25,
+        "none": 6.25
+       },
+       "maineAccount": 5.4
+      },
+      "80": {
+       "rates": {
+        "ezpass_ma": 6.25,
+        "ipass": 6.25,
+        "ezpass_other": 6.25,
+        "none": 6.25
+       },
+       "maineAccount": 5.4
+      },
+      "86": {
+       "rates": {
+        "ezpass_ma": 6.25,
+        "ipass": 6.25,
+        "ezpass_other": 6.25,
+        "none": 6.25
+       },
+       "maineAccount": 5.4
+      },
+      "102": {
+       "rates": {
+        "ezpass_ma": 8.0,
+        "ipass": 8.0,
+        "ezpass_other": 8.0,
+        "none": 8.0
+       },
+       "maineAccount": 6.7
+      }
+     }
+    }
+   }
+  ]
+ },
+ "prices": {},
+ "points": [
+  {
+   "id": "maine.exit102.12700430478",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "West Gardiner toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.190316,
+   "lon": -69.849561,
+   "bearing": 33.7,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 12700430478,
+   "system": "maine",
+   "code": "102"
+  },
+  {
+   "id": "maine.exit102.12700430479",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "West Gardiner toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.190463,
+   "lon": -69.849905,
+   "bearing": 213.7,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 12700430479,
+   "system": "maine",
+   "code": "102"
+  },
+  {
+   "id": "maine.exit102.4612607657",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "West Gardiner toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.190365,
+   "lon": -69.849661,
+   "bearing": 34.3,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4612607657,
+   "system": "maine",
+   "code": "102"
+  },
+  {
+   "id": "maine.exit102.4612607658",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "West Gardiner toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.190417,
+   "lon": -69.849805,
+   "bearing": 213.9,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4612607658,
+   "system": "maine",
+   "code": "102"
+  },
+  {
+   "id": "maine.exit102.9078287407",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "Exit 102 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.2147,
+   "lon": -69.824408,
+   "bearing": 184.3,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 9078287407,
+   "system": "maine",
+   "code": "102"
+  },
+  {
+   "id": "maine.exit102.9078287408",
+   "agency": "maine",
+   "group": "maine.exit102",
+   "name": "Exit 102 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 44.214396,
+   "lon": -69.823822,
+   "bearing": 4.4,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 9078287408,
+   "system": "maine",
+   "code": "102"
+  },
+  {
+   "id": "maine.exit19.4602695199",
+   "agency": "maine",
+   "group": "maine.exit19",
+   "name": "Exit 19 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.324471,
+   "lon": -70.610198,
+   "bearing": 198.4,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4602695199,
+   "system": "maine",
+   "code": "19"
+  },
+  {
+   "id": "maine.exit19.4602695947",
+   "agency": "maine",
+   "group": "maine.exit19",
+   "name": "Exit 19 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.324442,
+   "lon": -70.610068,
+   "bearing": 18.3,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4602695947,
+   "system": "maine",
+   "code": "19"
+  },
+  {
+   "id": "maine.exit19.4602697893",
+   "agency": "maine",
+   "group": "maine.exit19",
+   "name": "Exit 19 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.324433,
+   "lon": -70.610019,
+   "bearing": 28.0,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4602697893,
+   "system": "maine",
+   "code": "19"
+  },
+  {
+   "id": "maine.exit25.102564827",
+   "agency": "maine",
+   "group": "maine.exit25",
+   "name": "Exit 25 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.407427,
+   "lon": -70.562447,
+   "bearing": 84.7,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 102564827,
+   "system": "maine",
+   "code": "25"
+  },
+  {
+   "id": "maine.exit25.102571478",
+   "agency": "maine",
+   "group": "maine.exit25",
+   "name": "Exit 25 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.405697,
+   "lon": -70.560667,
+   "bearing": 205.5,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 102571478,
+   "system": "maine",
+   "code": "25"
+  },
+  {
+   "id": "maine.exit32.102543906",
+   "agency": "maine",
+   "group": "maine.exit32",
+   "name": "Exit 32 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.479083,
+   "lon": -70.497236,
+   "bearing": 312.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 102543906,
+   "system": "maine",
+   "code": "32"
+  },
+  {
+   "id": "maine.exit32.4602793993",
+   "agency": "maine",
+   "group": "maine.exit32",
+   "name": "Exit 32 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.478979,
+   "lon": -70.497358,
+   "bearing": 131.3,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4602793993,
+   "system": "maine",
+   "code": "32"
+  },
+  {
+   "id": "maine.exit36.12338259000",
+   "agency": "maine",
+   "group": "maine.exit36",
+   "name": "Exit 36 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.522127,
+   "lon": -70.460979,
+   "bearing": 224.5,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 12338259000,
+   "system": "maine",
+   "code": "36"
+  },
+  {
+   "id": "maine.exit36.13279030428",
+   "agency": "maine",
+   "group": "maine.exit36",
+   "name": "Exit 36 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.518659,
+   "lon": -70.458515,
+   "bearing": 258.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 13279030428,
+   "system": "maine",
+   "code": "36"
+  },
+  {
+   "id": "maine.exit42.101286749",
+   "agency": "maine",
+   "group": "maine.exit42",
+   "name": "Exit 42 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.603718,
+   "lon": -70.368063,
+   "bearing": 296.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101286749,
+   "system": "maine",
+   "code": "42"
+  },
+  {
+   "id": "maine.exit42.101292320",
+   "agency": "maine",
+   "group": "maine.exit42",
+   "name": "Exit 42 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.603582,
+   "lon": -70.368157,
+   "bearing": 114.8,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101292320,
+   "system": "maine",
+   "code": "42"
+  },
+  {
+   "id": "maine.exit45.11463811932",
+   "agency": "maine",
+   "group": "maine.exit45",
+   "name": "Exit 45 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.633237,
+   "lon": -70.342199,
+   "bearing": 30.4,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 11463811932,
+   "system": "maine",
+   "code": "45"
+  },
+  {
+   "id": "maine.exit45.11463811933",
+   "agency": "maine",
+   "group": "maine.exit45",
+   "name": "Exit 45 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.630139,
+   "lon": -70.347078,
+   "bearing": 210.9,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 11463811933,
+   "system": "maine",
+   "code": "45"
+  },
+  {
+   "id": "maine.exit46.101296508",
+   "agency": "maine",
+   "group": "maine.exit46",
+   "name": "Exit 46 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.648975,
+   "lon": -70.334626,
+   "bearing": 184.9,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101296508,
+   "system": "maine",
+   "code": "46"
+  },
+  {
+   "id": "maine.exit46.101329586",
+   "agency": "maine",
+   "group": "maine.exit46",
+   "name": "Exit 46 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.64897,
+   "lon": -70.334445,
+   "bearing": 5.5,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101329586,
+   "system": "maine",
+   "code": "46"
+  },
+  {
+   "id": "maine.exit46.101359443",
+   "agency": "maine",
+   "group": "maine.exit46",
+   "name": "Exit 46 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.648484,
+   "lon": -70.328975,
+   "bearing": 15.4,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101359443,
+   "system": "maine",
+   "code": "46"
+  },
+  {
+   "id": "maine.exit46.4612456597",
+   "agency": "maine",
+   "group": "maine.exit46",
+   "name": "Exit 46 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.648546,
+   "lon": -70.329133,
+   "bearing": 191.5,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4612456597,
+   "system": "maine",
+   "code": "46"
+  },
+  {
+   "id": "maine.exit47.101345450",
+   "agency": "maine",
+   "group": "maine.exit47",
+   "name": "Exit 47 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.665103,
+   "lon": -70.329689,
+   "bearing": 206.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101345450,
+   "system": "maine",
+   "code": "47"
+  },
+  {
+   "id": "maine.exit47.4614393804",
+   "agency": "maine",
+   "group": "maine.exit47",
+   "name": "Exit 47 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.665069,
+   "lon": -70.32944,
+   "bearing": 27.8,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4614393804,
+   "system": "maine",
+   "code": "47"
+  },
+  {
+   "id": "maine.exit48.4588608637",
+   "agency": "maine",
+   "group": "maine.exit48",
+   "name": "Exit 48 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.680706,
+   "lon": -70.327867,
+   "bearing": 89.0,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4588608637,
+   "system": "maine",
+   "code": "48"
+  },
+  {
+   "id": "maine.exit48.4614399767",
+   "agency": "maine",
+   "group": "maine.exit48",
+   "name": "Exit 48 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.680842,
+   "lon": -70.327883,
+   "bearing": 269.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4614399767,
+   "system": "maine",
+   "code": "48"
+  },
+  {
+   "id": "maine.exit53.101320362",
+   "agency": "maine",
+   "group": "maine.exit53",
+   "name": "Exit 53 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.732587,
+   "lon": -70.297816,
+   "bearing": 264.1,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101320362,
+   "system": "maine",
+   "code": "53"
+  },
+  {
+   "id": "maine.exit53.4614415881",
+   "agency": "maine",
+   "group": "maine.exit53",
+   "name": "Exit 53 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.732455,
+   "lon": -70.297839,
+   "bearing": 81.8,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4614415881,
+   "system": "maine",
+   "code": "53"
+  },
+  {
+   "id": "maine.exit63.101274707",
+   "agency": "maine",
+   "group": "maine.exit63",
+   "name": "Exit 63 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.881448,
+   "lon": -70.337473,
+   "bearing": 110.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101274707,
+   "system": "maine",
+   "code": "63"
+  },
+  {
+   "id": "maine.exit63.101286543",
+   "agency": "maine",
+   "group": "maine.exit63",
+   "name": "Exit 63 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.882874,
+   "lon": -70.333239,
+   "bearing": 166.5,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101286543,
+   "system": "maine",
+   "code": "63"
+  },
+  {
+   "id": "maine.exit63.101304418",
+   "agency": "maine",
+   "group": "maine.exit63",
+   "name": "Exit 63 toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.882905,
+   "lon": -70.333086,
+   "bearing": 346.4,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101304418,
+   "system": "maine",
+   "code": "63"
+  },
+  {
+   "id": "maine.exit67.101527495",
+   "agency": "maine",
+   "group": "maine.exit67",
+   "name": "New Gloucester toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.93581,
+   "lon": -70.334695,
+   "bearing": 7.8,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 101527495,
+   "system": "maine",
+   "code": "67"
+  },
+  {
+   "id": "maine.exit67.4612509503",
+   "agency": "maine",
+   "group": "maine.exit67",
+   "name": "New Gloucester toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.935853,
+   "lon": -70.335202,
+   "bearing": 187.5,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 4612509503,
+   "system": "maine",
+   "code": "67"
+  },
+  {
+   "id": "maine.exit67.7681231360",
+   "agency": "maine",
+   "group": "maine.exit67",
+   "name": "New Gloucester toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.935831,
+   "lon": -70.334881,
+   "bearing": 7.2,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 7681231360,
+   "system": "maine",
+   "code": "67"
+  },
+  {
+   "id": "maine.exit67.7681231361",
+   "agency": "maine",
+   "group": "maine.exit67",
+   "name": "New Gloucester toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.935841,
+   "lon": -70.335012,
+   "bearing": 187.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 7681231361,
+   "system": "maine",
+   "code": "67"
+  },
+  {
+   "id": "maine.exit7.10074126632",
+   "agency": "maine",
+   "group": "maine.exit7",
+   "name": "York toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.180372,
+   "lon": -70.648489,
+   "bearing": 14.8,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 10074126632,
+   "system": "maine",
+   "code": "7"
+  },
+  {
+   "id": "maine.exit7.10074126633",
+   "agency": "maine",
+   "group": "maine.exit7",
+   "name": "York toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.180125,
+   "lon": -70.648822,
+   "bearing": 194.9,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 10074126633,
+   "system": "maine",
+   "code": "7"
+  },
+  {
+   "id": "maine.exit7.12771224843",
+   "agency": "maine",
+   "group": "maine.exit7",
+   "name": "York toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.18002,
+   "lon": -70.648327,
+   "bearing": 15.1,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 12771224843,
+   "system": "maine",
+   "code": "7"
+  },
+  {
+   "id": "maine.exit7.12771224854",
+   "agency": "maine",
+   "group": "maine.exit7",
+   "name": "York toll",
+   "road": "I-95 Maine Turnpike",
+   "lat": 43.180471,
+   "lon": -70.648999,
+   "bearing": 194.6,
+   "tolerance": 45,
+   "kind": "ticket",
+   "price": null,
+   "osm": 12771224854,
+   "system": "maine",
+   "code": "7"
+  }
+ ]
+}

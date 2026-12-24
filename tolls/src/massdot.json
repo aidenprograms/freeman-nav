@@ -1,0 +1,722 @@
+{
+ "agency": {
+  "id": "massdot",
+  "name": "MassDOT (EZDriveMA)",
+  "timeZone": "America/New_York",
+  "checked": "2026-12-23",
+  "status": "partial",
+  "sources": [
+   "https://www.ezdrivema.com/TollCalculator",
+   "https://www.ezdrivema.com/About-EZDriveMA/TollZoneLocations"
+  ],
+  "noTransponder": "Pay By Plate MA price; MassDOT may add fees to an unpaid invoice.",
+  "notes": [
+   "Mass Pike and Ted Williams Tunnel prices from MassDOT's own toll calculator, same in both directions.",
+   "Tobin Bridge, Sumner and Callahan Tunnels: MassDOT publishes no current rate table, so their price is unknown."
+  ]
+ },
+ "prices": {
+  "massdot.pike.131": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.35,
+     "ipass": 0.7,
+     "ezpass_other": 0.7,
+     "none": 1.0
+    }
+   }
+  ],
+  "massdot.tedwilliams": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 1.5,
+     "ipass": 1.75,
+     "ezpass_other": 1.75,
+     "none": 2.05
+    }
+   }
+  ],
+  "massdot.pike.104": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.45,
+     "ipass": 0.5,
+     "ezpass_other": 0.5,
+     "none": 0.8
+    }
+   }
+  ],
+  "massdot.pike.69": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.55,
+     "ipass": 0.65,
+     "ezpass_other": 0.65,
+     "none": 0.95
+    }
+   }
+  ],
+  "massdot.pike.26": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 1.0,
+     "ipass": 1.15,
+     "ezpass_other": 1.15,
+     "none": 1.45
+    }
+   }
+  ],
+  "massdot.pike.40": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.3,
+     "ipass": 0.35,
+     "ezpass_other": 0.35,
+     "none": 0.65
+    }
+   }
+  ],
+  "massdot.pike.10": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.25,
+     "ipass": 0.3,
+     "ezpass_other": 0.3,
+     "none": 0.6
+    }
+   }
+  ],
+  "massdot.pike.130": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 1.0,
+     "ipass": 1.25,
+     "ezpass_other": 1.25,
+     "none": 1.55
+    }
+   }
+  ],
+  "massdot.pike.126": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.35,
+     "ipass": 0.7,
+     "ezpass_other": 0.7,
+     "none": 1.0
+    }
+   }
+  ],
+  "massdot.pike.120": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.25,
+     "ipass": 0.3,
+     "ezpass_other": 0.3,
+     "none": 0.6
+    }
+   }
+  ],
+  "massdot.pike.113": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.25,
+     "ipass": 0.3,
+     "ezpass_other": 0.3,
+     "none": 0.6
+    }
+   }
+  ],
+  "massdot.pike.109": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.25,
+     "ipass": 0.3,
+     "ezpass_other": 0.3,
+     "none": 0.6
+    }
+   }
+  ],
+  "massdot.pike.57": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.45,
+     "ipass": 0.5,
+     "ezpass_other": 0.5,
+     "none": 0.8
+    }
+   }
+  ],
+  "massdot.pike.83": [
+   {
+    "from": "2016-10-28",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 0.5,
+     "ipass": 0.6,
+     "ezpass_other": 0.6,
+     "none": 0.9
+    }
+   }
+  ]
+ },
+ "points": [
+  {
+   "id": "massdot.pike10.4526294497",
+   "agency": "massdot",
+   "group": "massdot.pike10",
+   "name": "Mass Pike, Lee (mile 10)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.297555,
+   "lon": -73.244435,
+   "bearing": 261.2,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.10",
+   "osm": 4526294497
+  },
+  {
+   "id": "massdot.pike10.4526294498",
+   "agency": "massdot",
+   "group": "massdot.pike10",
+   "name": "Mass Pike, Lee (mile 10)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.297418,
+   "lon": -73.244413,
+   "bearing": 81.4,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.10",
+   "osm": 4526294498
+  },
+  {
+   "id": "massdot.pike104.6040835544",
+   "agency": "massdot",
+   "group": "massdot.pike104",
+   "name": "Mass Pike, Hopkinton (mile 104)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.24964,
+   "lon": -71.586722,
+   "bearing": 214.5,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.104",
+   "osm": 6040835544
+  },
+  {
+   "id": "massdot.pike104.63060949",
+   "agency": "massdot",
+   "group": "massdot.pike104",
+   "name": "Mass Pike, Hopkinton (mile 104)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.249555,
+   "lon": -71.58652,
+   "bearing": 34.5,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.104",
+   "osm": 63060949
+  },
+  {
+   "id": "massdot.pike109.6040835542",
+   "agency": "massdot",
+   "group": "massdot.pike109",
+   "name": "Mass Pike, Southborough (mile 109)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.279718,
+   "lon": -71.51823,
+   "bearing": 71.3,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.109",
+   "osm": 6040835542
+  },
+  {
+   "id": "massdot.pike109.6040835543",
+   "agency": "massdot",
+   "group": "massdot.pike109",
+   "name": "Mass Pike, Southborough (mile 109)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.279881,
+   "lon": -71.518319,
+   "bearing": 251.5,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.109",
+   "osm": 6040835543
+  },
+  {
+   "id": "massdot.pike113.6040835540",
+   "agency": "massdot",
+   "group": "massdot.pike113",
+   "name": "Mass Pike, Framingham (mile 113)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.309788,
+   "lon": -71.435328,
+   "bearing": 251.6,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.113",
+   "osm": 6040835540
+  },
+  {
+   "id": "massdot.pike113.6040835541",
+   "agency": "massdot",
+   "group": "massdot.pike113",
+   "name": "Mass Pike, Framingham (mile 113)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.309661,
+   "lon": -71.435262,
+   "bearing": 71.4,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.113",
+   "osm": 6040835541
+  },
+  {
+   "id": "massdot.pike120.6040835538",
+   "agency": "massdot",
+   "group": "massdot.pike120",
+   "name": "Mass Pike, Weston (mile 120)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.331269,
+   "lon": -71.323083,
+   "bearing": 59.2,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.120",
+   "osm": 6040835538
+  },
+  {
+   "id": "massdot.pike120.6040835539",
+   "agency": "massdot",
+   "group": "massdot.pike120",
+   "name": "Mass Pike, Weston (mile 120)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.331426,
+   "lon": -71.323162,
+   "bearing": 239.2,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.120",
+   "osm": 6040835539
+  },
+  {
+   "id": "massdot.pike126.6040835536",
+   "agency": "massdot",
+   "group": "massdot.pike126",
+   "name": "Mass Pike, Newton (mile 126)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.350598,
+   "lon": -71.211477,
+   "bearing": 259.8,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.126",
+   "osm": 6040835536
+  },
+  {
+   "id": "massdot.pike126.6040835537",
+   "agency": "massdot",
+   "group": "massdot.pike126",
+   "name": "Mass Pike, Newton (mile 126)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.350474,
+   "lon": -71.211438,
+   "bearing": 79.8,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.126",
+   "osm": 6040835537
+  },
+  {
+   "id": "massdot.pike130.5490005620",
+   "agency": "massdot",
+   "group": "massdot.pike130",
+   "name": "Mass Pike, Brighton (mile 130)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.357362,
+   "lon": -71.137574,
+   "bearing": 280.1,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.130",
+   "osm": 5490005620
+  },
+  {
+   "id": "massdot.pike130.5490005722",
+   "agency": "massdot",
+   "group": "massdot.pike130",
+   "name": "Mass Pike, Brighton (mile 130)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.357207,
+   "lon": -71.13761,
+   "bearing": 100.3,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.130",
+   "osm": 5490005722
+  },
+  {
+   "id": "massdot.pike131.3340157470",
+   "agency": "massdot",
+   "group": "massdot.pike131",
+   "name": "Mass Pike, Allston (mile 131)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.351326,
+   "lon": -71.112478,
+   "bearing": 119.5,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.131",
+   "osm": 3340157470
+  },
+  {
+   "id": "massdot.pike131.61450132",
+   "agency": "massdot",
+   "group": "massdot.pike131",
+   "name": "Mass Pike, Allston (mile 131)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.351452,
+   "lon": -71.112382,
+   "bearing": 299.7,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.131",
+   "osm": 61450132
+  },
+  {
+   "id": "massdot.pike26.4526294496",
+   "agency": "massdot",
+   "group": "massdot.pike26",
+   "name": "Mass Pike, Blandford (mile 26)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.22569,
+   "lon": -72.970562,
+   "bearing": 132.1,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.26",
+   "osm": 4526294496
+  },
+  {
+   "id": "massdot.pike26.73567124",
+   "agency": "massdot",
+   "group": "massdot.pike26",
+   "name": "Mass Pike, Blandford (mile 26)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.225869,
+   "lon": -72.970331,
+   "bearing": 310.2,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.26",
+   "osm": 73567124
+  },
+  {
+   "id": "massdot.pike40.4526294494",
+   "agency": "massdot",
+   "group": "massdot.pike40",
+   "name": "Mass Pike, Westfield (mile 40)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.143771,
+   "lon": -72.727758,
+   "bearing": 282.8,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.40",
+   "osm": 4526294494
+  },
+  {
+   "id": "massdot.pike40.4526294495",
+   "agency": "massdot",
+   "group": "massdot.pike40",
+   "name": "Mass Pike, Westfield (mile 40)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.143642,
+   "lon": -72.727803,
+   "bearing": 102.9,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.40",
+   "osm": 4526294495
+  },
+  {
+   "id": "massdot.pike57.6040835546",
+   "agency": "massdot",
+   "group": "massdot.pike57",
+   "name": "Mass Pike, Ludlow (mile 57)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.160209,
+   "lon": -72.419013,
+   "bearing": 300.9,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.57",
+   "osm": 6040835546
+  },
+  {
+   "id": "massdot.pike57.6040835547",
+   "agency": "massdot",
+   "group": "massdot.pike57",
+   "name": "Mass Pike, Ludlow (mile 57)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.159903,
+   "lon": -72.419272,
+   "bearing": 120.4,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.57",
+   "osm": 6040835547
+  },
+  {
+   "id": "massdot.pike69.6040835545",
+   "agency": "massdot",
+   "group": "massdot.pike69",
+   "name": "Mass Pike, Warren (mile 69)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.180338,
+   "lon": -72.205199,
+   "bearing": 122.8,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.69",
+   "osm": 6040835545
+  },
+  {
+   "id": "massdot.pike69.69988650",
+   "agency": "massdot",
+   "group": "massdot.pike69",
+   "name": "Mass Pike, Warren (mile 69)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.180469,
+   "lon": -72.205114,
+   "bearing": 302.1,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.69",
+   "osm": 69988650
+  },
+  {
+   "id": "massdot.pike83.6265821768",
+   "agency": "massdot",
+   "group": "massdot.pike83",
+   "name": "Mass Pike, Charlton (mile 83)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.15312,
+   "lon": -71.975923,
+   "bearing": 86.7,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.83",
+   "osm": 6265821768
+  },
+  {
+   "id": "massdot.pike83.6265821769",
+   "agency": "massdot",
+   "group": "massdot.pike83",
+   "name": "Mass Pike, Charlton (mile 83)",
+   "road": "I-90 Mass Pike",
+   "lat": 42.153301,
+   "lon": -71.975938,
+   "bearing": 267.4,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.pike.83",
+   "osm": 6265821769
+  },
+  {
+   "id": "massdot.sumner-callahan.1404985354",
+   "agency": "massdot",
+   "group": "massdot.sumner-callahan",
+   "name": "Sumner and Callahan Tunnels",
+   "road": "Callahan Tunnel",
+   "lat": 42.373173,
+   "lon": -71.038286,
+   "bearing": 40.7,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": null,
+   "osm": 1404985354
+  },
+  {
+   "id": "massdot.sumner-callahan.1404985371",
+   "agency": "massdot",
+   "group": "massdot.sumner-callahan",
+   "name": "Sumner and Callahan Tunnels",
+   "road": "Sumner Tunnel",
+   "lat": 42.373295,
+   "lon": -71.038472,
+   "bearing": 228.8,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": null,
+   "osm": 1404985371
+  },
+  {
+   "id": "massdot.tedwilliams.2938276536",
+   "agency": "massdot",
+   "group": "massdot.tedwilliams",
+   "name": "Ted Williams Tunnel",
+   "road": "I-90 Ted Williams Tunnel",
+   "lat": 42.346758,
+   "lon": -71.039826,
+   "bearing": 105.1,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.tedwilliams",
+   "osm": 2938276536
+  },
+  {
+   "id": "massdot.tedwilliams.2938276543",
+   "agency": "massdot",
+   "group": "massdot.tedwilliams",
+   "name": "Ted Williams Tunnel",
+   "road": "I-90 Ted Williams Tunnel",
+   "lat": 42.347054,
+   "lon": -71.040428,
+   "bearing": 290.2,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.tedwilliams",
+   "osm": 2938276543
+  },
+  {
+   "id": "massdot.tedwilliams.2938289383",
+   "agency": "massdot",
+   "group": "massdot.tedwilliams",
+   "name": "Ted Williams Tunnel",
+   "road": "I-90 Ted Williams Tunnel",
+   "lat": 42.349503,
+   "lon": -71.031703,
+   "bearing": 40.4,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.tedwilliams",
+   "osm": 2938289383
+  },
+  {
+   "id": "massdot.tedwilliams.2938306542",
+   "agency": "massdot",
+   "group": "massdot.tedwilliams",
+   "name": "Ted Williams Tunnel",
+   "road": "I-90 Ted Williams Tunnel",
+   "lat": 42.349607,
+   "lon": -71.031869,
+   "bearing": 220.4,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.tedwilliams",
+   "osm": 2938306542
+  },
+  {
+   "id": "massdot.tedwilliams.61472651",
+   "agency": "massdot",
+   "group": "massdot.tedwilliams",
+   "name": "Ted Williams Tunnel",
+   "road": "I-90 Ted Williams Tunnel",
+   "lat": 42.346637,
+   "lon": -71.039868,
+   "bearing": 102.7,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.tedwilliams",
+   "osm": 61472651
+  },
+  {
+   "id": "massdot.tedwilliams.9836778043",
+   "agency": "massdot",
+   "group": "massdot.tedwilliams",
+   "name": "Ted Williams Tunnel",
+   "road": "I-90 Ted Williams Tunnel",
+   "lat": 42.347162,
+   "lon": -71.040375,
+   "bearing": 293.3,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": "massdot.tedwilliams",
+   "osm": 9836778043
+  },
+  {
+   "id": "massdot.tobin.1098970424",
+   "agency": "massdot",
+   "group": "massdot.tobin",
+   "name": "Tobin Bridge",
+   "road": "",
+   "lat": 42.371185,
+   "lon": -71.06407,
+   "bearing": 272.9,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": null,
+   "osm": 1098970424
+  },
+  {
+   "id": "massdot.tobin.61400195",
+   "agency": "massdot",
+   "group": "massdot.tobin",
+   "name": "Tobin Bridge",
+   "road": "",
+   "lat": 42.370734,
+   "lon": -71.062794,
+   "bearing": 55.0,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": null,
+   "osm": 61400195
+  },
+  {
+   "id": "massdot.tobin.621520376",
+   "agency": "massdot",
+   "group": "massdot.tobin",
+   "name": "Tobin Bridge",
+   "road": "US 1",
+   "lat": 42.370609,
+   "lon": -71.06268,
+   "bearing": 54.5,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": null,
+   "osm": 621520376
+  },
+  {
+   "id": "massdot.tobin.6265900996",
+   "agency": "massdot",
+   "group": "massdot.tobin",
+   "name": "Tobin Bridge",
+   "road": "US 1",
+   "lat": 42.370557,
+   "lon": -71.063925,
+   "bearing": 238.7,
+   "tolerance": 45,
+   "kind": "gantry",
+   "price": null,
+   "osm": 6265900996
+  }
+ ]
+}

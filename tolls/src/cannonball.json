@@ -1,0 +1,32 @@
+{
+ "agency": {
+  "id": "cannonball",
+  "name": "Wabash Cannonball Bridge",
+  "timeZone": "America/Chicago",
+  "checked": "2026-12-23",
+  "status": "unknown",
+  "sources": [
+   "https://www.openstreetmap.org/node/235363253"
+  ],
+  "notes": [
+   "A privately run toll bridge between St. Francisville, Illinois and Indiana, about 14 miles from Mount Carmel. No official price list was found."
+  ]
+ },
+ "prices": {},
+ "points": [
+  {
+   "id": "cannonball.bridge.235363253",
+   "agency": "cannonball",
+   "group": "cannonball.bridge",
+   "name": "Wabash Cannonball Bridge (St. Francisville)",
+   "road": "Cannonball Lane",
+   "lat": 38.597227,
+   "lon": -87.645706,
+   "bearing": 11.8,
+   "tolerance": 180,
+   "kind": "gantry",
+   "price": null,
+   "osm": 235363253
+  }
+ ]
+}

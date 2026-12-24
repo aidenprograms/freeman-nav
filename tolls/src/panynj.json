@@ -1,0 +1,251 @@
+{
+ "agency": {
+  "id": "panynj",
+  "name": "Port Authority of NY & NJ",
+  "timeZone": "America/New_York",
+  "checked": "2026-12-23",
+  "status": "verified",
+  "sources": [
+   "https://www.panynj.gov/bridges-tunnels/en/tolls.html"
+  ],
+  "noTransponder": "Tolls by Mail price.",
+  "notes": [
+   "Charged entering New York only.",
+   "E-ZPass discounts are for New York and New Jersey accounts only, so E-ZPass MA, I-PASS and other tags pay the peak E-ZPass price at all hours."
+  ]
+ },
+ "prices": {
+  "panynj.crossing": [
+   {
+    "from": "2026-01-04",
+    "to": null,
+    "rates": {
+     "ezpass_ma": 16.79,
+     "ipass": 16.79,
+     "ezpass_other": 16.79,
+     "none": 23.3
+    },
+    "peakHours": [
+     {
+      "days": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "start": "06:00",
+      "end": "10:00"
+     },
+     {
+      "days": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "start": "16:00",
+      "end": "20:00"
+     },
+     {
+      "days": [
+       6,
+       7
+      ],
+      "start": "11:00",
+      "end": "21:00"
+     }
+    ],
+    "nyNjRates": {
+     "offPeak": 14.79,
+     "peak": 16.79
+    }
+   }
+  ]
+ },
+ "points": [
+  {
+   "id": "panynj.bayonne.9198067008",
+   "agency": "panynj",
+   "group": "panynj.bayonne",
+   "name": "Bayonne Bridge",
+   "road": "Dr. Martin Luther King Jr. Expressway",
+   "lat": 40.63291,
+   "lon": -74.145543,
+   "bearing": 189.4,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 9198067008
+  },
+  {
+   "id": "panynj.bayonne.9198067009",
+   "agency": "panynj",
+   "group": "panynj.bayonne",
+   "name": "Bayonne Bridge",
+   "road": "",
+   "lat": 40.632915,
+   "lon": -74.145614,
+   "bearing": 190.7,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 9198067009
+  },
+  {
+   "id": "panynj.goethals.11751864992",
+   "agency": "panynj",
+   "group": "panynj.goethals",
+   "name": "Goethals Bridge",
+   "road": "Staten Island Expressway",
+   "lat": 40.628791,
+   "lon": -74.184065,
+   "bearing": 122.9,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 11751864992
+  },
+  {
+   "id": "panynj.goethals.14180288457",
+   "agency": "panynj",
+   "group": "panynj.goethals",
+   "name": "Goethals Bridge",
+   "road": "",
+   "lat": 40.628709,
+   "lon": -74.18414,
+   "bearing": 124.7,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 14180288457
+  },
+  {
+   "id": "panynj.gwb.14119432859",
+   "agency": "panynj",
+   "group": "panynj.gwb",
+   "name": "George Washington Bridge",
+   "road": "I 95;US 1;US 9",
+   "lat": 40.85365,
+   "lon": -73.963066,
+   "bearing": 104.5,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 14119432859
+  },
+  {
+   "id": "panynj.gwb.7921992357",
+   "agency": "panynj",
+   "group": "panynj.gwb",
+   "name": "George Washington Bridge",
+   "road": "Palisades Interstate Parkway",
+   "lat": 40.853581,
+   "lon": -73.963089,
+   "bearing": 103.1,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 7921992357
+  },
+  {
+   "id": "panynj.gwb.9928488632",
+   "agency": "panynj",
+   "group": "panynj.gwb",
+   "name": "George Washington Bridge",
+   "road": "George Washington Bridge Lower Level",
+   "lat": 40.853734,
+   "lon": -73.965422,
+   "bearing": 97.4,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 9928488632
+  },
+  {
+   "id": "panynj.holland.10853963159",
+   "agency": "panynj",
+   "group": "panynj.holland",
+   "name": "Holland Tunnel",
+   "road": "Holland Tunnel",
+   "lat": 40.729862,
+   "lon": -74.038604,
+   "bearing": 97.2,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 10853963159
+  },
+  {
+   "id": "panynj.holland.10853963168",
+   "agency": "panynj",
+   "group": "panynj.holland",
+   "name": "Holland Tunnel",
+   "road": "Holland Tunnel",
+   "lat": 40.729793,
+   "lon": -74.038611,
+   "bearing": 96.9,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 10853963168
+  },
+  {
+   "id": "panynj.holland.599062332",
+   "agency": "panynj",
+   "group": "panynj.holland",
+   "name": "Holland Tunnel",
+   "road": "Holland Tunnel",
+   "lat": 40.729946,
+   "lon": -74.038592,
+   "bearing": 95.9,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 599062332
+  },
+  {
+   "id": "panynj.lincoln.103856544",
+   "agency": "panynj",
+   "group": "panynj.lincoln",
+   "name": "Lincoln Tunnel",
+   "road": "Lincoln Tunnel",
+   "lat": 40.76493,
+   "lon": -74.023534,
+   "bearing": 14.5,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 103856544
+  },
+  {
+   "id": "panynj.outerbridge.10675935105",
+   "agency": "panynj",
+   "group": "panynj.outerbridge",
+   "name": "Outerbridge Crossing",
+   "road": "",
+   "lat": 40.525391,
+   "lon": -74.233631,
+   "bearing": 86.0,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 10675935105
+  },
+  {
+   "id": "panynj.outerbridge.5621430456",
+   "agency": "panynj",
+   "group": "panynj.outerbridge",
+   "name": "Outerbridge Crossing",
+   "road": "West Shore Expressway",
+   "lat": 40.525476,
+   "lon": -74.233998,
+   "bearing": 86.2,
+   "tolerance": 60,
+   "kind": "gantry",
+   "price": "panynj.crossing",
+   "osm": 5621430456
+  }
+ ]
+}

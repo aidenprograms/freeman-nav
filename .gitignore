@@ -52,3 +52,4 @@ __pycache__/
 *.swiftdoc
 *.swiftsourceinfo
 tools/stories/.cache/
+tools/tolls/.cache/
