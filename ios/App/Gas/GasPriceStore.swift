@@ -24,10 +24,10 @@ final class GasPriceStore {
         file = GasPriceFile.best(bundled: bundled, downloaded: try? Data(contentsOf: Self.downloaded))
         fillUps = Self.load("fill-ups.json") ?? []
         DebugLog.shared.write(file.map { "gas price file loaded: week \($0.week), \($0.areas.count) areas" } ?? "gas price file NOT loaded")
-        // The outlines are about 1 MB: read them off the main thread.
+        // The outlines (about 0.5 MB) are read off the main thread.
         loading = Task {
             let l = await Task.detached(priority: .utility) { () -> StateLocator? in
-                guard let url = Bundle.main.url(forResource: "us-states", withExtension: "json"), let d = try? Data(contentsOf: url) else { return nil }
+                guard let url = Bundle.main.url(forResource: "us-states", withExtension: "bin"), let d = try? Data(contentsOf: url) else { return nil }
                 return try? StateLocator(data: d)
             }.value
             locator = l

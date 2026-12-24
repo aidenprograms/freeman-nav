@@ -1,10 +1,14 @@
 """One-time: US state outlines for finding the trip's state on the phone (never online).
 
 Source: US Census Bureau cartographic boundary file cb_2024_us_state_500k (public domain).
-Usage: python3 tools/gas/states.py <dir with cb_2024_us_state_500k.shp> gas/dist/us-states.json
+Usage: python3 tools/gas/states.py <dir with cb_2024_us_state_500k.shp> gas/dist/us-states.bin
+
+Binary, little endian, so the phone reads it in milliseconds:
+  "USST", u16 version (1), u16 state count; per state: 2 ASCII letters, i32 x4 bbox (minLon, minLat, maxLon,
+  maxLat), u16 ring count; per ring: u32 point count, then i32 lon, i32 lat pairs. Coordinates are degrees x 10^4.
 Rings are simplified (Douglas-Peucker, ~150 m); islands under ~2 km² are dropped and rounded to 4 decimals (~10 m).
 """
-import json, sys
+import struct, sys
 import shapefile  # pyshp
 
 TOL = 0.0015
@@ -38,7 +42,7 @@ def simplify(pts, tol):
             stack += [(a, idx), (idx, b)]
     return [p for p, k in zip(pts, keep) if k]
 
-def main(src, out):
+def main(src, out_path):
     r = shapefile.Reader(f"{src}/cb_2024_us_state_500k")
     fields = [f[0] for f in r.fields[1:]]
     states = []
@@ -57,8 +61,15 @@ def main(src, out):
             if len(ring) >= 4:
                 rings.append([[round(x, 4), round(y, 4)] for x, y in ring])
         states.append({"code": code, "bbox": [round(v, 4) for v in shp.bbox], "rings": rings})
-    json.dump({"source": "US Census Bureau, cb_2024_us_state_500k (public domain)", "states": states},
-              open(out, "w"), separators=(",", ":"))
+    out = bytearray(b"USST") + struct.pack("<HH", 1, len(states))
+    q = lambda v: int(round(v * 10_000))
+    for st in states:
+        out += st["code"].encode("ascii") + struct.pack("<4i", *(q(v) for v in st["bbox"])) + struct.pack("<H", len(st["rings"]))
+        for ring in st["rings"]:
+            out += struct.pack("<I", len(ring))
+            for x, y in ring:
+                out += struct.pack("<2i", q(x), q(y))
+    open(out_path, "wb").write(out)
     print(len(states), "states")
 
 if __name__ == "__main__":

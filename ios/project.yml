@@ -29,7 +29,7 @@ targets:
         buildPhase: resources
       - path: ../gas/dist/gas-prices.json
         buildPhase: resources
-      - path: ../gas/dist/us-states.json
+      - path: ../gas/dist/us-states.bin
         buildPhase: resources
     dependencies:
       - package: NavCore

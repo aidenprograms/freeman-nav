@@ -242,7 +242,7 @@ final class GasPriceTests: XCTestCase {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
     func testRealStateOutlines() throws {
-        let s = try StateLocator(data: Data(contentsOf: Self.repo.appendingPathComponent("gas/dist/us-states.json")))
+        let s = try StateLocator(data: Data(contentsOf: Self.repo.appendingPathComponent("gas/dist/us-states.bin")))
         XCTAssertEqual(s.state(latitude: Self.mountCarmel.0, longitude: Self.mountCarmel.1), "IL")
         XCTAssertEqual(s.state(latitude: Self.princeton.0, longitude: Self.princeton.1), "IN")
         XCTAssertEqual(s.state(latitude: Self.evansville.0, longitude: Self.evansville.1), "IN")
@@ -252,6 +252,7 @@ final class GasPriceTests: XCTestCase {
         XCTAssertEqual(s.state(latitude: Self.gary.0, longitude: Self.gary.1), "IN")
         XCTAssertNil(s.state(latitude: 40.0, longitude: -60.0), "Atlantic Ocean")
         XCTAssertNil(s.state(latitude: 45.5017, longitude: -73.5673), "Montreal")
+        XCTAssertThrowsError(try StateLocator(data: Data("USST".utf8)), "cut short")
     }
 
     func testRealPublishedFileLoads() throws {
