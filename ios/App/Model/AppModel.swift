@@ -401,11 +401,9 @@ extension AppModel {
     }
 }
 
-extension MKRoute {
-    var summary: RouteSummary { RouteSummary(seconds: expectedTravelTime, hasTolls: hasTolls) }
+// MARK: gas
 
-    // MARK: gas
-
+extension AppModel {
     /// The Gas button: along the route when driving or previewing a drive, otherwise around here.
     func searchGas() async {
         guard let here = (carLocation ?? location.lastLocation)?.coordinate else { return }
@@ -442,4 +440,8 @@ extension MKRoute {
         await choose(next, keepGas: true)
         if selectedRoute != nil { startNavigation() }
     }
+}
+
+extension MKRoute {
+    var summary: RouteSummary { RouteSummary(seconds: expectedTravelTime, hasTolls: hasTolls) }
 }
