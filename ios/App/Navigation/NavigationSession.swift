@@ -215,12 +215,12 @@ final class NavigationSession {
             let long = r.polyline.length > firstStretch * 1.25
             var matches = long ? matcher.match(r.polyline, roads: roads, range: 0...firstStretch) : matcher.match(r.polyline, roads: roads)
             if Task.isCancelled { return }
-            let first = Self.laneResult(r, matches)
+            let first = NavigationSession.laneResult(r, matches)
             guard await self?.acceptLanes(first, matches: matches, job: job, label: long ? "first 20 mi" : "route", started: started) == true,
                   long, !Task.isCancelled else { return }
             matches = MapMatcher.merge(matches, matcher.match(r.polyline, roads: roads, range: firstStretch...r.polyline.length))
             if Task.isCancelled { return }
-            _ = await self?.acceptLanes(Self.laneResult(r, matches), matches: matches, job: job, label: "rest of route", started: started)
+            _ = await self?.acceptLanes(NavigationSession.laneResult(r, matches), matches: matches, job: job, label: "rest of route", started: started)
         }
     }
 

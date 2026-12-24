@@ -36,6 +36,10 @@ public struct TollEstimate: Sendable, Equatable {
     /// True when our match and MapKit disagree (logged by the app).
     public var mapKitDisagrees: Bool
 
+    public init(items: [TollItem], status: TollStatus, notIncluded: [String] = [], stale: [String] = [], mapKitDisagrees: Bool = false) {
+        self.items = items; self.status = status; self.notIncluded = notIncluded; self.stale = stale; self.mapKitDisagrees = mapKitDisagrees
+    }
+
     /// Money to the cent (sums of cents drift in floating point: 5.799999 must be 5.80).
     public static func cents(_ v: Double) -> Double { (v * 100).rounded() / 100 }
 
