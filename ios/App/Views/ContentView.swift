@@ -57,12 +57,17 @@ struct ContentView: View {
                 .interactiveDismissDisabled()
                 .sheet(isPresented: $model.showSettings) { SettingsView() }
                 .sheet(isPresented: $model.showNearby) { NearbyDeparturesView() }
+                .sheet(isPresented: $model.showGas) { GasSheet() }
                 .sheet(isPresented: $model.showJournal) {
                     NavigationStack {
                         TripJournalView()
                             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { model.showJournal = false } } }
                     }
                 }
+        }
+        // Gas while previewing or driving (while browsing it opens from the search sheet).
+        .sheet(isPresented: Binding(get: { model.showGas && model.phase != .browsing }, set: { if !$0 { model.showGas = false } })) {
+            GasSheet().presentationDetents([.medium, .large])
         }
         .sheet(isPresented: Binding(get: { model.pendingShare != nil }, set: { if !$0 { model.pendingShare = nil } })) {
             if let p = model.pendingShare {

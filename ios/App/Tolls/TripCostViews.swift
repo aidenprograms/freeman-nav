@@ -129,6 +129,11 @@ struct TripCostPanel: View {
                     Button { showCar = true } label: { Label("Add gas", systemImage: "fuelpump") }
                         .buttonStyle(.bordered).controlSize(.small)
                 }
+                if model.travelMode == .drive {
+                    Button { model.showGas = true } label: { Label("Gas", systemImage: "fuelpump.fill") }
+                        .buttonStyle(.bordered).controlSize(.small)
+                        .accessibilityLabel("Gas stations on this route")
+                }
                 if selected != nil {
                     if let r = model.roundTrip {
                         Text("Round trip: \(r.trip.headline)")
@@ -147,6 +152,25 @@ struct TripCostPanel: View {
                 Button { showCar = true } label: {
                     Label("Gas price set \(store.vehicle.priceSet.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "a while ago"). Update it?",
                           systemImage: "clock.arrow.circlepath")
+                        .font(.footnote)
+                }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
+            }
+            // Before leaving: only when the trip would end with under 40 miles of range.
+            if let ping = model.gas.ping, ping.kind == .beforeLeaving, model.travelMode == .drive {
+                VStack(alignment: .leading, spacing: Theme.Space.xs) {
+                    Label(ping.text, systemImage: "fuelpump.fill")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        Button("Add stop") { Task { await model.addGasStop(ping.station) } }
+                        Button("Not now") { model.gas.notNow() }
+                    }
+                    .buttonStyle(.bordered).controlSize(.small)
+                }
+            } else if model.travelMode == .drive, model.gas.fuel.needsConfirm(now: Date()), let level = model.gas.levelText(store.vehicle) {
+                Button { model.showGas = true } label: {
+                    Label("\(level)? Tap to confirm.", systemImage: "fuelpump")
                         .font(.footnote)
                 }
                 .buttonStyle(.plain).foregroundStyle(.secondary)
@@ -195,6 +219,7 @@ struct TripCostSettingsView: View {
                 Text("E-ZPass discounts often depend on which state issued the tag. With no transponder, tolls are priced at the pay-by-plate rate; invoice fees are extra. Until you choose, routes show the lowest and highest price.")
             }
             CarSettingsSections()
+            FuelSettingsSection()
             Section {
                 if store.history.isEmpty {
                     Text("No trips yet.").foregroundStyle(.secondary)

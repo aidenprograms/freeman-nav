@@ -38,6 +38,9 @@ final class NavigationSession {
     @ObservationIgnored private var lastChime = Date.distantPast
     @ObservationIgnored private var clockStart = Date()
     @ObservationIgnored var speedChimeEnabled = false
+    @ObservationIgnored private var speakingUntil = Date.distantPast
+    /// This leg goes to a gas stop on the way somewhere else.
+    @ObservationIgnored var isGasStop = false
     /// Stories (Beta) for this drive, when they're on. Reads guidance; guidance never waits for it.
     var stories: StoryTrip? {
         didSet { stories?.setRoute(route.polyline, destination: Coordinate(destination.placemark.coordinate)) }
@@ -77,6 +80,10 @@ final class NavigationSession {
     var upcomingLanes: LaneGuidance? { lanes[state.upcomingStep] }
     var arrivalDate: Date { Date().addingTimeInterval(state.remainingTime) }
     var destinationName: String { destination.name ?? "your destination" }
+    /// The same quiet-time window Stories uses (gas pings wait for it too).
+    var guidanceWindow: StoryGuidanceWindow { engine.storyWindow() }
+    /// A direction is being spoken (estimated from its length).
+    var isSpeaking: Bool { Date() < speakingUntil }
 
     // MARK: lifecycle
 
@@ -85,10 +92,12 @@ final class NavigationSession {
         handle(engine.start(at: 0))
     }
 
-    func stop(lastLocation: CLLocation?) {
+    /// `endShare: false` when the trip goes on to a gas stop or on from one: a shared ETA keeps running.
+    func stop(lastLocation: CLLocation?, endShare: Bool = true) {
         stories?.end()
         stories = nil
         narrator.stop()
+        guard endShare else { return }
         let destinations = [Coordinate(destination.placemark.coordinate)] + [route.polyline.points.last].compactMap { $0 }
         share.end(TripEnd.outcome(guidanceArrived: hasArrived, last: lastLocation.map { Coordinate($0.coordinate) },
                                   destinations: destinations),
@@ -118,6 +127,7 @@ final class NavigationSession {
             case .announce(let a):
                 // Directions always win: any story stops before the direction starts.
                 stories?.directionStarting(seconds: narrator.durationEstimator.duration(of: a.utterance), along: state.distanceAlong)
+                speakingUntil = Date().addingTimeInterval(narrator.durationEstimator.duration(of: a.utterance))
                 narrator.speak(a.utterance)
                 DebugLog.shared.write("say[\(a.kind.rawValue) step \(a.stepIndex)]: \(a.text)")
             case .stepAdvanced(let i):
@@ -128,7 +138,7 @@ final class NavigationSession {
             case .arrived:
                 hasArrived = true
                 stories?.arrived()
-                share.end(.arrived)
+                if !isGasStop { share.end(.arrived) }   // a gas stop isn't the end of a shared trip
                 DebugLog.shared.write("arrived")
             }
         }

@@ -51,8 +51,14 @@ struct NavigationOverlay: View {
                 StoryCard(story: story, onSkip: { trip.skip() }, onQuiet: { trip.quiet() })
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            if let ping = model.gas.ping, model.gas.pingVisible, !session.hasArrived {
+                GasPingCard(ping: ping)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             if session.hasArrived {
-                ArrivedCard(name: session.destinationName, cost: model.finalCost(session)?.trip.headline) { model.endNavigation() }
+                ArrivedCard(name: session.destinationName, cost: model.finalCost(session)?.trip.headline,
+                            continueName: model.continueTo.map { $0.name ?? "your destination" },
+                            onContinue: { Task { await model.continueAfterStop() } }, onDone: { model.endNavigation() })
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
                 TripBar(session: session)
@@ -309,6 +315,16 @@ struct TripBar: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Share ETA")
             }
+            if !session.walking {
+                Button { model.showGas = true } label: {
+                    Image(systemName: "fuelpump.fill")
+                        .font(.title3.weight(.semibold))
+                        .frame(width: Theme.drivingTarget, height: Theme.drivingTarget)
+                        .background(Color.primary.opacity(0.08), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Gas stations")
+            }
             Button(role: .destructive) { model.endNavigation() } label: {
                 Text("End")
                     .font(.title3.weight(.bold))
@@ -329,6 +345,9 @@ struct ArrivedCard: View {
     let name: String
     /// The trip's estimated cost (drives only).
     var cost: String? = nil
+    /// After a gas stop: where the trip goes next.
+    var continueName: String? = nil
+    var onContinue: () -> Void = {}
     let onDone: () -> Void
 
     var body: some View {
@@ -351,7 +370,12 @@ struct ArrivedCard: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            Button("Done", action: onDone).buttonStyle(.primary)
+            if let continueName {
+                Button("Continue to \(continueName)", action: onContinue).buttonStyle(.primary)
+                Button("Done", action: onDone).font(.headline).frame(minHeight: Theme.minTarget)
+            } else {
+                Button("Done", action: onDone).buttonStyle(.primary)
+            }
         }
         .padding(Theme.Space.xl)
         .frame(maxWidth: .infinity)

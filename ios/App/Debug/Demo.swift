@@ -14,6 +14,7 @@ enum Demo {
         case transitPreview = "transit-preview", transitTrip = "transit-trip", nearby
         case regional
         case storyCard = "story-card", stories, journal, myStories = "my-stories"
+        case gas, gasPing = "gas-ping"
     }
 
     static var requested: Scenario? {
@@ -211,6 +212,38 @@ enum Demo {
             await model.choose(library)
             model.transit.when = .departAt(cal.date(byAdding: .hour, value: 9, to: day)!)
             await model.transit.replan()
+        case .gas, .gasPing:
+            seedCar(model)
+            model.gas.fuel.tankGallons = 13
+            model.gas.fuel.setLevel(0.22, now: Date())
+            await model.choose(fenway)
+            let now = Date()
+            func st(_ id: String, _ name: String, _ price: Double?, _ hours: Double, _ detour: Double, members: Bool = false) -> GasStation {
+                GasStation(id: id, name: name, coordinate: Coordinate(lat: 42.35 + Double(id.count) * 0.001, lon: -71.08), price: price,
+                           priceUpdated: price == nil ? nil : now.addingTimeInterval(-hours * 3600), detourMinutes: detour,
+                           detourMiles: detour / 60 * 25, membersOnly: members)
+            }
+            let list = [st("a", "Mobil", 3.19, 3, 2), st("bb", "Shell", 3.39, 9, 1), st("ccc", "Gulf", 2.99, 6, 4),
+                        st("dddd", "Sunoco", 3.29, 60, 3), st("eeeee", "Citgo", nil, 0, 2), st("ffffff", "Costco Gasoline", 2.79, 5, 6, members: true)]
+            let ping = s == .gasPing ? GasPing(kind: .bestStop, station: list[2],
+                                               text: "Gulf, $2.99, about 4 min detour. Cheapest of 6 stations found.") : nil
+            if s == .gasPing {
+                guard model.selectedRoute != nil else { return }
+                model.startNavigation()
+                guard let session = model.session else { return }
+                let r = session.route
+                let d = max(30, r.polyline.length / 3)
+                let course = r.polyline.bearing(from: d - 20, to: d)
+                for back in [60.0, 40, 20, 0] {
+                    let fix = CLLocation(coordinate: r.polyline.coordinate(at: d - back).cl, altitude: 10, horizontalAccuracy: 5,
+                                         verticalAccuracy: 5, course: course, speed: 13, timestamp: Date())
+                    model.carLocation = fix
+                    session.handle(location: fix)
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+            }
+            model.gas.demo(stations: list, ping: ping)
+            if s == .gas { model.showGas = true }
         case .storyCard:
             await model.choose(fenway)
             guard model.selectedRoute != nil else { return }

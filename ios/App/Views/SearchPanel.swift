@@ -40,6 +40,15 @@ struct SearchPanel: View {
                 }
                 .accessibilityLabel("Nearby transit departures")
 
+                Button { model.showGas = true } label: {
+                    Image(systemName: "fuelpump.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 48, height: 48)
+                        .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                }
+                .accessibilityLabel("Gas stations nearby")
+
                 Button { model.showSettings = true } label: {
                     Image(systemName: "gearshape.fill")
                         .font(.title3)

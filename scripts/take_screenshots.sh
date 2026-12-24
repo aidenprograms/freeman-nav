@@ -61,8 +61,8 @@ shoot() {   # appearance scenario [suffix]
   [ -n "$DATA" ] && cp "$DATA"/Documents/route-*.json "$OUT"/ 2>/dev/null || true
 }
 
-ALL="search results preview tolls walk-preview ride transit-preview transit-trip nearby regional driving driving-estimate walking arrival settings recorder take story-card stories journal my-stories trip-cost toll-list trip-cost-settings"
-BIG="search preview tolls transit-preview transit-trip driving story-card stories journal trip-cost toll-list trip-cost-settings arrival"
+ALL="search results preview tolls walk-preview ride transit-preview transit-trip nearby regional driving driving-estimate walking arrival settings recorder take story-card stories journal my-stories trip-cost toll-list trip-cost-settings gas gas-ping"
+BIG="search preview tolls transit-preview transit-trip driving story-card stories journal trip-cost toll-list trip-cost-settings arrival gas gas-ping"
 
 for appearance in light dark; do
   mode "$appearance" || continue

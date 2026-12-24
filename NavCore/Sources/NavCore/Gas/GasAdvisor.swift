@@ -228,7 +228,7 @@ public struct GasAdvisor: Sendable {
     }
 
     /// Never "cheapest within 50 miles": only "Cheapest of N stations found", and only when it is.
-    static func describe(_ s: GasStation, now: Date, among: [GasStation]) -> String {
+    public static func describe(_ s: GasStation, now: Date, among: [GasStation]) -> String {
         let price = s.price.map { String(format: "$%.2f", $0) } ?? "price unknown"
         let priced = among.filter { $0.price != nil && $0.priceIsFresh(now: now) }
         let isCheapest = s.price != nil && s.priceIsFresh(now: now) && priced.allSatisfy { $0.price! >= s.price! }

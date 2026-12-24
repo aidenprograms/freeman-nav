@@ -19,6 +19,10 @@ final class AppModel {
     let transit = TransitStore()
     let stories = StoryStore()
     let tolls = TollStore()
+    let gas = GasStore()
+    var showGas = false
+    /// After a gas stop: the trip's real destination, offered on the arrival card.
+    var continueTo: MKMapItem?
     /// Cost of each route on the card (drive only), parallel to `routes`.
     private(set) var routeCosts: [RouteCost?] = []
     /// Out and back, each priced on its own route; nil until asked for.
@@ -86,6 +90,9 @@ final class AppModel {
                 #endif
                 self?.carLocation = l
                 self?.session?.handle(location: l)
+                if let self, let s = self.session, !s.walking, !s.hasArrived {
+                    self.gas.tick(location: l, session: s, vehicle: self.tolls.vehicle)
+                }
                 self?.transitLocation(l)
             }
         }
@@ -105,7 +112,8 @@ final class AppModel {
 
     // MARK: search -> preview
 
-    func choose(_ item: MKMapItem) async {
+    func choose(_ item: MKMapItem, keepGas: Bool = false) async {
+        if !keepGas { gas.newTrip(); continueTo = nil }
         destination = item
         phase = .preview
         routes = []
@@ -116,6 +124,10 @@ final class AppModel {
         avoidTolls = avoidTollsByDefault
         lookAroundScene = nil
         await loadRoutes()
+        if !keepGas, travelMode == .drive, let r = selectedRoute, let here = (carLocation ?? location.lastLocation)?.coordinate {
+            let vehicle = tolls.vehicle
+            Task { await gas.checkBeforeLeaving(route: r, from: here, vehicle: vehicle) }
+        }
         lookAroundScene = try? await MKLookAroundSceneRequest(mapItem: item).scene
     }
 
@@ -232,6 +244,7 @@ final class AppModel {
                                   roads: walking ? nil : roads.source, share: share,
                                   walking: walking, avoidTolls: !walking && avoidTolls)
         s.speedChimeEnabled = speedChimeEnabled
+        s.isGasStop = continueTo != nil
         tripCost = walking ? nil : (routeCosts.indices.contains(selectedRouteIndex) ? routeCosts[selectedRouteIndex] : nil)
         if !walking {
             let store = tolls
@@ -390,4 +403,43 @@ extension AppModel {
 
 extension MKRoute {
     var summary: RouteSummary { RouteSummary(seconds: expectedTravelTime, hasTolls: hasTolls) }
+
+    // MARK: gas
+
+    /// The Gas button: along the route when driving or previewing a drive, otherwise around here.
+    func searchGas() async {
+        guard let here = (carLocation ?? location.lastLocation)?.coordinate else { return }
+        let line: Polyline? = session.map { $0.route.polyline } ?? (phase == .preview && travelMode == .drive ? selectedRoute.map { NavRoute($0).polyline } : nil)
+        await gas.searchFromButton(route: line, here: here, vehicle: tolls.vehicle)
+    }
+
+    /// One tap: drive to the station now, then offer the real destination on arrival.
+    func addGasStop(_ s: GasStation) async {
+        let final = continueTo ?? session?.destination ?? destination
+        let item = await GasStore.mapItem(for: s)
+        let wasDriving = session != nil
+        if wasDriving {
+            session?.stop(lastLocation: location.lastLocation, endShare: false)
+            session = nil
+            location.endNavigation()
+        }
+        gas.notNow()
+        travelMode = .drive
+        await choose(item, keepGas: true)
+        continueTo = final
+        if wasDriving, selectedRoute != nil { startNavigation() }
+    }
+
+    /// From the arrival card at a gas stop.
+    func continueAfterStop() async {
+        guard let next = continueTo else { return }
+        continueTo = nil
+        if let s = session, s.hasArrived, let c = finalCost(s) { tolls.record(destination: s.destinationName, cost: c) }
+        session?.stop(lastLocation: location.lastLocation, endShare: false)
+        session = nil
+        location.endNavigation()
+        travelMode = .drive
+        await choose(next, keepGas: true)
+        if selectedRoute != nil { startNavigation() }
+    }
 }
