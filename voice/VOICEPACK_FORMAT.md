@@ -62,6 +62,10 @@ AAC, with its real length in the manifest. It lists missing phrases, unknown fil
 silence at either end. Add `--trim-silence` to cut that silence, keeping 50 ms; listen to the result, because
 a very quiet first or last sound could be cut too.
 
+`--speed 1.0` keeps the recorded pace (the default is 1.12). `--normalize` gives each clip one volume change
+to about −23 LUFS with its peak under −1.5 dB. The peak limit wins, so a very peaky clip can end up a
+little quieter. Clips under 3 seconds are repeated while measuring, because the loudness meter can't read very short ones.
+
 ## Audio
 
 - AAC `.m4a`, mono, is recommended. `.wav` and `.mp3` also work.

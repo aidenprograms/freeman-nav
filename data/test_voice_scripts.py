@@ -111,3 +111,59 @@ def test_silence_is_cut_only_when_asked(tmp_path):
         w.writeframes(quiet + b"".join(struct.pack("<h", int(12000 * math.sin(2 * math.pi * 440 * i / 48000))) for i in range(48000)) + quiet)
     assert bv.convert(src, tmp_path / "a.m4a")[0] == pytest.approx(1.6 / 1.12, abs=0.06)
     assert bv.convert(src, tmp_path / "b.m4a", trim=True)[0] == pytest.approx(1.1 / 1.12, abs=0.06)
+
+
+def level_tone(path, seconds, amplitude, hz=440, rate=48000):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+        w.writeframes(b"".join(struct.pack("<h", int(amplitude * math.sin(2 * math.pi * hz * i / rate))) for i in range(int(seconds * rate))))
+
+
+def test_gain_respects_peak_silence_and_boost_limits():
+    assert bv.gain_for(-17, -0.5) == pytest.approx(-6)
+    assert bv.gain_for(-30, -4) == pytest.approx(2.5)      # +7 dB would clip: the peak limit wins
+    assert bv.gain_for(-60, -50) == bv.MAX_BOOST
+    assert bv.gain_for(-70, -80) == bv.gain_for(float("-inf"), float("-inf")) == 0
+
+
+def test_speed_values():
+    assert bv.speed_value("1.0") == 1 and bv.SPEED == 1.12
+    for bad in ("0", "-1", "3", "nan", "inf", "fast"):
+        with pytest.raises(bv.argparse.ArgumentTypeError):
+            bv.speed_value(bad)
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_speed_changes_only_the_length(tmp_path):
+    src = tmp_path / "a.wav"
+    level_tone(src, 1.5, 12000)
+    before = src.read_bytes()
+    assert bv.convert(src, tmp_path / "a.m4a")[0] == pytest.approx(1.5 / 1.12, abs=0.06)
+    assert bv.convert(src, tmp_path / "b.m4a", speed=1.0)[0] == pytest.approx(1.5, abs=0.03)
+    assert src.read_bytes() == before
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+@pytest.mark.parametrize("seconds", [0.2, 0.35, 1.0, 4.0])
+@pytest.mark.parametrize("amplitude", [4000, 32000])
+def test_normalize_matches_loudness_even_for_very_short_clips(tmp_path, seconds, amplitude):
+    src, dst = tmp_path / "a.wav", tmp_path / "a.m4a"
+    level_tone(src, seconds, amplitude)
+    before = src.read_bytes()
+    bv.convert(src, dst, speed=1.0, normalize=True)
+    assert bv.loudness(dst) == pytest.approx(-23, abs=1)
+    assert bv.ebur128(dst, "Peak") <= -1.5
+    assert src.read_bytes() == before and sorted(p.name for p in tmp_path.iterdir()) == ["a.m4a", "a.wav"]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_normalize_keeps_a_peaky_clip_under_the_limit_and_silence_silent(tmp_path):
+    src = tmp_path / "clicks.wav"
+    with wave.open(str(src), "wb") as w:   # full-scale clicks over silence: loud peaks, low loudness
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000)
+        w.writeframes(b"".join(struct.pack("<h", 32767 if i % 12000 < 4 else 0) for i in range(48000)))
+    bv.convert(src, tmp_path / "clicks.m4a", speed=1.0, normalize=True)
+    assert bv.ebur128(tmp_path / "clicks.m4a", "Peak") <= -1.5
+    level_tone(tmp_path / "quiet.wav", 0.5, 0)
+    bv.convert(tmp_path / "quiet.wav", tmp_path / "quiet.m4a", speed=1.0, normalize=True)
+    assert bv.ebur128(tmp_path / "quiet.m4a", "Peak") < -60
