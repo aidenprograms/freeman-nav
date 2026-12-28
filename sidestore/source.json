@@ -16,6 +16,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.0.16",
+          "buildVersion": "16",
+          "date": "2026-12-28T08:42:30Z",
+          "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.16/FreemanNav.ipa",
+          "size": 6599253,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0.15",
           "buildVersion": "15",
           "date": "2026-12-24T08:44:02Z",
@@ -46,23 +54,15 @@
           "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.12/FreemanNav.ipa",
           "size": 2067082,
           "minOSVersion": "17.0"
-        },
-        {
-          "version": "1.0.11",
-          "buildVersion": "11",
-          "date": "2026-12-24T00:23:59Z",
-          "downloadURL": "https://github.com/aidenprograms/freeman-nav/releases/download/v1.0.11/FreemanNav.ipa",
-          "size": 1837377,
-          "minOSVersion": "17.0"
         }
       ],
       "appPermissions": {
         "entitlements": [],
         "privacy": {
-          "NSLocationAlwaysAndWhenInUseUsageDescription": "Freeman Nav keeps guiding you when the screen is off or another app is open.",
-          "NSLocationWhenInUseUsageDescription": "Freeman Nav uses your location to give turn-by-turn directions.",
-          "NSMicrophoneUsageDescription": "Freeman Nav records your voice only when you record your own voice pack. Recordings stay on this iPhone.",
-          "NSSpeechRecognitionUsageDescription": "Freeman Nav checks on this iPhone that your recorded directions say the right side, left or right. Nothing is sent anywhere."
+          "NSLocationAlwaysAndWhenInUseUsageDescription": "CorpseGPS keeps guiding you and telling stories when the screen is off or another app is open.",
+          "NSLocationWhenInUseUsageDescription": "CorpseGPS uses your location for directions and to tell stories about nearby places.",
+          "NSMicrophoneUsageDescription": "CorpseGPS records your voice only when you record your own voice pack. Recordings stay on this iPhone.",
+          "NSSpeechRecognitionUsageDescription": "CorpseGPS checks on this iPhone that your recorded directions say the right side, left or right. Nothing is sent anywhere."
         }
       }
     }
