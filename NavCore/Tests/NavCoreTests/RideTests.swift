@@ -204,7 +204,7 @@ final class RideTests: XCTestCase {
     }
 
     func testARouteStartedDuringJustRideKeepsTheHistory() {
-        let route = StoriesTests().highwayRoute()
+        let route = StoriesTests.highwayRoute()
         let list = [spot("a", 0, 3000), spot("b", 0, 9000)]
         let (r, ride) = ride("before", seconds: 60, own: list, wiki: []) { i in (Frame.p(0, Double(i) * 20), 20, 0) }
         XCTAssertEqual(r.told, ["a"])

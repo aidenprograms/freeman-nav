@@ -8,7 +8,7 @@ final class StoriesTests: XCTestCase {
     // MARK: Fixtures
 
     /// Straight north `length` m on a highway, exit at the end, a right turn 800 m later, arrive 600 m after.
-    func highwayRoute(length: Double = 20_000) -> NavRoute {
+    static func highwayRoute(length: Double = 20_000) -> NavRoute {
         let a = Frame.p(0, 0), b = Frame.p(0, length), c = Frame.p(300, length + 700), d = Frame.p(1100, length + 700)
         let e = Frame.p(1100, length + 1300)
         return NavRoute.build(stepPolylines: [[a, b], [b, c], [c, d], [d, e], [e]],
@@ -72,7 +72,7 @@ final class StoriesTests: XCTestCase {
     // MARK: Guidance prediction (read-only)
 
     func testPredictionIsNeverLate() {
-        for (route, speed) in [(highwayRoute(), 30.0), (cityRoute(), 13.0), (highwayRoute(length: 8000), 18.0)] {
+        for (route, speed) in [(Self.highwayRoute(), 30.0), (cityRoute(), 13.0), (Self.highwayRoute(length: 8000), 18.0)] {
             var engine = GuidanceEngine(route: route)
             _ = engine.start(at: 1000)
             var predictions: [(t: Double, at: Double)] = []
@@ -94,7 +94,7 @@ final class StoriesTests: XCTestCase {
     }
 
     func testDirectionsAreIdenticalWithStoriesOnAndOff() {
-        let route = highwayRoute()
+        let route = Self.highwayRoute()
         let stories = stride(from: 2000.0, to: 19000, by: 1500).map { story("s\(Int($0))", at: $0) }
         let fx = DriveSimulator(path: route.polyline, speed: 29, noiseSigma: 4).fixes()
         let off = StorySimulation().run(route: route, fixes: fx, director: nil)
@@ -108,7 +108,7 @@ final class StoriesTests: XCTestCase {
     // MARK: Timing rules
 
     func testStoryStartsOnlyWhenItFinishes20sBeforeTheNextDirection() {
-        let route = highwayRoute()
+        let route = Self.highwayRoute()
         let stories = stride(from: 1500.0, to: 20000, by: 1000).map { story("s\(Int($0))", at: $0) }
         let r = StorySimulation().run(route: route, fixes: DriveSimulator(path: route.polyline, speed: 30).fixes(), director: director(stories))
         assertSafe(r)
@@ -139,7 +139,7 @@ final class StoriesTests: XCTestCase {
     }
 
     func testNoStoriesInTheFirstAndLastMinute() {
-        let route = highwayRoute(length: 12_000)
+        let route = Self.highwayRoute(length: 12_000)
         let stories = stride(from: 200.0, to: 13_000, by: 700).map { story("s\(Int($0))", at: $0, radius: 800) }
         let r = StorySimulation().run(route: route, fixes: DriveSimulator(path: route.polyline, speed: 25).fixes(), director: director(stories))
         assertSafe(r)
@@ -150,7 +150,7 @@ final class StoriesTests: XCTestCase {
     }
 
     func testQuietGapsSomeAndMore() {
-        let route = highwayRoute(length: 40_000)
+        let route = Self.highwayRoute(length: 40_000)
         let stories = stride(from: 1000.0, to: 39_000, by: 800).map { story("s\(Int($0))", at: $0, radius: 1000) }
         let fx = DriveSimulator(path: route.polyline, speed: 30).fixes()
         let some = StorySimulation().run(route: route, fixes: fx, director: director(stories, level: .some))
@@ -166,7 +166,7 @@ final class StoriesTests: XCTestCase {
     }
 
     func testShortVersionInTownLongOnOpenRoad() {
-        let route = highwayRoute(length: 15_000)
+        let route = Self.highwayRoute(length: 15_000)
         let stories = stride(from: 3000.0, to: 14_000, by: 2500).map { story("s\(Int($0))", at: $0, radius: 1500) }
         let slow = StorySimulation().run(route: route, fixes: DriveSimulator(path: route.polyline, speed: 11).fixes(), director: director(stories))
         let fast = StorySimulation().run(route: route, fixes: DriveSimulator(path: route.polyline, speed: 30).fixes(), director: director(stories))
@@ -204,7 +204,7 @@ final class StoriesTests: XCTestCase {
     // MARK: Choosing
 
     func testFiltersByHeadingDaylightAndSeason() {
-        let route = highwayRoute(length: 26_000)
+        let route = Self.highwayRoute(length: 26_000)
         var south = story("south", at: 5000); south.headings = [180]
         var seen = story("seen", at: 9000); seen.visible = true
         var winter = story("winter", at: 13_000); winter.months = [12, 1, 2]
@@ -221,7 +221,7 @@ final class StoriesTests: XCTestCase {
     }
 
     func testOpeningAndArrivalLines() {
-        let route = highwayRoute(length: 10_000)
+        let route = Self.highwayRoute(length: 10_000)
         let start = Frame.p(0, 0), end = Frame.p(1100, 11_300)
         let opening = Story(id: "open", kind: .opening, title: "o", lat: start.lat, lon: start.lon, radius: 5000, category: .places,
                             long: ["Cambridge. Old streets and new science."], short: ["Cambridge. Old streets and new science."])
@@ -241,7 +241,7 @@ final class StoriesTests: XCTestCase {
     // MARK: Memory
 
     func testNoRepeatsUntilEverythingNearbyIsHeard() {
-        let route = highwayRoute(length: 12_000)
+        let route = Self.highwayRoute(length: 12_000)
         let stories = [story("a", at: 3000, quality: 0.9), story("b", at: 3300, quality: 0.5), story("c", at: 8000, quality: 0.4)]
         let fx = DriveSimulator(path: route.polyline, speed: 30).fixes()
         var d1 = director(stories, level: .some)
@@ -262,7 +262,7 @@ final class StoriesTests: XCTestCase {
     }
 
     func testFrequentRoadSavesStoriesForLater() {
-        let route = highwayRoute(length: 30_000)
+        let route = Self.highwayRoute(length: 30_000)
         let stories = stride(from: 2000.0, to: 29_000, by: 1500).map { story("s\(Int($0))", at: $0, radius: 800) }
         var memory = StoryMemory()
         let cells = StoryMemory.signature(of: route.polyline)
@@ -280,7 +280,7 @@ final class StoriesTests: XCTestCase {
     }
 
     func testLinkingSentenceOnlyRightAfterTheLinkedStory() {
-        let route = highwayRoute(length: 16_000)
+        let route = Self.highwayRoute(length: 16_000)
         let a = story("coal", at: 3000, category: .industry, quality: 0.9)
         var b = story("rail", at: 6000, category: .transport, quality: 0.8)
         b.links = ["coal": "The coal had to go somewhere."]
