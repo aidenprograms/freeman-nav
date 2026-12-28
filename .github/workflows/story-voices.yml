@@ -1,0 +1,105 @@
+# Records the stories in The Deceased's voice and publishes one file per region on the `story-voices` release.
+# Only lines whose text changed are recorded. Every clip is checked by a speech-to-text model; a story with a line
+# that fails keeps the iPhone voice. Clips never go in git or in the app.
+name: Story voices
+
+on:
+  push:
+    branches: [main, "voice-*"]
+    paths: ["stories/dist/**", "tools/grandpa-voice/**", ".github/workflows/story-voices.yml"]
+  schedule:
+    - cron: "17 7 * * *"     # works through a big library a batch a day
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Most lines to record in this run
+        default: "4000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: story-voices
+
+env:
+  TAG: story-voices
+  SHARDS: 12
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      lines: ${{ steps.plan.outputs.lines }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: python3 -B tools/grandpa-voice/test_voice.py
+      - name: What needs recording
+        id: plan
+        run: |
+          mkdir -p have
+          gh release download "$TAG" -D have -p '*.zip' || echo "nothing published yet"
+          python3 -B tools/grandpa-voice/story_voice.py plan --stories stories/dist --have have --out todo.tsv --limit "${{ inputs.limit || '4000' }}"
+          echo "lines=$(wc -l < todo.tsv | tr -d ' ')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: todo, path: todo.tsv, retention-days: 5 }
+
+  record:
+    needs: plan
+    if: needs.plan.outputs.lines != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/grandpa-voice/requirements*.txt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            models
+            ~/.cache/huggingface
+          key: voice-models-1
+      - run: pip install -q -r tools/grandpa-voice/requirements.txt -r tools/grandpa-voice/requirements-check.txt
+      - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - uses: actions/download-artifact@v4
+        with: { name: todo }
+      - name: Render one line
+        if: matrix.shard == 1
+        run: python -B tools/grandpa-voice/test_voice.py --render
+      - name: Record and check
+        run: python -B tools/grandpa-voice/story_voice.py render todo.tsv out --shard ${{ matrix.shard }}/$SHARDS --minutes 270
+      - uses: actions/upload-artifact@v4
+        with: { name: "clips-${{ matrix.shard }}", path: out, retention-days: 5 }
+
+  publish:
+    needs: [plan, record]
+    if: ${{ !cancelled() && needs.plan.outputs.lines != '0' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "clips-*", path: new }
+      - name: Pack and publish
+        run: |
+          mkdir -p have
+          gh release download "$TAG" -D have -p '*.zip' || true
+          python3 -B tools/grandpa-voice/story_voice.py pack --stories stories/dist --have have --new new --out out
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --latest=false --prerelease --title "Story voices" --target main \
+            --notes "The Deceased telling the stories, one file per region. CorpseGPS downloads these itself. An original voice made with Kokoro-82M (Apache License 2.0), not a real person. Story text: CC BY-SA 4.0, sources in the app."
+          for r in $(cat out/changed.txt); do gh release upload "$TAG" "out/$r.zip" --clobber; done
+          gh release upload "$TAG" out/voices.json --clobber
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          bad = {}
+          for f in glob.glob("new/**/result-*.json", recursive=True): bad.update(json.load(open(f))["failed"])
+          print(f"### {len(bad)} lines failed the listening check\n")
+          for v in bad.values(): print(f"- {v['text']}\n  - heard: {v['heard']}")
+          PY
