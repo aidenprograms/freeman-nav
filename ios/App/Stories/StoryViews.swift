@@ -114,7 +114,7 @@ struct StoriesSettingsView: View {
                 }
             if let m = store.downloadMessage { Text(m).font(.footnote).foregroundStyle(.secondary) }
         } footer: {
-            Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. \n\nStories from Wikipedia cover everywhere else. To find them, CorpseGPS asks Wikipedia about squares of the map 3 to 7 miles wide: the ones you're in and the ones coming up. Wikipedia sees those squares and your internet address, never your exact position, destination or name. Turn this off and nothing is sent to Wikipedia; the checked stories still work.\n\nStory text: CC BY-SA 4.0, with sources on each story.")
+            Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. \n\nStories from Wikipedia cover everywhere else. To find them, CorpseGPS asks Wikipedia about squares of the map 3 to 7 miles wide: the ones you're in and the ones coming up. Wikipedia sees those squares and your internet address, never your exact position, destination or name. Turn this off and nothing is sent to Wikipedia; the checked stories still work.\n\nIllinois, Indiana and Massachusetts also have a library of Wikipedia stories that downloads by area, so those squares aren't asked about. The facts all come from a source. His jokes are his own, and the Trip Journal marks them as jokes.\n\nStory text: CC BY-SA 4.0, with sources on each story.")
         } }
         .navigationTitle("Stories")
         .toolbar { ToolbarItem(placement: .principal) { HStack(spacing: 6) { Text("Stories").font(.headline); BetaBadge() } } }
@@ -242,6 +242,9 @@ struct TripJournalView: View {
                         } else {
                             Text("\(s.title) · \(s.license)").font(.footnote).foregroundStyle(.secondary)
                         }
+                    }
+                    if let joke = store.story(id: e.id)?.joke, store.jokes {
+                        Text("His own joke, not a fact: \u{201C}\(joke)\u{201D}").font(.footnote).foregroundStyle(.secondary)
                     }
                     HStack(spacing: Theme.Space.m) {
                         rateButton(e.id, .loved, "heart", "heart.fill", "Love")

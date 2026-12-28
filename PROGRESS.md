@@ -1,5 +1,17 @@
 # PROGRESS: CorpseGPS (repo: freeman-nav)
 
+## Release C: a big library (started 2026-12-28)
+- **Built:** `tools/wikistories library` runs the app's own story code over 176 map tiles of Illinois, Indiana and Massachusetts (`story-library.yml`, daily, one request at a time). Text goes to the `story-library` branch, `tools/library/merge.py` checks and joins it with our own stories, and `story-data.yml` publishes it. The app needs no update to pick up new tiles.
+- **Order:** Mount Carmel, Princeton and Evansville; Boston, Cambridge and Wellesley; tiles with train lines; the rest, nearest Mount Carmel first.
+- **Recording:** `story-voices.yml`, daily, up to 6,000 lines a run, our own stories first and then the best of the library.
+- **Decisions:** at most 160 stories a tile, best first; bare building descriptions only where there's little else; a tile is refreshed monthly; inside the library the app doesn't ask Wikipedia at all.
+
+## Release B: he tells the stories himself (2026-12-28)
+- **Built:** `tools/grandpa-voice/` records every line in 12 parallel GitHub jobs. A clip's name is a fingerprint of its text and voice, so changed text is always recorded again and an old clip can't play for new words. Clips are 32 kbps AAC in one zip per region on the `story-voices` release; the app downloads them on Wi-Fi only and checks each file's SHA-256.
+- **Checked:** Whisper (small.en) listens to every clip. Unclear words are tried again in standard pronunciation, then without commas, and the clearest take is kept. If a line fails, the whole story uses the iPhone voice.
+- **Jokes:** `stories/jokes.txt` (71 asides) and `stories/lines.json` (openings and arrivals), kept apart from sourced text. `SOLEMN` in `tools/stories/build.py` lists the stories that must be told straight; the build stops if one gets a joke.
+- **Not checked by a person:** nobody has listened to the clips yet. Whisper can't judge tone.
+
 ## Release A: CorpseGPS, working anywhere (2026-12-28)
 - **Why Stories was silent (each confirmed in the code):** off by default; the trip's story engine was only made when a route started; only 8 regions; train stories needed a plan, a `.rail` leg (the T is `.subway`) and GPS; a 25 km repeat rule and a frequent-road ration. The old engine left gaps of 12 to 43 minutes in simulated drives, and 80 minutes with nothing downloaded.
 - **Built:** rename and icon; The Deceased as default voice; Stories on (More) for new installs and one parked prompt for old ones; Just Ride with Siri and Shortcuts; Wikipedia stories by map square with a phone cache; subway, trolley and rail stories by timetable when there's no GPS; "Why is it quiet?"; the checked stories bundled in the app.

@@ -265,6 +265,7 @@ final class StoryStore {
         memory = m
         Self.write(memory, "memory.json")
         noTrip()
+        let heard = heard.filter { !$0.story.isAnywhere }
         guard !heard.isEmpty else { return }
         journal = heard.map { JournalEntry(id: $0.story.id, title: $0.story.title, area: $0.story.area, sources: $0.story.sources,
                                            date: Date(), heardLong: $0.long) }
