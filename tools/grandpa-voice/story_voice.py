@@ -13,7 +13,8 @@ from check import compare, words
 from spoken import spoken
 
 VOICE = "deceased-1"          # change when his voice changes: everything is recorded again
-TRIES = 3
+CHECK = 2                     # change when the listening check changes: lines that failed get another chance
+TRIES = 4
 
 
 def key(text):
@@ -52,7 +53,8 @@ def plan(a):
     done, order, seen = set(), [], set()
     for r, d in regions(a.stories):
         ix = index_of(os.path.join(a.have, r + ".zip"))
-        done |= set(ix["clips"]) | set(ix["failed"])
+        if a.redo: continue
+        done |= set(ix["clips"]) | (set(ix["failed"]) if ix.get("check") == CHECK else set())
     # Best stories first, whole stories together.
     ranked = sorted(((r, s) for r, d in regions(a.stories) for s in d["stories"]), key=lambda x: (x[1].get("rank", 0), -x[1].get("quality", 0)))
     for r, s in ranked:
@@ -77,6 +79,7 @@ def variants(text, unclear):
     if marked == say: marked = "{" + say + "}"
     yield marked
     yield re.sub(r"[,;:]", "", marked)
+    yield "{" + re.sub(r"[,;:]", "", say) + "}"
 
 
 def render(a):
@@ -88,7 +91,7 @@ def render(a):
     out = pathlib.Path(a.out); (out / "clips").mkdir(parents=True, exist_ok=True)
     kokoro = g.load(); style = g.style(kokoro, g.CFG)
     ear = WhisperModel(a.model, device="cpu", compute_type="int8")
-    result, start = {"clips": {}, "failed": {}, "retried": 0}, time.time()
+    result, start = {"clips": {}, "failed": {}, "close": {}, "retried": 0}, time.time()
 
     def hear(z):
         x = soxr.resample(z, g.RATE, 16000).astype("float32")
@@ -115,6 +118,7 @@ def render(a):
             result["failed"][k] = {"text": text, "heard": heard}
             print(f"FAILED {k} {text!r}\n   heard {heard!r}", flush=True); continue
         if t: result["retried"] += 1
+        if words(text) != words(heard): result["close"][k] = {"text": text, "heard": heard}      # accepted as the same sounds: read these
         buf = io.BytesIO(); sf.write(buf, z, g.RATE, format="WAV", subtype="PCM_16")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "-", "-ac", "1", "-ar", "24000", "-c:a", "aac", "-b:a", "32k", "-movflags", "+faststart",
                         str(out / "clips" / (k + ".m4a"))], input=buf.getvalue(), check=True)
@@ -133,9 +137,9 @@ def pack(a):
     for r, d in regions(a.stories):
         old_path = os.path.join(a.have, r + ".zip"); old = index_of(old_path)
         lines = region_lines(d)
-        clips = {k: v for k, v in old["clips"].items() if k in lines}
-        added = {k: new[k] for k in lines if k in new and k in where and k not in clips}
-        bad = sorted({k for k in lines if k in failed or k in old["failed"]} - set(clips) - set(added))
+        clips = {k: v for k, v in old["clips"].items() if k in lines and k not in failed}
+        added = {k: new[k] for k in lines if k in new and k in where}
+        bad = sorted({k for k in lines if k in failed or (k in old["failed"] and old.get("check") == CHECK)} - set(clips) - set(added))
         # Voices never mix within a story: keep only clips of stories that are complete, and links into them.
         keep = set()
         for s in d["stories"]:
@@ -146,7 +150,7 @@ def pack(a):
         everything = {**clips, **added}
         dst = os.path.join(a.out, r + ".zip")
         ready = {k: v for k, v in everything.items() if k in keep}
-        index = {"v": 1, "voice": VOICE, "region": r, "clips": everything, "ready": sorted(ready), "failed": bad}
+        index = {"v": 1, "voice": VOICE, "check": CHECK, "region": r, "clips": everything, "ready": sorted(ready), "failed": bad}
         same = os.path.exists(old_path) and not added and set(old["clips"]) == set(clips) and old.get("ready") == index["ready"] and old["failed"] == bad
         if same:
             data = open(old_path, "rb").read()
@@ -170,7 +174,7 @@ def pack(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q = p.add_subparsers(dest="cmd", required=True)
-    s = q.add_parser("plan"); s.add_argument("--stories", required=True); s.add_argument("--have", required=True); s.add_argument("--out", required=True); s.add_argument("--limit", type=int, default=0)
+    s = q.add_parser("plan"); s.add_argument("--stories", required=True); s.add_argument("--have", required=True); s.add_argument("--out", required=True); s.add_argument("--limit", type=int, default=0); s.add_argument("--redo", action="store_true")
     s = q.add_parser("render"); s.add_argument("todo"); s.add_argument("out"); s.add_argument("--shard", default="1/1"); s.add_argument("--minutes", type=float, default=0); s.add_argument("--model", default="small.en")
     s = q.add_parser("pack"); s.add_argument("--stories", required=True); s.add_argument("--have", required=True); s.add_argument("--new", required=True); s.add_argument("--out", required=True)
     a = p.parse_args(); {"plan": plan, "render": render, "pack": pack}[a.cmd](a)

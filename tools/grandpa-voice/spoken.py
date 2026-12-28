@@ -34,6 +34,7 @@ def plural(words):
 def spoken(text):
     t = text
     t = re.sub(r"\bWorld War II\b", "World War Two", t).replace("World War I ", "World War One ")
+    t = re.sub(r"\b([A-Z][a-z]+) II\b", r"\1 Two", t); t = re.sub(r"\b([A-Z][a-z]+) III\b", r"\1 the Third", t)
     t = re.sub(r"\bSt\.(?= [A-Z])", "Saint", t)
     t = re.sub(r"\bDr\.(?= [A-Z])", "Doctor", t); t = re.sub(r"\bMt\.(?= [A-Z])", "Mount", t)
     t = re.sub(r"\bMr\.(?= [A-Z])", "Mister", t); t = re.sub(r"\bMrs\.(?= [A-Z])", "Missus", t)

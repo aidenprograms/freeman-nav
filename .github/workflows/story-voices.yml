@@ -14,6 +14,10 @@ on:
       limit:
         description: Most lines to record in this run
         default: "4000"
+      redo:
+        description: Record everything again
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,7 +44,7 @@ jobs:
         run: |
           mkdir -p have
           gh release download "$TAG" -D have -p '*.zip' || echo "nothing published yet"
-          python3 -B tools/grandpa-voice/story_voice.py plan --stories stories/dist --have have --out todo.tsv --limit "${{ inputs.limit || '4000' }}"
+          python3 -B tools/grandpa-voice/story_voice.py plan --stories stories/dist --have have --out todo.tsv --limit "${{ inputs.limit || '4000' }}" ${{ (inputs.redo || contains(github.event.head_commit.message, '[redo voices]')) && '--redo' || '' }}
           echo "lines=$(wc -l < todo.tsv | tr -d ' ')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: todo, path: todo.tsv, retention-days: 5 }
@@ -94,12 +98,15 @@ jobs:
           python3 -B tools/grandpa-voice/story_voice.py pack --stories stories/dist --have have --new new --out out
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --latest=false --prerelease --title "Story voices" --target main \
             --notes "The Deceased telling the stories, one file per region. CorpseGPS downloads these itself. An original voice made with Kokoro-82M (Apache License 2.0), not a real person. Story text: CC BY-SA 4.0, sources in the app."
+          # Never take a clip or a region away because a job was cut short: pack keeps what was there.
           for r in $(cat out/changed.txt); do gh release upload "$TAG" "out/$r.zip" --clobber; done
           gh release upload "$TAG" out/voices.json --clobber
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import glob, json
-          bad = {}
-          for f in glob.glob("new/**/result-*.json", recursive=True): bad.update(json.load(open(f))["failed"])
+          bad, close = {}, {}
+          for f in glob.glob("new/**/result-*.json", recursive=True): d = json.load(open(f)); bad.update(d["failed"]); close.update(d["close"])
+          print(f"### {len(close)} lines accepted as the same sounds, spelled differently\n")
+          for v in close.values(): print(f"- {v['text']}\n  - heard: {v['heard']}")
           print(f"### {len(bad)} lines failed the listening check\n")
           for v in bad.values(): print(f"- {v['text']}\n  - heard: {v['heard']}")
           PY

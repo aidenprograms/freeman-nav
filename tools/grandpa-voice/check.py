@@ -3,7 +3,7 @@ import difflib, re
 from spoken import spoken
 
 SAME = {"okay": "ok", "mister": "mr", "missus": "mrs", "saint": "st", "doctor": "dr", "till": "until", "mornin": "morning", "colour": "color",
-        "gray": "grey", "theatre": "theater", "o": "oh", "s": "is"}
+        "gray": "grey", "theatre": "theater", "o": "oh", "won": "one"}
 # A mistake on one of these changes the meaning, however alike it sounds.
 STRICT = {"not", "no", "never", "none", "nobody", "without", "north", "south", "east", "west", "first", "last", "before", "after", "more", "less",
           "most", "least", "over", "under", "man", "woman", "men", "women", "free", "enslaved", "won", "lost"}
@@ -41,6 +41,9 @@ def alike(a, b):
 
 def compare(text, heard):
     """(ok, unclear words). Every difference has to be a spelling of the same sounds."""
+    # The listening model writes "4:37" as "4.37".
+    for h, m in re.findall(r"\b(\d{1,2}):(\d\d)\b", text): heard = heard.replace(f"{h}.{m}", f"{h}:{m}")
+    heard = re.sub(r"\bRoman (?=\d)", "", heard)
     a, b = words(text), words(heard)
     names = {re.sub(r"\W", "", w).lower() for w in re.findall(r"(?<!^)(?<![.!?] )\b[A-Z][A-Za-z'’]+", text)}
     unclear, off = [], 0
