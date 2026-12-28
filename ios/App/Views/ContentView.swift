@@ -66,7 +66,7 @@ struct ContentView: View {
                 .sheet(isPresented: $model.showSettings) { SettingsView() }
                 .sheet(isPresented: $model.showNearby) { NearbyDeparturesView() }
                 .sheet(isPresented: $model.showGas) { GasSheet() }
-                .alert("He tells stories now", isPresented: Binding(get: { model.stories.shouldAsk && model.isParked }, set: { _ in })) {
+                .alert("He tells stories now", isPresented: Binding(get: { model.stories.shouldAsk && model.location.lastLocation != nil && model.isParked }, set: { _ in })) {
                     Button("Turn on") { model.stories.answered(on: true) }
                     Button("Not now", role: .cancel) { model.stories.answered(on: false) }
                 } message: {
