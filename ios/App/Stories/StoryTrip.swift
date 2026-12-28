@@ -25,7 +25,13 @@ final class StoryTrip {
     @ObservationIgnored private var lastAlong = 0.0
     @ObservationIgnored private var ended = false
 
-    init(store: StoryStore, pack: VoicePackStore, train: Bool) {
+    @ObservationIgnored private let midTrip: Bool
+    @ObservationIgnored private var timetable: TimetablePosition?
+    @ObservationIgnored private var lastWant = 0.0
+
+    /// `midTrip`: Stories were just turned on, or this route took over from Just Ride (`carry`).
+    init(store: StoryStore, pack: VoicePackStore, train: Bool, midTrip: Bool = false, carry: StoryCarry? = nil) {
+        self.midTrip = midTrip
         self.store = store
         self.pack = pack
         self.isTrain = train
@@ -33,9 +39,11 @@ final class StoryTrip {
         config.level = store.level
         config.categories = store.categories
         config.mode = train ? "rail" : "road"
+        if train { config.gap = 120 }
         director = StoryDirector(stories: store.stories(mode: config.mode), memory: store.memory, config: config,
                                  durations: store.durations(pack: pack.manifest))
         player = StoryPlayer()
+        if let carry { director.take(carry) }
         player.onSentence = { [weak self] i in self?.director.sentenceStarted(i, at: Self.now) }
         player.onFinished = { [weak self] in
             guard let self else { return }
@@ -60,9 +68,28 @@ final class StoryTrip {
 
     /// The route (again after every reroute). `destination` picks the arrival line.
     func setRoute(_ l: Polyline, destination: Coordinate?) {
+        let first = line == nil
         line = l
+        defer { if first && midTrip { director.joinMidTrip(at: Self.now) } }
         if let first = l.points.first { director.setStart(first) }
         director.setRoute(l, destination: destination, at: Self.now)
+    }
+
+    func add(_ list: [Story]) { if let line { director.add(list, on: line) } }
+
+    /// The setting changed during the trip.
+    func applySettings() {
+        quietForTrip = false
+        director.config.level = store.level
+        director.config.categories = store.categories
+        if store.level == .off { player.stop(); nowPlaying = nil; run(director.skip(at: Self.now)) }
+    }
+
+    /// Keeps the next 60 km of Wikipedia squares on the phone.
+    private func fetchAhead() {
+        guard let line, Self.now - lastWant > 30 else { return }
+        lastWant = Self.now
+        store.wiki.want(WikiCell.along(line, from: lastAlong, to: lastAlong + 60_000))
     }
 
     /// Before a direction is spoken: stop the story at once. Directions always win.
@@ -75,6 +102,8 @@ final class StoryTrip {
     /// Every location fix while driving.
     func tick(engine: GuidanceEngine, location: CLLocation) {
         lastAlong = engine.state.distanceAlong
+        fetchAhead()
+        if CallWatch.onCall && !director.isPlaying { store.note(.onCall); return }
         let c = Coordinate(location.coordinate)
         let t = StoryTick(time: Self.now, along: engine.state.distanceAlong, speed: engine.state.speed,
                           course: location.course >= 0 ? location.course : nil, window: engine.storyWindow(),
@@ -83,17 +112,24 @@ final class StoryTrip {
         run(director.tick(t))
     }
 
-    /// Every location fix on a train: the same engine on the train's line, with no direction rules.
-    func tickTrain(location: CLLocation, arrival: Date) {
-        guard let line, let proj = line.project(Coordinate(location.coordinate)) else { return }
-        lastAlong = proj.distanceAlong
-        let c = Coordinate(location.coordinate)
+    /// Every two seconds on a train or subway, with or without GPS: the same engine on the train's own line, with
+    /// position from the timetable and live times when there are no fixes (tunnels).
+    func tickTrain(leg: TransitLeg, location: CLLocation?) {
+        let date = Date()
+        if timetable == nil { timetable = TimetablePosition(leg: leg, now: date) } else { timetable!.refresh(leg, now: date) }
+        guard timetable != nil else { return }
+        let p = timetable!.position(at: Self.now, fix: location.map { Coordinate($0.coordinate) }, fixAge: location.map { date.timeIntervalSince($0.timestamp) } ?? 999,
+                                    accuracy: location?.horizontalAccuracy ?? 999, speed: location?.speed ?? 0)
+        if p.estimated != isEstimating { isEstimating = p.estimated; DebugLog.shared.write("train position: \(p.estimated ? "timetable" : "GPS")") }
+        lastAlong = p.along
+        fetchAhead()
+        if CallWatch.onCall && !director.isPlaying { store.note(.onCall); return }
         let window = StoryGuidanceWindow(nextDirectionIn: nil, nextManeuverIn: nil, nextManeuverComplex: false, upcomingStep: 0, isOffRoute: false)
-        let t = StoryTick(time: Self.now, along: proj.distanceAlong, speed: max(0, location.speed), course: location.course >= 0 ? location.course : nil,
-                          window: window, remainingTime: max(0, arrival.timeIntervalSinceNow), daylight: Sun.isDaylight(at: Date(), c),
-                          month: Calendar.current.component(.month, from: Date()), directionSpeaking: false)
-        run(director.tick(t))
+        run(director.tick(StoryTick(time: Self.now, along: p.along, speed: p.speed, course: nil, window: window, remainingTime: max(0, timetable!.arrival - Self.now),
+                                    daylight: Sun.isDaylight(at: date, timetable!.line.coordinate(at: p.along)),
+                                    month: Calendar.current.component(.month, from: date), directionSpeaking: false)))
     }
+    @ObservationIgnored private var isEstimating = false
 
     /// After the last direction: the arrival line, once "you have arrived" has finished.
     func arrived() {
@@ -104,6 +140,8 @@ final class StoryTrip {
             self.run(self.director.arrived(at: Self.now))
         }
     }
+
+    var carry: StoryCarry { director.carry }
 
     func skip() {
         run(director.skip(at: Self.now))
@@ -133,10 +171,12 @@ final class StoryTrip {
     }
 
     private func run(_ cmds: [StoryCommand]) {
+        defer { if !ended { store.note(quietForTrip ? .quietTrip : director.quiet) } }
         for c in cmds where !ended || c == .stopNow {
             switch c {
             case .play(let p):
                 guard !quietForTrip || p.story.kind == .arrival else { continue }
+                store.told(p.story)
                 nowPlaying = p.story.kind == .story || p.story.kind == .crossing ? p.story : nil
                 if p.story.kind == .story { heardVersions[p.story.id] = p.version }
                 player.play(p, pack: pack.manifest, packFolder: pack.folderURL)

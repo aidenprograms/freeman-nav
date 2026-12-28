@@ -4,17 +4,47 @@ import NavCore
 import Observation
 
 /// Stories (Beta): settings, the story files on this phone, listening history, the Trip Journal and My Stories.
-/// Everything stays on the phone. Region files come from the repo's `story-data` branch (built by
-/// .github/workflows/story-data.yml); stories are matched to the route here, and the route is never sent anywhere.
+/// Listening history stays on the phone. Region files come with the app and from the repo's `story-data` branch (built by
+/// .github/workflows/story-data.yml). Elsewhere, WikiStoryService asks Wikipedia about whole squares of the map.
 @MainActor
 @Observable
 final class StoryStore {
-    /// Off by default (Beta).
-    var level: StoryLevel = StoryLevel(rawValue: UserDefaults.standard.string(forKey: "storyLevel") ?? "") ?? .off {
-        didSet { UserDefaults.standard.set(level.rawValue, forKey: "storyLevel") }
+    /// More on a new install. An install from before 1.0.16 keeps its setting and is asked once (`shouldAsk`).
+    var level: StoryLevel = StoryStore.startingLevel() {
+        didSet { UserDefaults.standard.set(level.rawValue, forKey: "storyLevel"); if level != oldValue { onSettings?() } }
+    }
+    /// Offer Stories once to someone who has the app from before they were on by default.
+    private(set) var shouldAsk = UserDefaults.standard.bool(forKey: "askAboutStories")
+    func answered(on: Bool) {
+        shouldAsk = false
+        UserDefaults.standard.set(false, forKey: "askAboutStories")
+        if on { level = .more }
+    }
+    /// The setting changed: whatever trip is running follows at once.
+    @ObservationIgnored var onSettings: (() -> Void)?
+    /// New stories arrived (a region file or a Wikipedia square).
+    @ObservationIgnored var onStories: (([Story]) -> Void)?
+    let wiki = WikiStoryService()
+    /// MBTA line shapes, to notice when a ride without a plan is on a train.
+    let railLines: [RailLine]
+
+    /// "Why is it quiet?": the reason now and the last five decisions.
+    private(set) var reason = "No trip is running. Tap Just Ride or start a route."
+    private(set) var decisions = StoryDecisionLog()
+
+    private static func startingLevel() -> StoryLevel {
+        let d = UserDefaults.standard
+        let set = d.string(forKey: "storyLevel").flatMap(StoryLevel.init(rawValue:))
+        if d.object(forKey: "askAboutStories") == nil {
+            // First start of a version with Stories on by default. The old log's name marks an older install.
+            let older = FileManager.default.fileExists(atPath: DebugLog.oldURL.path)
+            d.set(older && (set ?? .off) == .off, forKey: "askAboutStories")
+            if set == nil { d.set((older ? StoryLevel.off : .more).rawValue, forKey: "storyLevel"); return older ? .off : .more }
+        }
+        return set ?? .more
     }
     var categories: Set<StoryCategory> = StoryStore.loadCategories() {
-        didSet { UserDefaults.standard.set(categories.map(\.rawValue).sorted(), forKey: "storyCategories") }
+        didSet { UserDefaults.standard.set(categories.map(\.rawValue).sorted(), forKey: "storyCategories"); onSettings?() }
     }
     /// Stories on train rides (Amtrak and other rail legs of a transit trip).
     var onTrains: Bool = UserDefaults.standard.object(forKey: "storiesOnTrains") as? Bool ?? true {
@@ -65,13 +95,37 @@ final class StoryStore {
         journal = Self.read([JournalEntry].self, "journal.json") ?? []
         myStories = Self.read([MyStory].self, "my-stories.json") ?? []
         rate = (UserDefaults.standard.data(forKey: "storySpeechRate")).flatMap { try? JSONDecoder().decode(SpeechRateMeter.self, from: $0) } ?? SpeechRateMeter()
+        railLines = Bundle.main.url(forResource: "rail-lines", withExtension: "json").flatMap { try? RailLine.decode(Data(contentsOf: $0)) } ?? []
+        // The checked stories come with the app, so they work with no download at all; newer files replace them.
+        for f in Bundle.main.urls(forResourcesWithExtension: "json", subdirectory: "dist") ?? [] where f.lastPathComponent != "manifest.json" {
+            if let r = try? JSONDecoder().decode(StoryRegionFile.self, from: Data(contentsOf: f)) { regions[r.region] = r }
+        }
         for f in (try? FileManager.default.contentsOfDirectory(at: Self.regionDir, includingPropertiesForKeys: nil)) ?? []
         where f.pathExtension == "json" && f.lastPathComponent != "manifest.json" {
-            if let r = try? JSONDecoder().decode(StoryRegionFile.self, from: Data(contentsOf: f)) { regions[r.region] = r }
+            if let r = try? JSONDecoder().decode(StoryRegionFile.self, from: Data(contentsOf: f)), r.built >= regions[r.region]?.built ?? "" { regions[r.region] = r }
         }
         manifest = (try? Data(contentsOf: Self.regionDir.appendingPathComponent("manifest.json")))
             .flatMap { try? JSONDecoder().decode(StoryManifest.self, from: $0) }
+        wiki.covered = WikiStories.covered(by: regions.values.flatMap(\.stories))
+        wiki.onStories = { [weak self] list in self?.onStories?(list) }
     }
+
+    // MARK: Why is it quiet?
+
+    /// Records why he's quiet (or that he's talking). Changes go to the debug log.
+    func note(_ q: StoryQuiet, detail: String? = nil) {
+        var q = q
+        // Nothing nearby, but maybe only because the download isn't here.
+        if q == .nothingNearby, wiki.isOn { if wiki.state == .offline { q = .noSignal } else if wiki.state == .loading { q = .noDownload } }
+        let text = detail ?? q.plainWords
+        if reason != text { reason = text }
+        if q != .speaking, decisions.note(text, at: Date().timeIntervalSince1970) { DebugLog.shared.write("stories quiet: \(q.rawValue): \(text)") }
+    }
+    func told(_ s: Story) {
+        decisions.note("Told: \(s.title)", at: Date().timeIntervalSince1970)
+        DebugLog.shared.write("story: \(s.id) \(s.title)")
+    }
+    func noTrip() { reason = isOn ? "No trip is running. Tap Just Ride or start a route." : StoryQuiet.off.plainWords }
 
     var isOn: Bool { level != .off }
     var storyCount: Int { regions.values.reduce(0) { $0 + $1.stories.filter { $0.kind == .story }.count } }
@@ -104,9 +158,10 @@ final class StoryStore {
     }
 
     /// Downloads the regions a route passes through (once; refreshed when the published file changes).
-    /// Only the region list and region files are fetched: nothing about the route leaves the phone.
+    /// Also asks for the Wikipedia squares along the first 60 km.
     func prepare(for line: Polyline) async {
         guard isOn, let base = Self.base else { return }
+        wiki.want(WikiCell.along(line, to: 60_000))
         if let (d, _) = try? await TransitClient.shared.get(base.appendingPathComponent("manifest.json")),
            let m = try? JSONDecoder().decode(StoryManifest.self, from: d) {
             manifest = m
@@ -127,6 +182,7 @@ final class StoryStore {
                 let clean = StoryRegionFile(v: file.v, region: file.region, built: file.built, bbox: file.bbox, license: file.license,
                                             stories: file.stories.filter { StoryText.problems($0).isEmpty })
                 regions[r.id] = clean
+                onStories?(clean.stories)
                 try? JSONEncoder().encode(clean).write(to: Self.regionDir.appendingPathComponent("\(r.id).json"), options: .atomic)
             } catch {
                 failed += 1
@@ -139,6 +195,7 @@ final class StoryStore {
     func stories(mode: String) -> [Story] {
         var out = regions.values.flatMap(\.stories)
         if mode != "rail" { out += myStories.map(\.story) }
+        if wiki.isOn { out += wiki.known.values }
         return out
     }
 
@@ -149,9 +206,12 @@ final class StoryStore {
 
     // MARK: Memory and journal
 
+    func rideEnded(_ c: StoryCarry) { tripEnded(memory: c.memory, heard: c.heard.compactMap { id in story(id: id).map { ($0, true) } }) }
+
     func tripEnded(memory m: StoryMemory, heard: [(story: Story, long: Bool)]) {
         memory = m
         Self.write(memory, "memory.json")
+        noTrip()
         guard !heard.isEmpty else { return }
         journal = heard.map { JournalEntry(id: $0.story.id, title: $0.story.title, area: $0.story.area, sources: $0.story.sources,
                                            date: Date(), heardLong: $0.long) }
@@ -183,7 +243,7 @@ final class StoryStore {
     }
 
     func story(id: String) -> Story? {
-        regions.values.lazy.flatMap(\.stories).first { $0.id == id } ?? myStories.first { $0.id == id }?.story
+        regions.values.lazy.flatMap(\.stories).first { $0.id == id } ?? myStories.first { $0.id == id }?.story ?? wiki.known[id]
     }
 
     #if DEBUG

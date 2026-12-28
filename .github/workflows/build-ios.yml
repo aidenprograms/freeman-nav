@@ -3,7 +3,7 @@ name: Build iOS app
 on:
   push:
     branches: [main]
-    paths: ["ios/**", "NavCore/**", ".github/workflows/build-ios.yml"]
+    paths: ["ios/**", "NavCore/**", "rail/dist/**", ".github/workflows/build-ios.yml"]
   workflow_dispatch:
 
 permissions:
@@ -51,6 +51,8 @@ jobs:
           grep -q "BUILD SUCCEEDED" build.log
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/FreemanNav.app Payload/
+          python3 ../scripts/check_app_audio.py Payload
+          test -f Payload/FreemanNav.app/dist/boston.json && test -f Payload/FreemanNav.app/rail-lines.json
           zip -qry FreemanNav.ipa Payload
 
       - name: Upload build log on failure

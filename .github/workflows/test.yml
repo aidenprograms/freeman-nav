@@ -65,6 +65,8 @@ jobs:
           python-version: "3.11"
       - run: pip install -r data/requirements.txt
       - run: python -m pytest data/ -q
+      - run: python -B tools/rail/test_build.py
+      - run: python scripts/check_app_audio.py ios/Resources
 
   share-eta:
     runs-on: ubuntu-latest

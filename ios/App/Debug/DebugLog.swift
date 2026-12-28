@@ -5,7 +5,9 @@ import Foundation
 final class DebugLog: @unchecked Sendable {
     static let shared = DebugLog()
     private let queue = DispatchQueue(label: "debuglog")
-    let url: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("freeman-nav-debug.log")
+    let url: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("corpsegps-debug.log")
+    /// The log's name before 1.0.16. Its being there marks an older install.
+    static let oldURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("freeman-nav-debug.log")
     private let maxBytes = 2_000_000
 
     func write(_ line: String) {

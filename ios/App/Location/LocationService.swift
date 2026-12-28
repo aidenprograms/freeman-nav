@@ -36,6 +36,16 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         manager.startUpdatingHeading()
     }
 
+    /// Just Ride: keeps running with the screen off, at ordinary accuracy to spare the battery.
+    func beginRide() {
+        beginNavigation()
+        manager.activityType = .otherNavigation
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+    }
+
+    /// Can start by itself from a Shortcuts automation, with the app closed.
+    var canStartInBackground: Bool { manager.authorizationStatus == .authorizedAlways }
+
     func endNavigation() {
         manager.allowsBackgroundLocationUpdates = false
         manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters

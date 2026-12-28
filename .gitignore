@@ -53,3 +53,7 @@ __pycache__/
 *.swiftsourceinfo
 tools/stories/.cache/
 tools/tolls/.cache/
+
+# The one voice that ships: "The Deceased", an original blend of licensed Kokoro voices (Apache 2.0), not a real person.
+# Every other voice pack, and any audio anywhere else, stays out of the repo (scripts/check_app_audio.py checks the app too).
+!ios/Resources/TheDeceased/clips/*.m4a

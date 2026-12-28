@@ -31,6 +31,14 @@ targets:
         buildPhase: resources
       - path: ../gas/dist/us-states.bin
         buildPhase: resources
+      - path: ../rail/dist/rail-lines.json
+        buildPhase: resources
+      - path: ../stories/dist          # the checked stories, so they work with no download
+        type: folder
+        buildPhase: resources
+      - path: Resources/TheDeceased    # the default voice
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: NavCore
       - package: ZIPFoundation

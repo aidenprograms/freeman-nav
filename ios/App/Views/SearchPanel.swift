@@ -4,7 +4,7 @@ import SwiftUI
 /// The search sheet: a search field, favorites, and results. Lives in a system sheet, so on iOS 26
 /// it sits on Liquid Glass; nothing in here is glass itself.
 struct SearchPanel: View {
-    static let collapsedHeight: CGFloat = 92
+    static let collapsedHeight: CGFloat = 164
 
     @Environment(AppModel.self) private var model
     @FocusState private var focused: Bool
@@ -59,6 +59,13 @@ struct SearchPanel: View {
                 .accessibilityLabel("Settings")
             }
             .padding(.top, Theme.Space.xl)
+
+            // Hidden while typing, so results have the room.
+            if search.query.isEmpty && !focused {
+                Button { model.startJustRide() } label: { Label(model.ride == nil ? "Just Ride" : "Back to Just Ride", systemImage: "text.book.closed.fill") }
+                    .buttonStyle(.primary)
+                    .accessibilityHint("No destination. He tells stories about what's nearby.")
+            }
 
             if search.query.isEmpty {
                 FavoritesRow()

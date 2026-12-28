@@ -32,6 +32,14 @@ struct ContentView: View {
                     NavigationOverlay(session: s, following: following) { recenter() }
                         .transition(.opacity)
                 }
+            case .riding:
+                if let r = model.ride {
+                    VStack {
+                        Spacer()
+                        JustRidePanel(ride: r).padding(.horizontal, Theme.Space.m).padding(.bottom, Theme.Space.s)
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             case .transit:
                 VStack {
                     Spacer(minLength: 120)
@@ -58,6 +66,12 @@ struct ContentView: View {
                 .sheet(isPresented: $model.showSettings) { SettingsView() }
                 .sheet(isPresented: $model.showNearby) { NearbyDeparturesView() }
                 .sheet(isPresented: $model.showGas) { GasSheet() }
+                .alert("He tells stories now", isPresented: Binding(get: { model.stories.shouldAsk && model.isParked }, set: { _ in })) {
+                    Button("Turn on") { model.stories.answered(on: true) }
+                    Button("Not now", role: .cancel) { model.stories.answered(on: false) }
+                } message: {
+                    Text("Short stories about the places you pass, between directions and never over them. To find them, CorpseGPS asks Wikipedia about the general area you're in. You can change this in Settings.")
+                }
                 .sheet(isPresented: $model.showJournal) {
                     NavigationStack {
                         TripJournalView()
@@ -86,6 +100,8 @@ struct ContentView: View {
                 follow(animated: false)
             case .browsing:
                 withAnimation(reduceMotion ? nil : .smooth) { camera = .userLocation(fallback: .automatic) }
+            case .riding:
+                withAnimation(reduceMotion ? nil : .smooth) { camera = .userLocation(followsHeading: false, fallback: .automatic) }
             case .preview:
                 if model.travelMode == .transit { frameTransit() }
             case .transit:

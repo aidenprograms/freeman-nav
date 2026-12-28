@@ -8,7 +8,10 @@ import SwiftUI
 @MainActor
 @Observable
 final class AppModel {
-    enum Phase: Equatable { case browsing, preview, navigating, transit }
+    /// One model for the screens and for Siri and Shortcuts, which can start Just Ride with no screen at all.
+    static let shared = AppModel()
+
+    enum Phase: Equatable { case browsing, preview, navigating, transit, riding }
 
     let location = LocationService()
     let search = SearchService()
@@ -37,8 +40,11 @@ final class AppModel {
     var tollListCost: RouteCost?
     /// Trip Journal sheet (after a trip with stories).
     var showJournal = false
+    /// Just Ride, while it's running. It goes on while a destination is being picked.
+    private(set) var ride: JustRide?
     /// Stories on the current train ride of a transit trip.
     var trainStories: StoryTrip?
+    private var trainClock: Task<Void, Never>?
     private var trainLegIndex: Int?
     /// The transit option being followed (phase .transit).
     var transitTrip: String?
@@ -84,7 +90,16 @@ final class AppModel {
 
     var selectedRoute: MKRoute? { routes.indices.contains(selectedRouteIndex) ? routes[selectedRouteIndex] : nil }
 
-    func onLaunch() async {
+    private var isSetUp = false
+
+    /// Callbacks between the parts. Runs once, from the first screen or from a Shortcut.
+    func setUp() {
+        guard !isSetUp else { return }
+        isSetUp = true
+        stories.onSettings = { [weak self] in self?.storySettingsChanged() }
+        stories.onStories = { [weak self] list in
+            self?.ride?.add(list); self?.session?.stories?.add(list); self?.trainStories?.add(list)
+        }
         location.onLocation = { [weak self] l in
             Task { @MainActor in
                 LocationServiceProxy.lastCoordinate = l.coordinate
@@ -96,10 +111,15 @@ final class AppModel {
                 if let self, let s = self.session, !s.walking, !s.hasArrived {
                     self.gas.tick(location: l, session: s, vehicle: self.tolls.vehicle)
                 }
+                self?.ride?.moved(to: l)
                 self?.transitLocation(l)
             }
         }
         location.requestPermission()
+    }
+
+    func onLaunch() async {
+        setUp()
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
         DebugLog.shared.write("launch: CorpseGPS \(version)")
         // A changed car, price or payment reprices every route on the card right away.
@@ -244,7 +264,7 @@ final class AppModel {
     }
 
     func cancelPreview() {
-        phase = .browsing
+        phase = ride == nil ? .browsing : .riding
         destination = nil
         routes = []
         lookAroundScene = nil
@@ -269,27 +289,82 @@ final class AppModel {
             s.tollEstimate = { route in store.tolls(for: route)?.estimate }
             s.startingTolls = tripCost?.trip.tolls
         }
+        // Just Ride hands over: same history, no opening line, no story told twice.
+        let carry = ride?.end()
+        ride = nil
         session = s
         phase = .navigating
         location.beginNavigation(walking: walking)
         UIApplication.shared.isIdleTimerDisabled = true
         s.start()
         if !walking && stories.isOn {
-            let polyline = s.route.polyline
-            Task {
-                await stories.prepare(for: polyline)
-                guard session === s, !s.hasArrived else { return }
-                s.stories = StoryTrip(store: stories, pack: voicePack, train: false)
-            }
+            startStories(on: s, midTrip: carry != nil, carry: carry)
         }
         if let fav = favorites.matching(destination), let to = fav.autoShareRecipient, !to.isEmpty {
             Task { await shareETA(recipients: [to]) }
         }
     }
 
+    /// The stories on the phone work at once; newer files and Wikipedia squares join as they arrive.
+    private func startStories(on s: NavigationSession, midTrip: Bool, carry: StoryCarry? = nil) {
+        s.stories = StoryTrip(store: stories, pack: voicePack, train: false, midTrip: midTrip, carry: carry)
+        Task { await stories.prepare(for: s.route.polyline) }
+    }
+
+    /// Stories turned on, off, or changed. The trip that's running follows right away.
+    private func storySettingsChanged() {
+        ride?.applySettings()
+        trainStories?.applySettings()
+        if let s = session, !s.walking, !s.hasArrived {
+            if let t = s.stories { t.applySettings() } else if stories.isOn { startStories(on: s, midTrip: true) }
+        }
+        if ride == nil && session == nil && trainStories == nil { stories.noTrip() }
+    }
+
+    // MARK: Just Ride
+
+    func startJustRide() {
+        setUp()
+        guard session == nil, phase != .transit else { return }
+        if ride == nil {
+            if !stories.isOn { stories.level = .more }
+            if stories.shouldAsk { stories.answered(on: true) }
+            location.beginRide()
+            let r = JustRide(store: stories, pack: voicePack, at: location.lastLocation)
+            r.onStop = { [weak self] in self?.endJustRide() }
+            ride = r
+            DebugLog.shared.write("just ride: started")
+        }
+        cancelPreview()
+        phase = .riding
+    }
+
+    func endJustRide() {
+        guard let r = ride else { return }
+        ride = nil
+        r.end()
+        location.endNavigation()
+        if phase == .riding { phase = .browsing }
+        DebugLog.shared.write("just ride: ended. \(stories.reason)")
+    }
+
+    /// "Tell me one now", while parked. Returns a reason when there's nothing to tell.
+    func tellOneNow(_ teller: ParkedStoryTeller, avoiding last: String?) async -> String? {
+        guard isParked else { return "This works while you're parked." }
+        guard let here = (carLocation ?? location.lastLocation)?.coordinate else { return "Waiting for your location." }
+        let c = Coordinate(here)
+        await stories.wiki.load(around: c)
+        guard let s = RideDirector.nearest(stories.stories(mode: "ride"), to: c, memory: stories.memory, avoiding: last) else {
+            return stories.wiki.state == .offline ? StoryQuiet.noSignal.plainWords : "There's nothing within 25 miles to tell yet."
+        }
+        stories.told(s)
+        teller.tell(s, pack: voicePack)
+        return nil
+    }
+
     /// Not on a trip and not moving: "Filled up" is offered only then.
     var isParked: Bool {
-        guard session == nil else { return false }
+        guard session == nil, phase != .transit else { return false }
         return (location.lastLocation?.speed ?? 0) < 2
     }
 
@@ -359,11 +434,21 @@ final class AppModel {
 extension AppModel {
     func startTransitTrip() {
         guard let it = transit.selected, let destination else { return }
+        ride?.end()
+        ride = nil
         transitTrip = it.id
         transit.remember(destination)
         phase = .transit
         // Location keeps coming while the trip is followed, for the shared ETA and arrival.
         location.beginNavigation(walking: true)
+        // Underground there are no fixes, so train stories run on a clock.
+        trainClock?.cancel()
+        trainClock = Task { [weak self] in
+            while !Task.isCancelled {
+                if let self, self.phase == .transit, let it = self.followedItinerary { self.followTrain(it) }
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
         if let fav = favorites.matching(destination), let to = fav.autoShareRecipient, !to.isEmpty {
             Task { await shareTransitETA(recipients: [to]) }
         }
@@ -372,6 +457,7 @@ extension AppModel {
     var followedItinerary: TransitItinerary? { transitTrip.flatMap { id in transit.itineraries.first { $0.id == id } } }
 
     func endTransitTrip(arrived: Bool = false) {
+        trainClock?.cancel(); trainClock = nil
         endTrainStories()
         share.end(arrived ? .arrived : .ended, lastLocation: location.lastLocation)
         location.endNavigation()
@@ -408,32 +494,28 @@ extension AppModel {
         share.update(lat: l.coordinate.latitude, lon: l.coordinate.longitude, heading: l.course >= 0 ? l.course : nil,
                      speedMph: l.speed >= 0 ? l.speed / Geo.metersPerMile * 3600 : nil,
                      eta: it.expectedArrival(at: Date()).shown(at: Date()), remainingMiles: left / Geo.metersPerMile, destinationName: d.name)
-        trainStories(it, at: l)
     }
 
-    /// Train mode: on a rail leg, stories follow the train's line, with no direction rules.
-    private func trainStories(_ it: TransitItinerary, at l: CLLocation) {
-        guard stories.isOn, stories.onTrains else { endTrainStories(); return }
+    /// On a train, subway or trolley leg, stories follow the train's line, with no direction rules.
+    private func followTrain(_ it: TransitItinerary) {
+        guard stories.onTrains, stories.isOn || trainStories != nil else { endTrainStories(); return }
         let now = Date()
         let leg = it.legs.indices.first { i in
             let g = it.legs[i]
-            return g.mode == .rail && g.path.count > 1 && g.departure.shown(at: now) <= now.addingTimeInterval(120)
-                && g.arrival.shown(at: now) >= now.addingTimeInterval(-60)
+            return [.rail, .subway, .tram].contains(g.mode) && g.path.count > 1 && !g.cancelled
+                && g.departure.shown(at: now) <= now && g.arrival.shown(at: now) > now
         }
         guard let i = leg else { endTrainStories(); return }
         if trainLegIndex != i {
             endTrainStories()
             trainLegIndex = i
             let path = Polyline(it.legs[i].path)
-            Task {
-                await stories.prepare(for: path)
-                guard trainLegIndex == i, trainStories == nil, phase == .transit else { return }
-                let t = StoryTrip(store: stories, pack: voicePack, train: true)
-                t.setRoute(path, destination: nil)
-                trainStories = t
-            }
+            let t = StoryTrip(store: stories, pack: voicePack, train: true)
+            t.setRoute(path, destination: nil)
+            trainStories = t
+            Task { await stories.prepare(for: path) }
         }
-        trainStories?.tickTrain(location: l, arrival: it.legs[i].arrival.shown(at: now))
+        trainStories?.tickTrain(leg: it.legs[i], location: location.lastLocation)
     }
 
     func endTrainStories() {

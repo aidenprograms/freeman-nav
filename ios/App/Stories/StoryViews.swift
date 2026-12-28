@@ -91,8 +91,10 @@ struct StoriesSettingsView: View {
             if store.isOn {
                 NavigationLink("Topics", value: SettingsPage.storyTopics)
                 Toggle("On train rides", isOn: Binding(get: { store.onTrains }, set: { store.onTrains = $0 }))
-                LabeledContent("On this iPhone", value: store.storyCount == 0 ? "None yet" : "\(store.storyCount) stories")
+                LabeledContent("Checked stories", value: "\(store.storyCount)")
+                Toggle("Stories from Wikipedia", isOn: Binding(get: { store.wiki.isOn }, set: { store.wiki.isOn = $0 }))
             }
+            NavigationLink("Why is it quiet?", value: SettingsPage.whyQuiet)
             NavigationLink("Trip Journal", value: SettingsPage.journal)
             NavigationLink("My Stories", value: SettingsPage.myStories)
             ShareLink(item: store.scriptFile()) { Label("Export story lines (for a voice pack)", systemImage: "doc.plaintext") }
@@ -106,7 +108,7 @@ struct StoriesSettingsView: View {
                 }
             if let m = store.downloadMessage { Text(m).font(.footnote).foregroundStyle(.secondary) }
         } footer: {
-            Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. Story areas download when a trip starts (6 to 32 KB each) and then work offline; your route never leaves this iPhone. Story text: CC BY-SA 4.0, with sources on each story.")
+            Text("A soft tone plays before each story. Directions always come first: a story stops for any direction and never starts unless it will end well before the next one. Some leaves at least 3 minutes between stories, More at least 1. \n\nStories from Wikipedia cover everywhere else. To find them, CorpseGPS asks Wikipedia about squares of the map 3 to 7 miles wide: the ones you're in and the ones coming up. Wikipedia sees those squares and your internet address, never your exact position, destination or name. Turn this off and nothing is sent to Wikipedia; the checked stories still work.\n\nStory text: CC BY-SA 4.0, with sources on each story.")
         } }
         .navigationTitle("Stories")
         .toolbar { ToolbarItem(placement: .principal) { HStack(spacing: 6) { Text("Stories").font(.headline); BetaBadge() } } }
@@ -132,6 +134,82 @@ struct StoryCategoriesView: View {
             }
         }
         .navigationTitle("Topics")
+    }
+}
+
+// MARK: - Why is it quiet?
+
+struct WhyQuietView: View {
+    @Environment(AppModel.self) private var model
+    @State private var teller = ParkedStoryTeller()
+    @State private var last: String?
+    @State private var looking = false
+    @State private var message: String?
+
+    var body: some View {
+        let store = model.stories
+        Form {
+            Section("Right now") { Text(store.isOn ? store.reason : StoryQuiet.off.plainWords).font(.title3.weight(.semibold)) }
+            Section {
+                Button {
+                    looking = true; message = nil
+                    Task { message = await model.tellOneNow(teller, avoiding: last); last = teller.playingID ?? last; looking = false }
+                } label: { HStack { Text("Tell me one now"); if looking { Spacer(); ProgressView() } } }
+                    .buttonStyle(.primary)
+                    .disabled(!model.isParked || model.ride != nil || looking)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+            } footer: { Text(message ?? "Tells the nearest story while you're parked, to check that the sound works.") }
+            Section("Last five decisions") {
+                if store.decisions.entries.isEmpty { Text("Nothing yet.").foregroundStyle(.secondary) }
+                ForEach(store.decisions.entries) { e in
+                    LabeledContent { Text(Date(timeIntervalSince1970: e.time), style: .time) } label: { Text(e.text) }
+                }
+            }
+        }
+        .navigationTitle("Why is it quiet?")
+        .onDisappear { teller.stop() }
+    }
+}
+
+// MARK: - Just Ride
+
+/// The whole screen while riding: what he's talking about, and three big buttons.
+struct JustRidePanel: View {
+    @Environment(AppModel.self) private var model
+    let ride: JustRide
+
+    var body: some View {
+        VStack(spacing: Theme.Space.l) {
+            VStack(spacing: Theme.Space.xs) {
+                Text(ride.nowPlaying?.title ?? (ride.isQuiet ? "Quiet" : "Just riding"))
+                    .font(.title2.weight(.bold)).multilineTextAlignment(.center).lineLimit(2)
+                if let s = ride.nowPlaying?.sources.first {
+                    Text(ride.nowPlaying?.isWikipedia == true ? "From Wikipedia" : s.title).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            HStack(spacing: Theme.Space.m) {
+                big("Skip", "forward.end.fill") { ride.skip() }.disabled(ride.nowPlaying == nil).opacity(ride.nowPlaying == nil ? 0.4 : 1)
+                big(ride.isQuiet ? "Talk" : "Quiet", ride.isQuiet ? "speaker.wave.2.fill" : "speaker.slash.fill") { ride.toggleQuiet() }
+            }
+            HStack {
+                Button("Where to?") { model.phase = .browsing }.buttonStyle(.secondary)
+                Spacer()
+                Button("End") { model.endJustRide() }.buttonStyle(.secondary(.red))
+            }
+        }
+        .padding(Theme.Space.l)
+        .glassCard()
+    }
+
+    private func big(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol).font(.title3.weight(.bold))
+                .frame(maxWidth: .infinity, minHeight: 84)
+                .background(Color.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.Radius.inner, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

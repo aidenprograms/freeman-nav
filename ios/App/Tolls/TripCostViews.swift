@@ -280,7 +280,7 @@ struct TripCostSettingsView: View {
                     Button("Clear cost history", role: .destructive) { store.clearHistory() }
                 }
             } header: { Text("Cost history") } footer: {
-                Text("Estimates only, kept on this iPhone. Your route and location are never sent anywhere.")
+                Text("Estimates only, worked out and kept on this iPhone.")
             }
             if let d = store.data {
                 Section {

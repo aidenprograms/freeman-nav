@@ -2,18 +2,26 @@ import Foundation
 import NavCore
 import Observation
 
-/// The imported voice pack. It stays on this phone, outside backups.
+/// Who gives directions: The Deceased (bundled), a pack you imported or recorded, or the iPhone voice.
+enum VoiceChoice: String, CaseIterable { case deceased, imported, iPhone }
+
+/// The voices. An imported or recorded pack stays on this phone, outside backups.
 @MainActor
 @Observable
 final class VoicePackStore {
+    /// The pack that's speaking; nil for the iPhone voice.
     private(set) var manifest: VoicePackManifest?
+    /// Your own pack, whether or not it's the one in use.
+    private(set) var imported: VoicePackManifest?
+    /// Applies from the next trip.
+    private(set) var choice: VoiceChoice
     private(set) var isImporting = false
     private(set) var message: String?
     /// Street names with no clip: the iPhone voice says them, or they're left out. Applies from the next trip.
     var streetNames: StreetNameVoice = StreetNameVoice(rawValue: UserDefaults.standard.string(forKey: "streetNames") ?? "") ?? .iPhoneVoice {
         didSet {
             UserDefaults.standard.set(streetNames.rawValue, forKey: "streetNames")
-            use(manifest)
+            apply()
         }
     }
     /// Recording your own pack.
@@ -28,12 +36,28 @@ final class VoicePackStore {
     }
 
     /// Where the installed pack's clips are (story clips are read from here too).
-    var folderURL: URL { Self.folder }
+    var folderURL: URL { choice == .deceased ? Self.bundled ?? Self.folder : Self.folder }
+
+    static let deceasedName = "The Deceased"
+    private static let bundled = Bundle.main.url(forResource: "TheDeceased", withExtension: nil)
 
     init() {
         narrator = iPhoneVoice
-        use(VoicePackInstaller.load(from: Self.folder))
+        let own = VoicePackInstaller.load(from: Self.folder)
+        // Someone who already imported or recorded a voice keeps it. Everyone else gets The Deceased.
+        let saved = UserDefaults.standard.string(forKey: "voiceChoice").flatMap(VoiceChoice.init(rawValue:))
+        choice = saved ?? (own != nil ? .imported : .deceased)
+        imported = own
+        apply()
     }
+
+    func choose(_ c: VoiceChoice) {
+        choice = c
+        UserDefaults.standard.set(c.rawValue, forKey: "voiceChoice")
+        apply()
+    }
+
+    var name: String { choice == .deceased ? Self.deceasedName : manifest.map { $0.name ?? "Your voice pack" } ?? "iPhone voice" }
 
     func importPack(from url: URL) async {
         guard !isImporting else { return }
@@ -48,7 +72,8 @@ final class VoicePackStore {
                 try FileManager.default.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
                 return try VoicePackInstaller.install(zip: url, into: folder)
             }.value
-            use(installed)
+            imported = installed
+            choose(.imported)
             message = "Voice pack imported."
             DebugLog.shared.write("voice pack imported: \(installed.clips.count) clips, \(installed.missingFixed.count) fixed phrases missing")
         } catch {
@@ -60,7 +85,8 @@ final class VoicePackStore {
     func remove() {
         narrator.stop()
         try? FileManager.default.removeItem(at: Self.folder)
-        use(nil)
+        imported = nil
+        choose(.deceased)
         message = nil
     }
 
@@ -69,8 +95,14 @@ final class VoicePackStore {
                                                 then: Maneuver(kind: .keepRight)))
     }
 
-    private func use(_ m: VoicePackManifest?) {
-        manifest = m
-        narrator = m.map { VoicePackNarrator(manifest: $0, folder: Self.folder, streets: streetNames, iPhoneVoice: iPhoneVoice) } ?? iPhoneVoice
+    private func apply() {
+        if choice == .imported && imported == nil { choice = .deceased }
+        switch choice {
+        case .deceased: manifest = Self.bundled.flatMap(VoicePackInstaller.load(from:))
+        case .imported: manifest = imported
+        case .iPhone: manifest = nil
+        }
+        let folder = folderURL
+        narrator = manifest.map { VoicePackNarrator(manifest: $0, folder: folder, streets: streetNames, iPhoneVoice: iPhoneVoice) } ?? iPhoneVoice
     }
 }

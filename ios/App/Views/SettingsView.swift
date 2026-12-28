@@ -7,6 +7,7 @@ enum SettingsPage: Hashable {
     case recorder, take(String), sideCheck
     case stories, storyTopics, journal, myStories
     case tripCost
+    case whyQuiet
 }
 
 struct SettingsView: View {
@@ -29,6 +30,7 @@ struct SettingsView: View {
                             HStack(spacing: 6) { Text("Stories"); BetaBadge() }
                         }
                     }
+                    NavigationLink("Why is it quiet?", value: SettingsPage.whyQuiet)
                 } footer: { Text("A narrator that knows the road and when to be quiet.") }
 
                 Section {
@@ -67,7 +69,9 @@ struct SettingsView: View {
                 Section("About") {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "-")
                     LabeledContent("Build", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-")
-                    Text("Map, search and routes: Apple Maps. Speed limits and lane data © OpenStreetMap contributors (ODbL). Transit trip planning: Transitous. Stories adapted from Wikipedia and other sources, CC BY-SA 4.0.")
+                    Text("Map, search and routes: Apple Maps. Speed limits and lane data © OpenStreetMap contributors (ODbL). Transit trip planning: Transitous. Stories from Wikipedia and other sources, CC BY-SA 4.0, credited on each story. Subway and commuter rail lines: MBTA data provided by MassDOT.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Text("The Deceased is an original voice made with Kokoro-82M (Apache License 2.0). He isn't a real person, living or otherwise.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -82,6 +86,7 @@ struct SettingsView: View {
                 case .journal: TripJournalView()
                 case .myStories: MyStoriesView()
                 case .tripCost: TripCostSettingsView()
+                case .whyQuiet: WhyQuietView()
                 }
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -96,8 +101,12 @@ private struct VoiceSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Narrator", value: pack.manifest.map { $0.name ?? "Voice pack" } ?? "iPhone voice")
-            if let m = pack.manifest {
+            Picker("Narrator", selection: Binding(get: { pack.choice }, set: { pack.choose($0) })) {
+                Text(VoicePackStore.deceasedName).tag(VoiceChoice.deceased)
+                if let own = pack.imported { Text(own.name ?? "Your voice pack").tag(VoiceChoice.imported) }
+                Text("iPhone voice").tag(VoiceChoice.iPhone)
+            }
+            if let m = pack.manifest, pack.choice == .imported {
                 LabeledContent("Street names", value: m.streetCount.formatted())
                 if !m.missingFixed.isEmpty {
                     LabeledContent("Missing phrases", value: m.missingFixed.count.formatted())
@@ -114,8 +123,8 @@ private struct VoiceSection: View {
             .fileImporter(isPresented: $isChoosing, allowedContentTypes: [.zip]) { result in
                 if case .success(let url) = result { Task { await pack.importPack(from: url) } }
             }
-            if pack.manifest != nil {
-                Button("Remove voice pack", role: .destructive) { pack.remove() }.disabled(pack.isImporting)
+            if pack.imported != nil {
+                Button("Remove your voice pack", role: .destructive) { pack.remove() }.disabled(pack.isImporting)
             }
             NavigationLink("Record a voice pack", value: SettingsPage.recorder)
                 .disabled(isNavigating)
@@ -125,7 +134,7 @@ private struct VoiceSection: View {
             }
             if let message = pack.message { Text(message).font(.footnote).foregroundStyle(.secondary) }
         } header: { Text("Voice") } footer: {
-            Text(isNavigating ? "Recording is off during a trip." : "Sentences with a missing phrase use the iPhone voice. Street names your pack doesn't have are said by the iPhone voice or left out. Changes apply to the next trip.")
+            Text(isNavigating ? "Recording is off during a trip." : "The iPhone voice says street names, or they're left out. Stories use the iPhone voice until his own recordings are ready. Changes apply to the next trip.")
         }
     }
 }

@@ -1,4 +1,17 @@
-# PROGRESS: Freeman Nav
+# PROGRESS: CorpseGPS (repo: freeman-nav)
+
+## Release A: CorpseGPS, working anywhere (2026-12-28)
+- **Why Stories was silent (each confirmed in the code):** off by default; the trip's story engine was only made when a route started; only 8 regions; train stories needed a plan, a `.rail` leg (the T is `.subway`) and GPS; a 25 km repeat rule and a frequent-road ration. The old engine left gaps of 12 to 43 minutes in simulated drives, and 80 minutes with nothing downloaded.
+- **Built:** rename and icon; The Deceased as default voice; Stories on (More) for new installs and one parked prompt for old ones; Just Ride with Siri and Shortcuts; Wikipedia stories by map square with a phone cache; subway, trolley and rail stories by timetable when there's no GPS; "Why is it quiet?"; the checked stories bundled in the app.
+- **Tested:** full NavCore suite on Aiden's Mac with `scripts/test_navcore_local.sh` (no Xcode needed), including the ride and drive simulations. Results: `stories/drive-report.md`.
+- **Decisions:**
+  - Squares are 0.1 degree (0.05 in dense places), so Wikipedia never gets a position. The next 60 km of a route, or a widening area ahead in Just Ride, is fetched early.
+  - After 2.5 quiet minutes he looks farther from the road and accepts tighter gaps between turns. Directions still win; on/off timing stays identical.
+  - Frequent roads: after the trip's share of new stories, at least 5 minutes apart, instead of silence.
+  - Amtrak publishes no licence for its map data, so its lines aren't shipped. Planned Amtrak trips still work (the plan has the line), and so does Just Ride by plain location.
+  - The old debug log's file name marks an older install.
+  - Wikipedia stories may use the iPhone voice. The Deceased's own story recordings are Release B.
+- **Known limits:** Boston's densest loop still has one 9.7-minute gap, because directions there are nearly back to back. Bundled stories alone (no signal at all) leave 15 minutes on Mount Carmel to Evansville.
 
 ## Waiting on Aiden (morning of 2026-12-20)
 1. Update to **1.0.4** in AltStore. On Wi-Fi, keep it open while the highways file (155 MB) downloads, then try a state pack in Settings -> State packs. The old road data stays on the phone and in use.

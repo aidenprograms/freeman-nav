@@ -9,9 +9,11 @@ You are building CorpseGPS by following BUILD_PLAN.md. Read PROGRESS.md first: m
 
 ## Privacy and secrets
 - Never commit audio (`.wav .mp3 .m4a .flac .ogg`), `voice/raw`, `voice/work`, `voice/out`, `voicepack*`, model checkpoints, `kaggle.json`, Cloudflare tokens or write tokens. Run `git status` and check the ignore rules before every commit.
+  - **One exception (Aiden, 2026-12-28):** "The Deceased" (manifest name "Porch Deep"), an original blend of licensed Kokoro voices, is not a real person. Its 244 direction clips live in `ios/Resources/TheDeceased` and ship in the app. His story clips are published only as GitHub release files, never in git.
+  - The "598" packs and any cloned voice of a real person never ship. `scripts/check_app_audio.py` checks every built app.
 - Kaggle datasets and notebooks with audio are always private. Check after creating them with `kaggle datasets list --mine` / `kaggle kernels list --mine`.
 - Never print secret file contents to the terminal.
-- The voice pack is never uploaded to GitHub, Cloudflare or any public URL.
+- Any other voice pack (recorded, imported or cloned) is never uploaded to GitHub, Cloudflare or any public URL.
 
 ## Safety-critical code
 - NavCore (instruction parser, step tracker, off-route detector, announcement scheduler, lane advisor, speed lookup) changes only with tests. Every bug Aiden reports becomes a failing test fixture before it gets fixed.

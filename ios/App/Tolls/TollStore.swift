@@ -5,7 +5,7 @@ import Observation
 
 /// Trip cost on the phone: the toll file (bundled, plus a newer copy from the repo's `toll-data` branch at most once
 /// a week), how the driver pays, the car, and a private history of trip costs. Only the toll file is ever fetched:
-/// no route, location or setting leaves the phone.
+/// no route, location or setting is sent for this.
 @MainActor
 @Observable
 final class TollStore {
