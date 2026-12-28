@@ -975,7 +975,7 @@ story.triroads-patoka-refuge.long.3	Bald eagles and endangered least terns nest 
 story.triroads-patoka-refuge.long.4	When Interstate 69 was built through the refuge in 2012, near Oakland City, it crossed on a bridge a mile and a half long, to lessen the harm to the land.
 story.triroads-patoka-refuge.short.0	The Patoka River National Wildlife Refuge, set up in 1994, runs along nearly 40 miles of the river.
 story.triroads-patoka-refuge.short.1	Bald eagles winter there.
-story.triroads-sr64.joke	Two sixty-fours, side by side. No wonder nobody finds me.
+story.triroads-sr64.joke	Same number, side by side. No wonder nobody finds me.
 story.triroads-sr64.long.0	The road between Mount Carmel and Princeton is Indiana State Road 64.
 story.triroads-sr64.long.1	It starts at the bridge over the Wabash, and runs about 107 miles across southern Indiana.
 story.triroads-sr64.long.2	It runs alongside Interstate 64, which causes a lot of confusion.

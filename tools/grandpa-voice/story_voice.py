@@ -9,11 +9,11 @@ DIR of stories holds <region>.json files. --have holds the published <region>.zi
 its text and the voice's version, so changed text is always recorded again and an old recording is never played for it."""
 import argparse, concurrent.futures, glob, hashlib, io, json, os, pathlib, re, subprocess, sys, time, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check import compare, words
+from check import compare, muddy, words
 from spoken import spoken
 
 VOICE = "deceased-1"          # change when his voice changes: everything is recorded again
-CHECK = 2                     # change when the listening check changes: lines that failed get another chance
+CHECK = 3                     # change when the listening check changes: lines that failed get another chance
 TRIES = 4
 
 
@@ -101,7 +101,7 @@ def render(a):
 
     for k, text in rows:
         if a.minutes and time.time() - start > a.minutes * 60: print("time is up; the rest waits for the next run"); break
-        unclear, heard, ok = [], "", False
+        unclear, heard, best = [], "", None
         try:
             for t in range(TRIES):
                 say = list(variants(text, unclear))[t]
@@ -111,13 +111,17 @@ def render(a):
                 # Far too fast or slow for its words: something was dropped or repeated.
                 pace = seconds / max(1, len(words(text)))
                 if ok and len(words(text)) > 3 and not 0.2 <= pace <= 1.1: ok, now = False, []
-                if ok: break
-                unclear = unclear + now
+                again = muddy(text, heard)
+                # The clearest take wins; on a tie, the one with the names in standard pronunciation.
+                if ok and (best is None or len(again) <= best[0]): best = (len(again), z, heard, seconds, t)
+                if best and best[0] == 0: break
+                unclear = unclear + now + again
         except Exception as e:
             print("ERROR", k, e, file=sys.stderr)
-        if not ok:
+        if best is None:
             result["failed"][k] = {"text": text, "heard": heard}
             print(f"FAILED {k} {text!r}\n   heard {heard!r}", flush=True); continue
+        _, z, heard, seconds, t = best
         if t: result["retried"] += 1
         if words(text) != words(heard): result["close"][k] = {"text": text, "heard": heard}      # accepted as the same sounds: read these
         buf = io.BytesIO(); sf.write(buf, z, g.RATE, format="WAV", subtype="PCM_16")
