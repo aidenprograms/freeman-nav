@@ -81,6 +81,35 @@ def parse(path):
             cur[last] = (cur[last] + " " + line.strip()).strip()
     return out
 
+def jokes():
+    """stories/jokes.txt: The Deceased's asides, kept apart from the sourced text and never checked as facts."""
+    out = {}
+    for line in open(os.path.join(ROOT, "stories", "jokes.txt"), encoding="utf-8"):
+        if "|" not in line or line.startswith("#"): continue
+        k, v = (x.strip() for x in line.split("|", 1))
+        if BANNED.search(v): sys.exit(f"jokes.txt: {k}: direction word in: {v}")
+        if k in SOLEMN: sys.exit(f"jokes.txt: {k} is told straight, no jokes")
+        out[k] = v
+    return out
+
+# Deaths, disasters, war dead, slavery and the communities that lived through it.
+SOLEMN = {"boston-molasses", "boston-massacre", "boston-shaw", "boston-marathon", "cambridge-widener", "cambridge-memorial-hall", "evansville-1937-flood",
+          "evansville-lst-325", "evansville-shipyard", "evansville-angel-mounds", "gibson-lyles-station", "gibson-lyles-school", "gibson-hazleton",
+          "metrowest-natick", "wabash-tornado-1877", "wabash-hinde", "wabash-coronado", "wabash-earthquake"}
+
+def anywhere(now):
+    """Openings and arrivals that fit any trip (stories/lines.json)."""
+    d = json.load(open(os.path.join(ROOT, "stories", "lines.json"), encoding="utf-8"))
+    out = []
+    for kind in ("opening", "arrival"):
+        for i, t in enumerate(d[kind]):
+            if BANNED.search(t): sys.exit(f"lines.json: direction word in: {t}")
+            out.append({"id": f"any-{kind}-{i}", "kind": kind, "title": "The Deceased", "area": "", "lat": 0, "lon": 0, "radius": 20000,
+                        "category": "places", "long": sentences(t), "short": sentences(t), "sources": [], "check": "joke", "review": "unreviewed",
+                        "quality": 0.5, "visible": False, "mode": "any"})
+    return {"v": 1, "region": "anywhere", "built": now, "bbox": [-90, -180, 90, 180],
+            "license": "Jokes, not facts. CC BY-SA 4.0, CorpseGPS contributors.", "stories": out}
+
 def sentences(t):
     return [s.strip() for s in re.split(r"(?<=[.!?])(?<!\b[A-HJ-Z]\.)(?<!\b(?:St|Mt|Dr|Mr)\.)(?<!\bof I\.)\s+(?=[A-Z0-9\"'])", t.strip()) if s.strip()]
 
@@ -165,6 +194,7 @@ def to_story(st, status):
     if st.get("headings"): out["headings"] = [float(x) for x in st["headings"].split(",")]
     if st.get("months"): out["months"] = [int(x) for x in st["months"].split(",")]
     if st["links"]: out["links"] = st["links"]
+    if JOKES.get(st["id"]): out["joke"] = JOKES[st["id"]]
     return out
 
 def main():
@@ -175,6 +205,8 @@ def main():
     a = ap.parse_args()
     files = sorted(glob.glob(os.path.join(ROOT, "stories", "src", "*.txt")))
     if a.region: files = [f for f in files if os.path.basename(f) == a.region + ".txt"]
+    global JOKES
+    JOKES = jokes()
     all_ok, published, held, ids = True, {}, [], set()
     for f in files:
         for st in parse(f):
@@ -207,6 +239,9 @@ def main():
                    "license": "Story text CC BY-SA 4.0, CorpseGPS contributors; sources credited per story.", "stories": st_list}
             json.dump(doc, open(os.path.join(a.out, r + ".json"), "w"), separators=(",", ":"))
             regions.append({"id": r, "name": REGIONS.get(r, r), "bbox": bbox, "stories": len(st_list), "built": now})
+        doc = anywhere(now)
+        json.dump(doc, open(os.path.join(a.out, "anywhere.json"), "w"), separators=(",", ":"))
+        regions.append({"id": "anywhere", "name": "Openings and arrivals", "bbox": doc["bbox"], "stories": 0, "built": now})
         json.dump({"v": 1, "built": now, "regions": regions}, open(os.path.join(a.out, "manifest.json"), "w"), indent=1)
         # Recording script for a voice pack: every line with its ID (same format as NavCore StoryScript.export).
         rows = {}
@@ -214,6 +249,7 @@ def main():
             for s in st_list:
                 for frm, text in (s.get("links") or {}).items():
                     rows.setdefault(f"story.{s['id']}.link.{frm}", text)
+                if s.get("joke"): rows[f"story.{s['id']}.joke"] = s["joke"]
                 for v in ("long", "short"):
                     for i, text in enumerate(s[v]):
                         rows.setdefault(f"story.{s['id']}.{v}.{i}", text)

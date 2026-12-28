@@ -19,8 +19,16 @@ final class StoryDataTests: XCTestCase {
         for region in manifest.regions {
             let file = try JSONDecoder().decode(StoryRegionFile.self,
                 from: Data(contentsOf: dist.appendingPathComponent("\(region.id).json")))
-            files.append(file)
             XCTAssertTrue(file.license.contains("CC BY-SA"), region.id)
+            if region.id == "anywhere" {
+                // His openings and arrivals: jokes, labelled as such, and never a story.
+                for s in file.stories {
+                    XCTAssertTrue(s.isAnywhere && s.check == "joke" && s.kind != .story && s.sources.isEmpty, s.id)
+                    XCTAssertEqual(StoryText.problems(s), [], s.id)
+                }
+                continue
+            }
+            files.append(file)
             XCTAssertEqual(file.stories.count, region.stories, region.id)
             for s in file.stories {
                 XCTAssertTrue(ids.insert(s.id).inserted, "duplicate id \(s.id)")

@@ -31,10 +31,15 @@ def story_lines(s):
     return [t for v in ("long", "short") for t in s.get(v) or []]
 
 
+def extras(s):
+    """Links and the joke: left out by the app when they have no recording, so they can't hold a story back."""
+    return list((s.get("links") or {}).values()) + ([s["joke"]] if s.get("joke") else [])
+
+
 def region_lines(d):
     out = {}
     for s in d["stories"]:
-        for t in story_lines(s) + list((s.get("links") or {}).values()): out[key(t)] = t
+        for t in story_lines(s) + extras(s): out[key(t)] = t
     return out
 
 
@@ -51,7 +56,7 @@ def plan(a):
     # Best stories first, whole stories together.
     ranked = sorted(((r, s) for r, d in regions(a.stories) for s in d["stories"]), key=lambda x: (x[1].get("rank", 0), -x[1].get("quality", 0)))
     for r, s in ranked:
-        for t in story_lines(s) + list((s.get("links") or {}).values()):
+        for t in story_lines(s) + extras(s):
             k = key(t)
             if k in done or k in seen: continue
             seen.add(k); order.append((k, t.replace("\t", " ").replace("\n", " ").strip()))
@@ -137,7 +142,7 @@ def pack(a):
             ks = [key(t) for t in story_lines(s)]; all_stories += 1
             if ks and all(k in clips or k in added for k in ks):
                 spoken_stories += 1; keep |= set(ks)
-                keep |= {key(t) for t in (s.get("links") or {}).values()}
+                keep |= {key(t) for t in extras(s)}
         everything = {**clips, **added}
         dst = os.path.join(a.out, r + ".zip")
         ready = {k: v for k, v in everything.items() if k in keep}

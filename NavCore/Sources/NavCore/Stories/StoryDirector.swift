@@ -199,8 +199,7 @@ public struct StoryDirector: Sendable {
             }
         }
         if let d = destination {
-            arrivalStory = all.filter { $0.kind == .arrival && Geo.distance($0.coordinate, d) <= $0.radius }
-                .min { Geo.distance($0.coordinate, d) < Geo.distance($1.coordinate, d) }
+            arrivalStory = StoryRules.greeting(.arrival, all, at: d, memory: memory)
         }
     }
 
@@ -371,11 +370,10 @@ public struct StoryDirector: Sendable {
 
     // MARK: Helpers
 
-    /// The opening line of the area the drive starts in (closest one whose radius covers the start).
+    /// The opening line: the area's own the first time, then his others in rotation.
     private func openingStory() -> Story? {
         guard let start = startCoordinate else { return nil }
-        return all.filter { $0.kind == .opening && Geo.distance($0.coordinate, start) <= $0.radius }
-            .min { Geo.distance($0.coordinate, start) < Geo.distance($1.coordinate, start) }
+        return StoryRules.greeting(.opening, all, at: start, memory: memory)
     }
 
     /// Where the drive starts: opening lines are chosen by it.

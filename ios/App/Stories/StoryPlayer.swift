@@ -41,16 +41,16 @@ final class StoryPlayer: NSObject {
 
     var isPlaying: Bool { current != nil }
 
-    func play(_ p: StoryPlayback, pack: VoicePackManifest?, packFolder: URL?) {
+    func play(_ p: StoryPlayback, clips recorded: StoryClips, folder: URL) {
         stop()
         generation += 1
         current = p
         let gen = generation
         activateSession()
-        let voice = pack?.storyVoice(for: p) ?? .apple
+        let voice = recorded.storyVoice(for: p)
         playTone { [weak self] in
             guard let self, gen == self.generation else { return }
-            if case .pack(let list, let skipLink) = voice, let folder = packFolder, self.playClips(list, skipLink: skipLink, p, folder: folder, gen: gen) {
+            if case .pack(let list, let skipLink) = voice, self.playClips(list, skipLink: skipLink, p, folder: folder, gen: gen) {
                 return
             }
             self.queue = p.lines.enumerated().map { ($0.offset, $0.element.text) }

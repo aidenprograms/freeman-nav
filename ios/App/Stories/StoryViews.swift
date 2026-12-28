@@ -92,6 +92,11 @@ struct StoriesSettingsView: View {
                 NavigationLink("Topics", value: SettingsPage.storyTopics)
                 Toggle("On train rides", isOn: Binding(get: { store.onTrains }, set: { store.onTrains = $0 }))
                 LabeledContent("Checked stories", value: "\(store.storyCount)")
+                if model.voicePack.choice == .deceased {
+                    LabeledContent("His recordings", value: store.voices.isDownloading ? "Downloading" : store.voices.bytes == 0 ? "Waiting for Wi-Fi"
+                                   : ByteCountFormatter.string(fromByteCount: Int64(store.voices.bytes), countStyle: .file))
+                }
+                Toggle("His jokes", isOn: Binding(get: { store.jokes }, set: { store.jokes = $0 }))
                 Toggle("Stories from Wikipedia", isOn: Binding(get: { store.wiki.isOn }, set: { store.wiki.isOn = $0 }))
             }
             NavigationLink("Why is it quiet?", value: SettingsPage.whyQuiet)
@@ -245,7 +250,7 @@ struct TripJournalView: View {
                         if model.session == nil, let s = store.story(id: e.id) {
                             Button(playing == e.id ? "Stop" : (e.heardLong ? "Hear again" : "Tell me more")) {
                                 if playing == e.id { teller.stop(); playing = nil }
-                                else { teller.tell(s, pack: model.voicePack); playing = e.id }
+                                else { teller.tell(s, store: model.stories, pack: model.voicePack); playing = e.id }
                             }
                             .buttonStyle(.bordered)
                         }

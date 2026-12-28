@@ -66,23 +66,30 @@ public struct Story: Codable, Sendable, Equatable, Identifiable {
     public var links: [String: String]?
     /// "road", "rail" or "any".
     public var mode: String
+    /// The Deceased's own aside, said after the long version. A joke, not a fact: it has no source and claims nothing.
+    public var joke: String?
 
     public init(id: String, kind: StoryKind = .story, title: String, area: String = "", lat: Double, lon: Double,
                 radius: Double, category: StoryCategory, long: [String], short: [String], sources: [StorySource] = [],
                 check: String = "checked", review: String = "unreviewed", quality: Double = 0.5, headings: [Double]? = nil,
-                visible: Bool = false, months: [Int]? = nil, links: [String: String]? = nil, mode: String = "any") {
+                visible: Bool = false, months: [Int]? = nil, links: [String: String]? = nil, mode: String = "any", joke: String? = nil) {
         self.id = id; self.kind = kind; self.title = title; self.area = area; self.lat = lat; self.lon = lon
         self.radius = radius; self.category = category; self.long = long; self.short = short; self.sources = sources
         self.check = check; self.review = review; self.quality = quality; self.headings = headings; self.visible = visible
-        self.months = months; self.links = links; self.mode = mode
+        self.months = months; self.links = links; self.mode = mode; self.joke = joke
     }
 
     public var coordinate: Coordinate { Coordinate(lat: lat, lon: lon) }
     /// Built on the phone from a Wikipedia article's own sentences (WikiStories).
     public var isWikipedia: Bool { id.hasPrefix("wiki-") }
-    public func sentences(_ v: StoryVersion) -> [String] { v == .long ? long : short }
+    /// An opening or arrival line that fits anywhere.
+    public var isAnywhere: Bool { id.hasPrefix("any-") }
+    public func sentences(_ v: StoryVersion) -> [String] { v == .long ? long + (joke.map { [$0] } ?? []) : short }
     /// Voice-pack line id for one sentence: "story.<id>.long.2".
-    public func lineID(_ v: StoryVersion, _ sentence: Int) -> String { "story.\(id).\(v.rawValue).\(sentence)" }
+    public func lineID(_ v: StoryVersion, _ sentence: Int) -> String {
+        joke != nil && v == .long && sentence == long.count ? jokeLineID : "story.\(id).\(v.rawValue).\(sentence)"
+    }
+    public var jokeLineID: String { "story.\(id).joke" }
 }
 
 /// A published region file: `<region>.json` on the story-data branch.
@@ -146,7 +153,7 @@ public enum StoryText {
         if s.kind == .story && s.sources.isEmpty { out.append("no sources") }
         if s.radius < 100 || s.radius > 20000 { out.append("radius \(s.radius)") }
         if s.mode != "rail" {
-            for line in s.long + s.short + (s.links.map { Array($0.values) } ?? []) {
+            for line in s.long + s.short + (s.joke.map { [$0] } ?? []) + (s.links.map { Array($0.values) } ?? []) {
                 let w = directionWords(in: line)
                 if !w.isEmpty { out.append("direction words \(w) in: \(line)") }
             }

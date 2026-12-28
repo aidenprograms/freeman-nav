@@ -134,7 +134,7 @@ private struct VoiceSection: View {
             }
             if let message = pack.message { Text(message).font(.footnote).foregroundStyle(.secondary) }
         } header: { Text("Voice") } footer: {
-            Text(isNavigating ? "Recording is off during a trip." : "The iPhone voice says street names, or they're left out. Stories use the iPhone voice until his own recordings are ready. Changes apply to the next trip.")
+            Text(isNavigating ? "Recording is off during a trip." : "The iPhone voice says street names, or they're left out. The Deceased tells stories himself where his recordings are on this iPhone (they download on Wi-Fi); the iPhone voice tells the rest. Changes apply to the next trip.")
         }
     }
 }

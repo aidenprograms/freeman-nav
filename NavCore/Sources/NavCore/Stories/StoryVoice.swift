@@ -35,44 +35,31 @@ public enum StoryVoiceSource: Sendable, Equatable {
 }
 
 extension VoicePackManifest {
-    /// True if this pack has every line of this version of the story.
-    public func hasStory(_ s: Story, _ v: StoryVersion) -> Bool {
-        let ids = s.lines(v).map(\.id)
-        return !ids.isEmpty && ids.allSatisfy { clips[$0] != nil }
-    }
-
-    public func storyVoice(for p: StoryPlayback) -> StoryVoiceSource {
-        guard hasStory(p.story, p.version) else { return .apple }
-        var out: [Clip] = [], skipLink = false
-        if p.connector != nil, let from = p.linkedFrom {
-            if let c = clips[p.story.linkLineID(from: from)] { out.append(c) } else { skipLink = true }
-        }
-        out += p.story.lines(p.version).dropFirst(p.fromSentence).compactMap { clips[$0.id] }
-        return .pack(out, skipLink: skipLink)
-    }
+    /// This pack's story lines (an imported or recorded pack).
+    public var storyClips: StoryClips { StoryClips(byID: clips) }
 }
 
-/// Story timing with a voice pack installed: real clip lengths for stories the pack has in full, the
-/// estimate (measured on this phone) for the rest.
-public struct PackStoryDurations: StoryDurations {
-    public var manifest: VoicePackManifest
+/// Story timing with recordings: real clip lengths for stories that are recorded in full, the estimate (measured on
+/// this phone) for the rest.
+public struct RecordedStoryDurations: StoryDurations {
+    public var clips: StoryClips
     public var fallback: EstimatedStoryDurations
 
-    public init(manifest: VoicePackManifest, fallback: EstimatedStoryDurations = EstimatedStoryDurations()) {
-        self.manifest = manifest; self.fallback = fallback
+    public init(clips: StoryClips, fallback: EstimatedStoryDurations = EstimatedStoryDurations()) {
+        self.clips = clips; self.fallback = fallback
     }
 
     public func durations(_ story: Story, _ version: StoryVersion) -> [Double] {
-        guard manifest.hasStory(story, version) else { return fallback.durations(story, version) }
-        return story.lines(version).map { (manifest.clips[$0.id]?.duration ?? 0) + VoicePlan.gap }
+        guard clips.hasStory(story, version) else { return fallback.durations(story, version) }
+        return story.lines(version).map { l in clips.clip(l).map { $0.duration + VoicePlan.gap } ?? 0 }
     }
 
     public func duration(of text: String) -> Double { fallback.duration(of: text) }
 
     public func linkDuration(_ story: Story, from: String, text: String) -> Double {
-        if let c = manifest.clips[story.linkLineID(from: from)] { return c.duration + VoicePlan.gap }
-        // The pack tells this story but has no clip for the link: the link is skipped.
-        if manifest.hasStory(story, .long) || manifest.hasStory(story, .short) { return 0 }
+        if let c = clips.clip(StoryLine(id: story.linkLineID(from: from), text: text)) { return c.duration + VoicePlan.gap }
+        // The story is recorded but the link isn't: the link is skipped.
+        if clips.hasStory(story, .long) || clips.hasStory(story, .short) { return 0 }
         return fallback.duration(of: text)
     }
 }

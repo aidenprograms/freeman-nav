@@ -25,6 +25,11 @@ final class StoryStore {
     /// New stories arrived (a region file or a Wikipedia square).
     @ObservationIgnored var onStories: (([Story]) -> Void)?
     let wiki = WikiStoryService()
+    let voices = StoryVoiceStore()
+    /// The Deceased's asides, openings and arrivals. Jokes, never facts.
+    var jokes: Bool = UserDefaults.standard.object(forKey: "storyJokes") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(jokes, forKey: "storyJokes") }
+    }
     /// MBTA line shapes, to notice when a ride without a plan is on a train.
     let railLines: [RailLine]
 
@@ -160,20 +165,37 @@ final class StoryStore {
     /// Downloads the regions a route passes through (once; refreshed when the published file changes).
     /// Also asks for the Wikipedia squares along the first 60 km.
     func prepare(for line: Polyline) async {
-        guard isOn, let base = Self.base else { return }
+        guard isOn else { return }
         wiki.want(WikiCell.along(line, to: 60_000))
+        await loadRegions(near: line.points)
+    }
+
+    /// Just Ride: the regions within about 25 miles, checked again every 10 miles or half hour.
+    func prepareRide(around c: Coordinate) {
+        if let last = lastRide, Geo.distance(last.at, c) < 16_000, Date().timeIntervalSince(last.time) < 1800 { return }
+        lastRide = (c, Date())
+        let near = [Coordinate(lat: c.lat - 0.36, lon: c.lon - 0.47), Coordinate(lat: c.lat + 0.36, lon: c.lon + 0.47)]
+        Task { await loadRegions(near: near) }
+    }
+    @ObservationIgnored private var lastRide: (at: Coordinate, time: Date)?
+
+    /// Only the region list and region files are fetched; which part of a region the trip uses stays on the phone.
+    private func loadRegions(near points: [Coordinate]) async {
+        guard isOn, let base = Self.base else { return }
         if let (d, _) = try? await TransitClient.shared.get(base.appendingPathComponent("manifest.json")),
            let m = try? JSONDecoder().decode(StoryManifest.self, from: d) {
             manifest = m
             try? d.write(to: Self.regionDir.appendingPathComponent("manifest.json"), options: .atomic)
         }
         guard let m = manifest else { downloadMessage = "Stories aren't downloaded yet. They need a connection once."; return }
-        let box = line.points.reduce(into: (minLat: 90.0, minLon: 180.0, maxLat: -90.0, maxLon: -180.0)) {
+        let box = points.reduce(into: (minLat: 90.0, minLon: 180.0, maxLat: -90.0, maxLon: -180.0)) {
             $0.minLat = min($0.minLat, $1.lat); $0.maxLat = max($0.maxLat, $1.lat)
             $0.minLon = min($0.minLon, $1.lon); $0.maxLon = max($0.maxLon, $1.lon)
         }
         var failed = 0
-        for r in m.regions where r.bbox.count == 4 && r.bbox[0] <= box.maxLat && r.bbox[2] >= box.minLat && r.bbox[1] <= box.maxLon && r.bbox[3] >= box.minLon {
+        let hit = m.regions.filter { r in r.bbox.count == 4 && r.bbox[0] <= box.maxLat && r.bbox[2] >= box.minLat && r.bbox[1] <= box.maxLon && r.bbox[3] >= box.minLon }
+        if usesOwnVoice { voices.want(hit.map(\.id)) }
+        for r in hit {
             if regions[r.id]?.built == r.built { continue }
             do {
                 let (d, _) = try await TransitClient.shared.get(base.appendingPathComponent("\(r.id).json"))
@@ -194,15 +216,31 @@ final class StoryStore {
     /// Every story the director may use for a trip: downloaded regions, plus My Stories.
     func stories(mode: String) -> [Story] {
         var out = regions.values.flatMap(\.stories)
+        if !jokes {
+            out.removeAll(where: \.isAnywhere)
+            for i in out.indices { out[i].joke = nil }
+        }
         if mode != "rail" { out += myStories.map(\.story) }
-        if wiki.isOn { out += wiki.known.values }
+        // The library's copy of an article (same id) wins over the one made on the phone.
+        if wiki.isOn { let have = Set(out.map(\.id)); out += wiki.known.values.filter { !have.contains($0.id) } }
         return out
     }
 
-    func durations(pack: VoicePackManifest?) -> any StoryDurations {
-        if let pack { return PackStoryDurations(manifest: pack, fallback: rate.estimate) }
-        return rate.estimate
+    // MARK: Whose voice
+
+    /// Set by the app: The Deceased is the narrator, so his recordings are worth downloading.
+    @ObservationIgnored var narrator: VoicePackStore?
+    private var usesOwnVoice: Bool { narrator?.choice == .deceased }
+
+    func clips(_ pack: VoicePackStore) -> StoryClips {
+        switch pack.choice {
+        case .deceased: return StoryClips(byText: voices.clips)
+        case .imported: return pack.manifest?.storyClips ?? .none
+        case .iPhone: return .none
+        }
     }
+    func clipFolder(_ pack: VoicePackStore) -> URL { pack.choice == .deceased ? StoryVoiceStore.folder : pack.folderURL }
+    func durations(_ pack: VoicePackStore) -> any StoryDurations { RecordedStoryDurations(clips: clips(pack), fallback: rate.estimate) }
 
     // MARK: Memory and journal
 

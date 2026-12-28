@@ -45,6 +45,8 @@ public struct RideDirector: Sendable {
     public private(set) var heardThisTrip: [String] = []
 
     private var stories: [String: Story] = [:]
+    private var greetings: [Story] = []
+    private var greeted = false
     private var start: Double?
     private var lastEnd: Double?
     private var lastID: String?
@@ -64,6 +66,7 @@ public struct RideDirector: Sendable {
     /// New downloads. A story already here is replaced.
     public mutating func add(_ list: [Story]) {
         for s in list where s.kind == .story || s.kind == .crossing { stories[s.id] = s }
+        greetings += list.filter { $0.kind == .opening }
     }
     public var storyCount: Int { stories.count }
     public var isPlaying: Bool { playing != nil }
@@ -71,7 +74,7 @@ public struct RideDirector: Sendable {
 
     /// Continues from a route that just ended.
     public mutating func take(_ c: StoryCarry) {
-        memory = c.memory; heardThisTrip = c.heard; lastEnd = c.lastEnd; lastID = c.lastID
+        memory = c.memory; heardThisTrip = c.heard; lastEnd = c.lastEnd; lastID = c.lastID; greeted = true
     }
 
     public mutating func rate(_ id: String, _ r: StoryMemory.Rating?) { memory.ratings[id] = r }
@@ -82,7 +85,9 @@ public struct RideDirector: Sendable {
 
     public mutating func playbackFinished(at time: Double) {
         guard let p = playing else { return }
-        playing = nil; lastEnd = time
+        playing = nil
+        // The hello doesn't count: the first story follows it.
+        if p.playback.story.kind != .opening { lastEnd = time }
         markHeard(p.playback.story.id, at: time)
     }
 
@@ -127,6 +132,12 @@ public struct RideDirector: Sendable {
         if let p = paused {
             paused = nil
             if t.time - p.at < 900 { return [.play(begin(p.playback))] }
+        }
+        if !greeted, t.time - start! >= 3 {
+            greeted = true
+            if t.speed > 1.5, let o = StoryRules.greeting(.opening, greetings, at: t.coordinate, memory: memory) {
+                return [.play(begin(StoryPlayback(story: o, version: .short, fromSentence: 0, connector: nil)))]
+            }
         }
         let since: Double
         if let e = lastEnd {
@@ -190,7 +201,8 @@ public struct RideDirector: Sendable {
     }
 
     private mutating func begin(_ p: StoryPlayback) -> StoryPlayback {
-        playing = (p, 0); lastID = p.story.id; lastCategory = p.story.category; quiet = .speaking
+        playing = (p, 0); quiet = .speaking
+        if p.story.kind != .opening { lastID = p.story.id; lastCategory = p.story.category }
         return p
     }
 
@@ -202,6 +214,16 @@ public struct RideDirector: Sendable {
 
 /// Rules shared by both directors.
 enum StoryRules {
+    /// An opening or arrival line: one not heard yet (the place's own first), then the one heard longest ago.
+    static func greeting(_ kind: StoryKind, _ all: [Story], at c: Coordinate, memory: StoryMemory) -> Story? {
+        all.filter { $0.kind == kind && memory.ratings[$0.id] != .never && ($0.isAnywhere || Geo.distance($0.coordinate, c) <= $0.radius) }
+            .min { a, b in
+                let x = memory.lastHeard(a.id) ?? 0, y = memory.lastHeard(b.id) ?? 0
+                if x != y { return x < y }
+                if a.isAnywhere != b.isAnywhere { return b.isAnywhere }
+                return a.isAnywhere ? a.id < b.id : Geo.distance(a.coordinate, c) < Geo.distance(b.coordinate, c)
+            }
+    }
     static func canTell(_ s: Story, categories: Set<StoryCategory>, memory: StoryMemory, daylight: Bool, month: Int, course: Double?) -> Bool {
         guard categories.contains(s.category), memory.ratings[s.id] != .never else { return false }
         if s.visible && !daylight { return false }

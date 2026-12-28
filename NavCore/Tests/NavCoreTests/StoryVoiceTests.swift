@@ -10,8 +10,8 @@ final class StoryVoiceTests: XCTestCase {
               links: links, mode: "any")
     }
 
-    private func pack(_ keys: [String: Double]) -> VoicePackManifest {
-        VoicePackManifest(format: 1, clips: Dictionary(uniqueKeysWithValues: keys.map { ($0.key, .init(file: $0.key + ".m4a", duration: $0.value)) }))
+    private func pack(_ keys: [String: Double]) -> StoryClips {
+        VoicePackManifest(format: 1, clips: Dictionary(uniqueKeysWithValues: keys.map { ($0.key, .init(file: $0.key + ".m4a", duration: $0.value)) })).storyClips
     }
 
     func testLineIDs() {
@@ -44,7 +44,7 @@ final class StoryVoiceTests: XCTestCase {
         guard case .pack(let clips, let skipLink) = full.storyVoice(for: p) else { return XCTFail() }
         XCTAssertTrue(skipLink)
         XCTAssertEqual(clips.count, 2)
-        let d = PackStoryDurations(manifest: full)
+        let d = RecordedStoryDurations(clips: full)
         XCTAssertEqual(d.linkDuration(s, from: "s0", text: "Back to the river."), 0)
         let withLink = pack(["story.s1.long.0": 1.2, "story.s1.long.1": 1.5, "story.s1.link.s0": 0.9])
         guard case .pack(let c2, let skip2) = withLink.storyVoice(for: p) else { return XCTFail() }
@@ -55,10 +55,10 @@ final class StoryVoiceTests: XCTestCase {
     func testDurationsUseRealClipLengthsOrTheEstimate() {
         let s = story()
         let full = pack(["story.s1.long.0": 1.2, "story.s1.long.1": 1.5])
-        let d = PackStoryDurations(manifest: full)
+        let d = RecordedStoryDurations(clips: full)
         XCTAssertEqual(d.durations(s, .long), [1.2 + VoicePlan.gap, 1.5 + VoicePlan.gap])
         XCTAssertEqual(d.durations(s, .short), EstimatedStoryDurations().durations(s, .short))
-        let measured = PackStoryDurations(manifest: full, fallback: EstimatedStoryDurations(secondsPerWord: 0.5))
+        let measured = RecordedStoryDurations(clips: full, fallback: EstimatedStoryDurations(secondsPerWord: 0.5))
         XCTAssertEqual(measured.durations(s, .short), EstimatedStoryDurations(secondsPerWord: 0.5).durations(s, .short))
     }
 
@@ -94,5 +94,51 @@ final class StoryVoiceTests: XCTestCase {
         XCTAssertEqual(StoryText.sentences("Grandpa farmed here. He grew corn!\nAnd beans?  Mostly 3.5 acres"),
                        ["Grandpa farmed here.", "He grew corn!", "And beans?", "Mostly 3.5 acres"])
         XCTAssertEqual(StoryText.sentences("   "), [])
+    }
+
+    // MARK: The Deceased's own recordings
+
+    func testFingerprintMatchesTheRecordingTool() {
+        XCTAssertEqual(SHA256.hex([]), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+        XCTAssertEqual(SHA256.hex(Array("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq".utf8)), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1")
+        XCTAssertEqual(StoryClips.key(" One two “three”. "), "58f288bfc76452af")
+    }
+
+    func testAChangedLineNeverPlaysAnOldRecording() {
+        var s = story()
+        let clips = StoryClips(byText: Dictionary(uniqueKeysWithValues: s.long.map { (StoryClips.key($0), .init(file: "x.m4a", duration: 2)) }))
+        XCTAssertTrue(clips.hasStory(s, .long))
+        s.long[1] = "Four five six eight."
+        XCTAssertFalse(clips.hasStory(s, .long))
+    }
+
+    func testTheJokeComesLastAndIsLeftOutWithoutItsClip() {
+        var s = story()
+        s.joke = "I can relate."
+        XCTAssertEqual(s.lines(.long).map(\.id), ["story.s1.long.0", "story.s1.long.1", "story.s1.joke"])
+        XCTAssertEqual(s.sentences(.short), ["Short one."])
+        let facts = pack(["story.s1.long.0": 1, "story.s1.long.1": 1])
+        guard case .pack(let c, _) = facts.storyVoice(for: StoryPlayback(story: s, version: .long, fromSentence: 0, connector: nil)) else { return XCTFail() }
+        XCTAssertEqual(c.count, 2)
+        XCTAssertEqual(RecordedStoryDurations(clips: facts).durations(s, .long).last, 0)
+        s.joke = "Turn left, son."
+        XCTAssertFalse(StoryText.problems(s).isEmpty)
+    }
+
+    func testOnlyCheckedClipsAreUsed() {
+        let a = "0123456789abcdef", b = "fedcba9876543210"
+        let ix = StoryClipIndex(v: 1, voice: StoryClips.voice, region: "r", clips: [a: 2, b: 2, "../../evil": 2], ready: [a, "../../evil"])
+        XCTAssertEqual(ix.usable(folder: "r"), [a: .init(file: "r/\(a).m4a", duration: 2)])
+        XCTAssertTrue(StoryClipIndex(v: 1, voice: "someone", region: "r", clips: [a: 2], ready: [a]).usable(folder: "r").isEmpty)
+    }
+
+    func testGreetingsRotate() {
+        func line(_ id: String, _ lat: Double = 0) -> Story {
+            Story(id: id, kind: .opening, title: "", lat: lat, lon: -71, radius: 5000, category: .places, long: ["Hi."], short: ["Hi."])
+        }
+        let all = [line("any-opening-0"), line("any-opening-1"), line("here", 42), line("elsewhere", 45)], c = Coordinate(lat: 42, lon: -71)
+        var m = StoryMemory(), got: [String] = []
+        for i in 1...4 { let g = StoryRules.greeting(.opening, all, at: c, memory: m)!; got.append(g.id); m.markHeard(g.id, at: Double(i)) }
+        XCTAssertEqual(got, ["here", "any-opening-0", "any-opening-1", "here"])
     }
 }

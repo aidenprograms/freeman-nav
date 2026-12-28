@@ -96,6 +96,7 @@ final class AppModel {
     func setUp() {
         guard !isSetUp else { return }
         isSetUp = true
+        stories.narrator = voicePack
         stories.onSettings = { [weak self] in self?.storySettingsChanged() }
         stories.onStories = { [weak self] list in
             self?.ride?.add(list); self?.session?.stories?.add(list); self?.trainStories?.add(list)
@@ -140,6 +141,7 @@ final class AppModel {
         }
         #endif
         roads.load()
+        if voicePack.choice == .deceased, stories.isOn { stories.voices.refresh() }
         Task { await tolls.refreshIfDue() }
         Task { await gasPrices.refreshIfDue() }
         if roads.base == nil { await roads.downloadBase() }
@@ -358,7 +360,7 @@ final class AppModel {
             return stories.wiki.state == .offline ? StoryQuiet.noSignal.plainWords : "There's nothing within 25 miles to tell yet."
         }
         stories.told(s)
-        teller.tell(s, pack: voicePack)
+        teller.tell(s, store: stories, pack: voicePack)
         return nil
     }
 
