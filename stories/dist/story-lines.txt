@@ -30,9 +30,8 @@ story.amtrak-city-of-new-orleans.short.0	The City of New Orleans, made famous by
 story.amtrak-effingham.long.0	Effingham calls itself the Crossroads of Opportunity.
 story.amtrak-effingham.long.1	Two big interstates cross here: Interstate 57, from Chicago to Missouri, and Interstate 70, from Utah to Maryland.
 story.amtrak-effingham.long.2	It's a major railroad junction too.
-story.amtrak-effingham.long.3	Downtown, the Illinois Central main line, from Chicago to Memphis, crossed the Pennsylvania Railroad line from Indianapolis to St.
-story.amtrak-effingham.long.4	Louis.
-story.amtrak-effingham.long.5	This train is riding the old Illinois Central route north, toward Chicago.
+story.amtrak-effingham.long.3	Downtown, the Illinois Central main line, from Chicago to Memphis, crossed the Pennsylvania Railroad line from Indianapolis to St. Louis.
+story.amtrak-effingham.long.4	This train is riding the old Illinois Central route north, toward Chicago.
 story.amtrak-effingham.short.0	Effingham is a crossroads: Interstates 57 and 70 meet here, and the Illinois Central once crossed the Pennsylvania Railroad downtown.
 story.amtrak-kankakee.long.0	The Kankakee River rises in northwest Indiana, near South Bend, and flows about 133 miles to join the Illinois River.
 story.amtrak-kankakee.long.1	It once drained one of the largest wetlands in North America.
@@ -191,13 +190,11 @@ story.boston-gardner-theft.long.6	So the empty frames still hang where the paint
 story.boston-gardner-theft.short.0	In 1990, thieves posing as police took 13 works from the Gardner Museum.
 story.boston-gardner-theft.short.1	The case is unsolved, and the empty frames still hang.
 story.boston-hancock.long.0	The Hancock Tower is the tallest building in New England, 60 stories of blue glass.
-story.boston-hancock.long.1	It was designed by Henry Cobb of I.
-story.boston-hancock.long.2	M.
-story.boston-hancock.long.3	Pei's firm and finished in 1976.
-story.boston-hancock.long.4	Early on, it had a famous problem.
-story.boston-hancock.long.5	Whole windowpanes, 4 feet by 11 feet and 500 pounds each, came loose and crashed to the sidewalk.
-story.boston-hancock.long.6	Plywood filled the holes, and people called it the Plywood Palace.
-story.boston-hancock.long.7	In the end, all 10,344 panes were replaced.
+story.boston-hancock.long.1	It was designed by Henry Cobb of I. M. Pei's firm and finished in 1976.
+story.boston-hancock.long.2	Early on, it had a famous problem.
+story.boston-hancock.long.3	Whole windowpanes, 4 feet by 11 feet and 500 pounds each, came loose and crashed to the sidewalk.
+story.boston-hancock.long.4	Plywood filled the holes, and people called it the Plywood Palace.
+story.boston-hancock.long.5	In the end, all 10,344 panes were replaced.
 story.boston-hancock.short.0	The Hancock Tower is New England's tallest building.
 story.boston-hancock.short.1	In the 1970s its 500-pound windowpanes fell out, until every one was replaced.
 story.boston-harbor-islands.long.0	Boston Harbor is full of islands.
@@ -351,13 +348,11 @@ story.cambridge-common.short.0	Legend says George Washington took command of the
 story.cambridge-common.short.1	A plaque marks the spot.
 story.cambridge-fig-newtons.link.cambridge-necco	The candy factory wasn't the only sweet thing made in this neighborhood.
 story.cambridge-fig-newtons.long.0	The Fig Newton was invented by a Philadelphia baker named Charles Roser.
-story.cambridge-fig-newtons.long.1	He sold the recipe to the Kennedy Biscuit company, and in 1891 it went into mass production at the F.
-story.cambridge-fig-newtons.long.2	A.
-story.cambridge-fig-newtons.long.3	Kennedy Steam Bakery, here in Cambridgeport.
-story.cambridge-fig-newtons.long.4	The plant manager, James Hazen, needed a name for it.
-story.cambridge-fig-newtons.long.5	He chose a nearby Boston suburb: Newton, Massachusetts.
-story.cambridge-fig-newtons.long.6	So the cookie isn't named after a famous scientist.
-story.cambridge-fig-newtons.long.7	It's named after a town just up the river.
+story.cambridge-fig-newtons.long.1	He sold the recipe to the Kennedy Biscuit company, and in 1891 it went into mass production at the F. A. Kennedy Steam Bakery, here in Cambridgeport.
+story.cambridge-fig-newtons.long.2	The plant manager, James Hazen, needed a name for it.
+story.cambridge-fig-newtons.long.3	He chose a nearby Boston suburb: Newton, Massachusetts.
+story.cambridge-fig-newtons.long.4	So the cookie isn't named after a famous scientist.
+story.cambridge-fig-newtons.long.5	It's named after a town just up the river.
 story.cambridge-fig-newtons.short.0	Fig Newtons were first made in Cambridgeport in 1891.
 story.cambridge-fig-newtons.short.1	They're named after the nearby town of Newton, not a famous scientist.
 story.cambridge-fresh-pond.long.0	Fresh Pond is Cambridge's reservoir today.
@@ -620,11 +615,10 @@ story.evansville-servel.long.6	Later it went out of business, and Evansville had
 story.evansville-servel.short.0	Evansville's Servel was the only American maker of gas refrigerators from 1927 to 1956.
 story.evansville-servel.short.1	Its name came from Serving Electricity.
 story.evansville-shipyard.long.0	During World War Two, Evansville built oceangoing ships.
-story.evansville-shipyard.long.1	A huge 45-acre shipyard went up on the riverfront, east of St.
-story.evansville-shipyard.long.2	Joseph Avenue, to build LSTs, landing ships for tanks.
-story.evansville-shipyard.long.3	Evansville built 167 of them, plus 35 other craft.
-story.evansville-shipyard.long.4	That made it the largest inland producer of LSTs in the country.
-story.evansville-shipyard.long.5	A river town, far from any sea, building ships for the beaches of the war.
+story.evansville-shipyard.long.1	A huge 45-acre shipyard went up on the riverfront, east of St. Joseph Avenue, to build LSTs, landing ships for tanks.
+story.evansville-shipyard.long.2	Evansville built 167 of them, plus 35 other craft.
+story.evansville-shipyard.long.3	That made it the largest inland producer of LSTs in the country.
+story.evansville-shipyard.long.4	A river town, far from any sea, building ships for the beaches of the war.
 story.evansville-shipyard.short.0	In World War Two, Evansville's riverfront shipyard built 167 landing ships, more than any other inland shipyard in the country.
 story.evansville-thunderbolt.long.0	In 1942, an aircraft factory went up beside the airport north of Evansville.
 story.evansville-thunderbolt.long.1	It built the P-47 Thunderbolt, a fighter plane of World War Two.
@@ -958,13 +952,11 @@ story.wabash-bridge.long.2	Later it was painted all green.
 story.wabash-bridge.long.3	In 2011, a new concrete and steel bridge took over the traffic, and the old river spans were brought down with explosives.
 story.wabash-bridge.short.0	The old Wabash bridge at Mount Carmel made Ripley's Believe It or Not for being white on the Illinois side and black on the Indiana side.
 story.wabash-coronado.link.wabash-hinde	The Hinde family name went much farther than this river.
-story.wabash-coronado.long.0	Charles T.
-story.wabash-coronado.long.1	Hinde was a riverboat captain and businessman from the Hinde family of Mount Carmel.
-story.wabash-coronado.long.2	He went west, and became one of the investors who ran the Hotel del Coronado in California, the famous beach hotel near San Diego.
-story.wabash-coronado.long.3	Late in life he gave much of his wealth to the city of Coronado.
-story.wabash-coronado.long.4	Some of those gifts honored his daughter Camilla, who had died in Evansville at the age of 13.
-story.wabash-coronado.short.0	Charles T.
-story.wabash-coronado.short.1	Hinde, of Mount Carmel's Hinde family, was a riverboat captain who became an investor in California's Hotel del Coronado.
+story.wabash-coronado.long.0	Charles T. Hinde was a riverboat captain and businessman from the Hinde family of Mount Carmel.
+story.wabash-coronado.long.1	He went west, and became one of the investors who ran the Hotel del Coronado in California, the famous beach hotel near San Diego.
+story.wabash-coronado.long.2	Late in life he gave much of his wealth to the city of Coronado.
+story.wabash-coronado.long.3	Some of those gifts honored his daughter Camilla, who had died in Evansville at the age of 13.
+story.wabash-coronado.short.0	Charles T. Hinde, of Mount Carmel's Hinde family, was a riverboat captain who became an investor in California's Hotel del Coronado.
 story.wabash-county-seat.long.0	Wabash County was born out of an argument.
 story.wabash-county-seat.long.1	It used to be part of Edwards County.
 story.wabash-county-seat.long.2	When the county seat was moved from near Mount Carmel to Albion, the militias of the two towns nearly came to blows.
@@ -975,9 +967,8 @@ story.wabash-county-seat.short.0	In 1824, Wabash County was split from Edwards C
 story.wabash-earthquake.long.0	Early on April 18, 2008, at about 4:37 in the morning, the ground here shook.
 story.wabash-earthquake.long.1	An earthquake of magnitude 5.2 hit near Bellmont and Mount Carmel, one of the largest in Illinois history.
 story.wabash-earthquake.long.2	This area sits in the Wabash Valley seismic zone.
-story.wabash-earthquake.long.3	It was felt across southern Illinois and as far as St.
-story.wabash-earthquake.long.4	Louis.
-story.wabash-earthquake.long.5	Hours later came an aftershock of 4.6, and smaller ones kept coming into July.
+story.wabash-earthquake.long.3	It was felt across southern Illinois and as far as St. Louis.
+story.wabash-earthquake.long.4	Hours later came an aftershock of 4.6, and smaller ones kept coming into July.
 story.wabash-earthquake.short.0	On April 18, 2008, a 5.2 earthquake hit near Bellmont and Mount Carmel, one of the largest in Illinois history.
 story.wabash-golden-aces.long.0	The teams at Mount Carmel High School are the Golden Aces, in maroon and gold.
 story.wabash-golden-aces.long.1	The name came from a local sportswriter, who said one of the school's teams played like five golden aces.
@@ -994,8 +985,7 @@ story.wabash-hinde.long.1	He was a lot of things: a newspaper editor, a writer a
 story.wabash-hinde.long.2	He helped spread the Methodist church across Indiana and Illinois.
 story.wabash-hinde.long.3	He also cofounded the Wabash Navigation Company, which bought land and built dams on the river.
 story.wabash-hinde.long.4	The Hinde name shows up again and again in the town's history.
-story.wabash-hinde.short.0	Mount Carmel was founded in part by Thomas S.
-story.wabash-hinde.short.1	Hinde, a Methodist minister, newspaper editor, historian and opponent of slavery.
+story.wabash-hinde.short.0	Mount Carmel was founded in part by Thomas S. Hinde, a Methodist minister, newspaper editor, historian and opponent of slavery.
 story.wabash-keensburg.long.0	Keensburg is a small village in Wabash County.
 story.wabash-keensburg.long.1	It was founded in the mid-1870s, and named for the Keen family.
 story.wabash-keensburg.long.2	Its neighbor is Beall Woods State Park, 635 acres along the Wabash, with 329 acres of old-growth forest that was never cleared.

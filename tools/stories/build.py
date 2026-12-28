@@ -82,7 +82,7 @@ def parse(path):
     return out
 
 def sentences(t):
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'])", t.strip()) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])(?<!\b[A-HJ-Z]\.)(?<!\b(?:St|Mt|Dr|Mr)\.)(?<!\bof I\.)\s+(?=[A-Z0-9\"'])", t.strip()) if s.strip()]
 
 def words(t):
     return len(re.findall(r"[A-Za-z0-9']+", t))
