@@ -6,7 +6,7 @@ SAME = {"okay": "ok", "mister": "mr", "missus": "mrs", "saint": "st", "doctor": 
         "gray": "grey", "theatre": "theater", "o": "oh", "won": "one", "too": "two"}
 # A mistake on one of these changes the meaning, however alike it sounds.
 STRICT = {"not", "no", "never", "none", "nobody", "without", "north", "south", "east", "west", "first", "last", "before", "after", "more", "less",
-          "most", "least", "over", "under", "man", "woman", "men", "women", "free", "enslaved", "won", "lost"}
+          "most", "least", "over", "under", "man", "woman", "men", "women", "free", "enslaved", "won", "lost"} | {w + "nt" for w in "did do does is was were are ca wo could would should has have had".split()}
 NUMBERS = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty "
               "thirty forty fifty sixty seventy eighty ninety hundred thousand million billion".split())
 
@@ -64,7 +64,8 @@ def compare(text, heard):
         same = alike(x, y)
         limit = 0.5 if x and all(w in names for w in x) else 0.72
         changes = (STRICT | NUMBERS) & (set(x) ^ set(y))
-        if same < 1 and (same < limit or (changes and same < 0.9)):
+        flipped = any(w.endswith("nt") or w in ("not", "no", "never", "cannot") for w in changes)     # did / didn't: never close enough
+        if same < 1 and (same < limit or flipped or (changes and same < 0.9)):
             unclear += x or a[max(0, i - 1):i + 1]
         if same < 1: off += max(j - i, l - k)
     # Many near-misses in one line means it's muddy, even if each could be excused.

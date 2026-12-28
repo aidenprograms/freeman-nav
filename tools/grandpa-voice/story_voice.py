@@ -13,8 +13,12 @@ from check import compare, muddy, words
 from spoken import spoken
 
 VOICE = "deceased-1"          # change when his voice changes: everything is recorded again
-CHECK = 3                     # change when the listening check changes: lines that failed get another chance
+CHECK = 4                     # change when the listening check changes: lines that failed get another chance
 TRIES = 4
+
+
+# Clips an older check accepted and the present one wouldn't: recorded again, and not used until then.
+RECHECK = {l.split()[0] for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "recheck.txt")) if l[:1] not in "#\n"}
 
 
 def key(text):
@@ -54,7 +58,7 @@ def plan(a):
     for r, d in regions(a.stories):
         ix = index_of(os.path.join(a.have, r + ".zip"))
         if a.redo: continue
-        done |= set(ix["clips"]) | (set(ix["failed"]) if ix.get("check") == CHECK else set())
+        done |= (set(ix["clips"]) - (set() if ix.get("check") == CHECK else RECHECK)) | (set(ix["failed"]) if ix.get("check") == CHECK else set())
     # Best stories first, whole stories together.
     # Our own first, then the best of the library: a group further down the list costs a story a little, not everything.
     ranked = sorted((max(0, d.get("rank", 0) - 1) * 0.06 - s.get("quality", 0) if d.get("rank") else -9, s["id"], s) for d in (d for _, d in regions(a.stories)) for s in d["stories"])
@@ -142,7 +146,7 @@ def pack(a):
     for r, d in regions(a.stories):
         old_path = os.path.join(a.have, r + ".zip"); old = index_of(old_path)
         lines = region_lines(d)
-        clips = {k: v for k, v in old["clips"].items() if k in lines and k not in failed}
+        clips = {k: v for k, v in old["clips"].items() if k in lines and k not in failed and (k not in RECHECK or old.get("check") == CHECK)}
         added = {k: new[k] for k in lines if k in new and k in where}
         bad = sorted({k for k in lines if k in failed or (k in old["failed"] and old.get("check") == CHECK)} - set(clips) - set(added))
         # Voices never mix within a story: keep only clips of stories that are complete, and links into them.

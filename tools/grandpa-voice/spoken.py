@@ -33,6 +33,10 @@ def plural(words):
 
 def spoken(text):
     t = text
+    for a, b in (("½", "a half"), ("¼", "a quarter"), ("¾", "three quarters")): t = re.sub(r"(\d)\s?" + a, r"\1 and " + b, t).replace(a, b)
+    t = re.sub(r"#(?=\d)", "number ", t); t = re.sub(r"\bNo\. ?(?=\d)", "number ", t)
+    t = re.sub(r"(?<=\d) mi\b", " miles", t); t = re.sub(r"\baka\b", "also known as", t)
+    t = re.sub(r"(?<=[A-Za-z])/(?=[A-Za-z])", " and ", t); t = re.sub(r"[‘’'](?=\d0s\b)", "", t)
     t = re.sub(r"\bWorld War II\b", "World War Two", t).replace("World War I ", "World War One ")
     t = re.sub(r"\b([A-Z][a-z]+) II\b", r"\1 Two", t); t = re.sub(r"\b([A-Z][a-z]+) III\b", r"\1 the Third", t)
     t = re.sub(r"\bSt\.(?= [A-Z])", "Saint", t)

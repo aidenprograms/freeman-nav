@@ -4,6 +4,8 @@
 - **Built:** `tools/wikistories library` runs the app's own story code over 176 map tiles of Illinois, Indiana and Massachusetts (`story-library.yml`, daily, one request at a time). Text goes to the `story-library` branch, `tools/library/merge.py` checks and joins it with our own stories, and `story-data.yml` publishes it. The app needs no update to pick up new tiles.
 - **Order:** Mount Carmel, Princeton and Evansville; Boston, Cambridge and Wellesley; tiles with train lines; the rest, nearest Mount Carmel first.
 - **Recording:** `story-voices.yml`, daily, up to 6,000 lines a run, our own stories first and then the best of the library.
+- **First batch (2026-12-28):** 9,082 library stories in 176 tiles. First recording run: 5,881 of 6,000 lines passed; 1,467 of all 9,255 stories are in his voice, the rest use the iPhone voice until recorded.
+- **Check tightened:** a clip where "did" was heard as "didn't" had passed as a near-match. A flipped negative now always fails. All 1,772 near-matches were rechecked and 12 clips are held back until recorded again (`tools/grandpa-voice/recheck.txt`). Slashes, fractions, "No. 1", "mi" and "aka" are now spelled out before recording.
 - **Decisions:** at most 160 stories a tile, best first; bare building descriptions only where there's little else; a tile is refreshed monthly; inside the library the app doesn't ask Wikipedia at all.
 
 ## Release B: he tells the stories himself (2026-12-28)

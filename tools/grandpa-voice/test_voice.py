@@ -11,7 +11,7 @@ def test_numbers():
         "In 1880, 1905, 2008 and 2011.": "In eighteen eighty, nineteen oh five, two thousand eight and twenty eleven.",
         "6,242 planes": "six thousand two hundred forty-two planes", "On June 4, 1877,": "On June fourth, eighteen seventy-seven,",
         "the 1920s": "the nineteen twenties", "the 54th": "the fifty-fourth", "5.2 miles": "five point two miles",
-        "I-64": "I sixty-four", "World War II": "World War Two", "a 1,000-year lease": "a one thousand year lease", "St. Louis": "Saint Louis"}.items():
+        "2½ miles": "two and a half miles", "the Weston/Waltham line": "the Weston and Waltham line", "I-64": "I sixty-four", "World War II": "World War Two", "a 1,000-year lease": "a one thousand year lease", "St. Louis": "Saint Louis"}.items():
         assert spoken(a) == b, (a, spoken(a))
 
 
@@ -28,6 +28,7 @@ def test_wrong_recordings_fail():
     assert not compare("They came from the north.", "They came from the south.")[0]
     assert not compare("He never found the gold in the river.", "He never found the goat in the kitchen.")[0]
     assert not compare("The old school is still standing.", "The old school")[0]
+    assert not compare("They did reside near the pond.", "They didn't reside near the pond.")[0]
     assert not compare("The mill burned down.", "")[0]
 
 
