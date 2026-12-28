@@ -9,11 +9,12 @@ DIR of stories holds <region>.json files. --have holds the published <region>.zi
 its text and the voice's version, so changed text is always recorded again and an old recording is never played for it."""
 import argparse, concurrent.futures, glob, hashlib, io, json, os, pathlib, re, subprocess, sys, time, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check import compare, words
+from check import compare, muddy, words
 from spoken import spoken
 
 VOICE = "deceased-1"          # change when his voice changes: everything is recorded again
-TRIES = 3
+CHECK = 3                     # change when the listening check changes: lines that failed get another chance
+TRIES = 4
 
 
 def key(text):
@@ -31,10 +32,15 @@ def story_lines(s):
     return [t for v in ("long", "short") for t in s.get(v) or []]
 
 
+def extras(s):
+    """Links and the joke: left out by the app when they have no recording, so they can't hold a story back."""
+    return list((s.get("links") or {}).values()) + ([s["joke"]] if s.get("joke") else [])
+
+
 def region_lines(d):
     out = {}
     for s in d["stories"]:
-        for t in story_lines(s) + list((s.get("links") or {}).values()): out[key(t)] = t
+        for t in story_lines(s) + extras(s): out[key(t)] = t
     return out
 
 
@@ -47,11 +53,13 @@ def plan(a):
     done, order, seen = set(), [], set()
     for r, d in regions(a.stories):
         ix = index_of(os.path.join(a.have, r + ".zip"))
-        done |= set(ix["clips"]) | set(ix["failed"])
+        if a.redo: continue
+        done |= set(ix["clips"]) | (set(ix["failed"]) if ix.get("check") == CHECK else set())
     # Best stories first, whole stories together.
-    ranked = sorted(((r, s) for r, d in regions(a.stories) for s in d["stories"]), key=lambda x: (x[1].get("rank", 0), -x[1].get("quality", 0)))
-    for r, s in ranked:
-        for t in story_lines(s) + list((s.get("links") or {}).values()):
+    # Our own first, then the best of the library: a group further down the list costs a story a little, not everything.
+    ranked = sorted((max(0, d.get("rank", 0) - 1) * 0.06 - s.get("quality", 0) if d.get("rank") else -9, s["id"], s) for d in (d for _, d in regions(a.stories)) for s in d["stories"])
+    for _, _, s in ranked:
+        for t in story_lines(s) + extras(s):
             k = key(t)
             if k in done or k in seen: continue
             seen.add(k); order.append((k, t.replace("\t", " ").replace("\n", " ").strip()))
@@ -72,6 +80,7 @@ def variants(text, unclear):
     if marked == say: marked = "{" + say + "}"
     yield marked
     yield re.sub(r"[,;:]", "", marked)
+    yield "{" + re.sub(r"[,;:]", "", say) + "}"
 
 
 def render(a):
@@ -83,7 +92,7 @@ def render(a):
     out = pathlib.Path(a.out); (out / "clips").mkdir(parents=True, exist_ok=True)
     kokoro = g.load(); style = g.style(kokoro, g.CFG)
     ear = WhisperModel(a.model, device="cpu", compute_type="int8")
-    result, start = {"clips": {}, "failed": {}, "retried": 0}, time.time()
+    result, start = {"clips": {}, "failed": {}, "close": {}, "retried": 0}, time.time()
 
     def hear(z):
         x = soxr.resample(z, g.RATE, 16000).astype("float32")
@@ -92,7 +101,7 @@ def render(a):
 
     for k, text in rows:
         if a.minutes and time.time() - start > a.minutes * 60: print("time is up; the rest waits for the next run"); break
-        unclear, heard, ok = [], "", False
+        unclear, heard, best = [], "", None
         try:
             for t in range(TRIES):
                 say = list(variants(text, unclear))[t]
@@ -102,14 +111,19 @@ def render(a):
                 # Far too fast or slow for its words: something was dropped or repeated.
                 pace = seconds / max(1, len(words(text)))
                 if ok and len(words(text)) > 3 and not 0.2 <= pace <= 1.1: ok, now = False, []
-                if ok: break
-                unclear = unclear + now
+                again = muddy(text, heard)
+                # The clearest take wins; on a tie, the one with the names in standard pronunciation.
+                if ok and (best is None or len(again) <= best[0]): best = (len(again), z, heard, seconds, t)
+                if best and best[0] == 0: break
+                unclear = unclear + now + again
         except Exception as e:
             print("ERROR", k, e, file=sys.stderr)
-        if not ok:
+        if best is None:
             result["failed"][k] = {"text": text, "heard": heard}
             print(f"FAILED {k} {text!r}\n   heard {heard!r}", flush=True); continue
+        _, z, heard, seconds, t = best
         if t: result["retried"] += 1
+        if words(text) != words(heard): result["close"][k] = {"text": text, "heard": heard}      # accepted as the same sounds: read these
         buf = io.BytesIO(); sf.write(buf, z, g.RATE, format="WAV", subtype="PCM_16")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "-", "-ac", "1", "-ar", "24000", "-c:a", "aac", "-b:a", "32k", "-movflags", "+faststart",
                         str(out / "clips" / (k + ".m4a"))], input=buf.getvalue(), check=True)
@@ -128,20 +142,20 @@ def pack(a):
     for r, d in regions(a.stories):
         old_path = os.path.join(a.have, r + ".zip"); old = index_of(old_path)
         lines = region_lines(d)
-        clips = {k: v for k, v in old["clips"].items() if k in lines}
-        added = {k: new[k] for k in lines if k in new and k in where and k not in clips}
-        bad = sorted({k for k in lines if k in failed or k in old["failed"]} - set(clips) - set(added))
+        clips = {k: v for k, v in old["clips"].items() if k in lines and k not in failed}
+        added = {k: new[k] for k in lines if k in new and k in where}
+        bad = sorted({k for k in lines if k in failed or (k in old["failed"] and old.get("check") == CHECK)} - set(clips) - set(added))
         # Voices never mix within a story: keep only clips of stories that are complete, and links into them.
         keep = set()
         for s in d["stories"]:
             ks = [key(t) for t in story_lines(s)]; all_stories += 1
             if ks and all(k in clips or k in added for k in ks):
                 spoken_stories += 1; keep |= set(ks)
-                keep |= {key(t) for t in (s.get("links") or {}).values()}
+                keep |= {key(t) for t in extras(s)}
         everything = {**clips, **added}
         dst = os.path.join(a.out, r + ".zip")
         ready = {k: v for k, v in everything.items() if k in keep}
-        index = {"v": 1, "voice": VOICE, "region": r, "clips": everything, "ready": sorted(ready), "failed": bad}
+        index = {"v": 1, "voice": VOICE, "check": CHECK, "region": r, "clips": everything, "ready": sorted(ready), "failed": bad}
         same = os.path.exists(old_path) and not added and set(old["clips"]) == set(clips) and old.get("ready") == index["ready"] and old["failed"] == bad
         if same:
             data = open(old_path, "rb").read()
@@ -165,7 +179,7 @@ def pack(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q = p.add_subparsers(dest="cmd", required=True)
-    s = q.add_parser("plan"); s.add_argument("--stories", required=True); s.add_argument("--have", required=True); s.add_argument("--out", required=True); s.add_argument("--limit", type=int, default=0)
+    s = q.add_parser("plan"); s.add_argument("--stories", required=True); s.add_argument("--have", required=True); s.add_argument("--out", required=True); s.add_argument("--limit", type=int, default=0); s.add_argument("--redo", action="store_true")
     s = q.add_parser("render"); s.add_argument("todo"); s.add_argument("out"); s.add_argument("--shard", default="1/1"); s.add_argument("--minutes", type=float, default=0); s.add_argument("--model", default="small.en")
     s = q.add_parser("pack"); s.add_argument("--stories", required=True); s.add_argument("--have", required=True); s.add_argument("--new", required=True); s.add_argument("--out", required=True)
     a = p.parse_args(); {"plan": plan, "render": render, "pack": pack}[a.cmd](a)

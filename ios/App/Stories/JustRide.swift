@@ -33,7 +33,7 @@ final class JustRide {
 
     init(store: StoryStore, pack: VoicePackStore, at here: CLLocation?) {
         self.store = store; self.pack = pack; fix = here
-        director = RideDirector(stories: store.stories(mode: "ride"), memory: store.memory, durations: store.durations(pack: pack.manifest))
+        director = RideDirector(stories: store.stories(mode: "ride"), memory: store.memory, durations: store.durations(pack))
         matcher = RailMatcher(lines: store.railLines)
         applySettings()
         player.onSentence = { [weak self] i in self?.director.sentenceStarted(i, at: StoryTrip.now) }
@@ -70,6 +70,8 @@ final class JustRide {
         if now - lastWant > 15 {
             lastWant = now
             store.wiki.want(WikiCell.ahead(of: c, course: course, reach: max(12_000, max(0, l.speed) * 2400)))
+            store.prepareRide(around: c)
+            director.durations = store.durations(pack)   // new recordings may have arrived
         }
         if CallWatch.onCall && !director.isPlaying { store.note(.onCall); return }
         let t = RideTick(time: now, coordinate: c, fixAge: max(0, Date().timeIntervalSince(l.timestamp)), accuracy: l.horizontalAccuracy, speed: max(0, l.speed),
@@ -79,7 +81,7 @@ final class JustRide {
             case .play(let p):
                 nowPlaying = p.story
                 store.told(p.story)
-                player.play(p, pack: pack.manifest, packFolder: pack.folderURL)
+                player.play(p, clips: store.clips(pack), folder: store.clipFolder(pack))
             case .fadeOut: player.fadeOut(); nowPlaying = nil
             case .stopNow: player.stop(); nowPlaying = nil
             }

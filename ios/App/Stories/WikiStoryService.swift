@@ -23,6 +23,8 @@ final class WikiStoryService {
     @ObservationIgnored var onStories: (([Story]) -> Void)?
     /// Wikipedia articles our own stories already tell.
     @ObservationIgnored var covered: Set<String> = []
+    /// Squares the downloaded library already covers: nothing is asked about them.
+    @ObservationIgnored var inLibrary: ((WikiCell) -> Bool)?
     @ObservationIgnored private var queue: [WikiCell] = []
     @ObservationIgnored private var done: Set<WikiCell> = []
     @ObservationIgnored private var worker: Task<Void, Never>?
@@ -39,7 +41,7 @@ final class WikiStoryService {
     /// The squares wanted now, most urgent first. Replaces what was waiting.
     func want(_ cells: [WikiCell]) {
         guard isOn else { return }
-        queue = cells.filter { !done.contains($0) }
+        queue = cells.filter { !done.contains($0) && !(inLibrary?($0) ?? false) }
         guard worker == nil, !queue.isEmpty else { return }
         worker = Task { [weak self] in await self?.run(); self?.worker = nil }
     }
@@ -47,7 +49,7 @@ final class WikiStoryService {
     /// Loads the squares around one spot and waits for them ("Tell me one now").
     func load(around c: Coordinate) async {
         guard isOn else { return }
-        for cell in WikiCell.ahead(of: c, course: nil, reach: 0) where !done.contains(cell) { _ = await load(cell) }
+        for cell in WikiCell.ahead(of: c, course: nil, reach: 0) where !done.contains(cell) && !(inLibrary?(cell) ?? false) { _ = await load(cell) }
     }
 
     private func run() async {

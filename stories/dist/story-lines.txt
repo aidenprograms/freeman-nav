@@ -1,4 +1,5 @@
 # id	text
+story.amtrak-arcola.joke	My joints are about like that doll's.
 story.amtrak-arcola.long.0	In 1880, Johnny Gruelle was born in Arcola.
 story.amtrak-arcola.long.1	He grew up to create Raggedy Ann and Raggedy Andy, the rag dolls and storybook characters loved by generations of American children.
 story.amtrak-arcola.long.2	His father was a painter, and taught him to draw.
@@ -21,6 +22,7 @@ story.amtrak-chanute.long.2	In the 1930s, thousands of airmen trained here.
 story.amtrak-chanute.long.3	It became Chanute Air Force Base, and it closed in 1993.
 story.amtrak-chanute.short.0	Rantoul's Chanute Field, opened in 1917, was named for Octave Chanute, adviser to the Wright Brothers.
 story.amtrak-chanute.short.1	The base closed in 1993.
+story.amtrak-city-of-new-orleans.joke	Overnight's no trouble. I'm up anyway.
 story.amtrak-city-of-new-orleans.long.0	One of the trains on this line has a famous name: the City of New Orleans.
 story.amtrak-city-of-new-orleans.long.1	The Illinois Central started it in 1947, as a daytime train between Chicago and New Orleans.
 story.amtrak-city-of-new-orleans.long.2	Then Steve Goodman wrote a song about it, and the song became popular.
@@ -38,12 +40,14 @@ story.amtrak-kankakee.long.1	It once drained one of the largest wetlands in Nort
 story.amtrak-kankakee.long.2	It was also a key portage, a link for canoes between the Great Lakes and the Mississippi.
 story.amtrak-kankakee.long.3	The city of Kankakee sits on its banks, and it still gets its water and some of its power from the river.
 story.amtrak-kankakee.short.0	The Kankakee River once drained one of North America's largest wetlands, and was a portage linking the Great Lakes with the Mississippi.
+story.amtrak-mattoon-bagels.joke	I never met a bagel with ambition before.
 story.amtrak-mattoon-bagels.link.amtrak-mattoon-burger-king	Mattoon has another, more surprising claim to fame.
 story.amtrak-mattoon-bagels.long.0	In 1986, a Lender's Bagels factory came to Mattoon.
 story.amtrak-mattoon-bagels.long.1	And so this small city in the middle of Illinois gave itself a new title: the Bagel Capital of the World.
 story.amtrak-mattoon-bagels.long.2	It's a title you might expect from a big city on the coast, not from a railroad town on the prairie.
 story.amtrak-mattoon-bagels.long.3	But the factory was here, and so the name stuck to Mattoon.
 story.amtrak-mattoon-bagels.short.0	After a Lender's Bagels factory arrived in 1986, the small city of Mattoon started calling itself the Bagel Capital of the World.
+story.amtrak-mattoon-burger-king.joke	Twenty miles. That's how you hold a grudge.
 story.amtrak-mattoon-burger-king.long.0	Mattoon has a restaurant called Burger King.
 story.amtrak-mattoon-burger-king.long.1	It has nothing to do with the national chain, and its owners say theirs is the original.
 story.amtrak-mattoon-burger-king.long.2	In 1968 they sued the national chain, and the case became famous in trademark law.
@@ -51,6 +55,7 @@ story.amtrak-mattoon-burger-king.long.3	The court ruled that the national compan
 story.amtrak-mattoon-burger-king.long.4	To this day, the closest chain Burger King is 25 miles away, in Tuscola.
 story.amtrak-mattoon-burger-king.short.0	Mattoon has its own Burger King, older than the chain.
 story.amtrak-mattoon-burger-king.short.1	After a 1968 lawsuit, the chain can't open within 20 miles of it.
+story.amtrak-paxton.joke	All prospect. I knew a fella like that.
 story.amtrak-paxton.long.0	Paxton began as Prospect City.
 story.amtrak-paxton.long.1	People joked that it was all prospect and no city.
 story.amtrak-paxton.long.2	In 1859 it was renamed for Sir Joseph Paxton, the architect of the Crystal Palace.
@@ -58,17 +63,20 @@ story.amtrak-paxton.long.3	Swedish immigrants settled here, and from 1863 to 187
 story.amtrak-paxton.long.4	Then the college moved on, and Paxton kept its borrowed name.
 story.amtrak-paxton.short.0	Paxton was first called Prospect City, all prospect and no city, people said.
 story.amtrak-paxton.short.1	In 1859 it was renamed for the Crystal Palace's architect.
+story.amtrak-uiuc.joke	I never finished school. Never finished much, come to think of it.
 story.amtrak-uiuc.long.0	The University of Illinois was established in 1867, as a public land-grant university.
 story.amtrak-uiuc.long.1	It's the founding campus and flagship of what's now the University of Illinois System.
 story.amtrak-uiuc.long.2	Today it has more than 59,000 students, which makes it one of the largest public universities by enrollment in the United States.
 story.amtrak-uiuc.long.3	The campus sits between the two cities, Champaign and Urbana.
 story.amtrak-uiuc.short.0	The University of Illinois was established in 1867, and today, with more than 59,000 students, it's one of the largest public universities in the country.
+story.amtrak-union-station.joke	Marble floors. Cold on the feet, I'd imagine.
 story.amtrak-union-station.long.0	Chicago's Union Station opened in 1925, replacing an older union station on the same site, built in 1881.
 story.amtrak-union-station.long.1	Its outside walls are Bedford limestone, in the Beaux-Arts style.
 story.amtrak-union-station.long.2	Inside is the Great Hall, an atrium 110 feet high, with massive Corinthian columns, marble floors and brass lamps.
 story.amtrak-union-station.long.3	For the trains from southern Illinois, this grand hall is the end of the line.
 story.amtrak-union-station.short.0	Chicago's Union Station opened in 1925.
 story.amtrak-union-station.short.1	Its Great Hall rises 110 feet, with Corinthian columns, marble floors and brass lamps.
+story.boston-arboretum.joke	A thousand years. Now that's a lease. Mine's open-ended.
 story.boston-arboretum.long.0	The Arnold Arboretum was founded in 1872.
 story.boston-arboretum.long.1	It's the oldest public arboretum in North America.
 story.boston-arboretum.long.2	Harvard runs it, and its first director, Charles Sprague Sargent, laid it out with Frederick Law Olmsted.
@@ -79,6 +87,7 @@ story.boston-arrive.long.0	That's Boston.
 story.boston-arrive.long.1	Mind the cobblestones.
 story.boston-arrive.short.0	That's Boston.
 story.boston-arrive.short.1	Mind the cobblestones.
+story.boston-back-bay.joke	All those fancy houses, sitting on somebody else's hill.
 story.boston-back-bay.long.0	Back Bay used to be water.
 story.boston-back-bay.long.1	Starting in 1859, Boston filled in the bay to build new streets.
 story.boston-back-bay.long.2	Railroad lines ran to gravel pits in Needham, 9 miles away.
@@ -87,6 +96,7 @@ story.boston-back-bay.long.4	When Needham ran out, they hauled gravel from Canto
 story.boston-back-bay.long.5	By about 1900 it was done, and those famous brownstones sit on land made one train at a time.
 story.boston-back-bay.short.0	Back Bay was water until 1859.
 story.boston-back-bay.short.1	Trains hauled gravel from Needham, every 45 minutes, day and night, to build it.
+story.boston-big-dig.joke	Late, and over budget. But they did get it buried. I respect that.
 story.boston-big-dig.long.0	For decades, an elevated highway called the Central Artery cut downtown off from the waterfront.
 story.boston-big-dig.long.1	The Big Dig buried it.
 story.boston-big-dig.long.2	Interstate 93 went into the O'Neill Tunnel, and the Ted Williams Tunnel carried the Pike to Logan Airport.
@@ -95,6 +105,7 @@ story.boston-big-dig.long.4	It ran years late and far over budget, the most expe
 story.boston-big-dig.long.5	Where the old highway stood, there's a park now: the Rose Kennedy Greenway.
 story.boston-big-dig.short.0	The Big Dig buried the elevated Central Artery.
 story.boston-big-dig.short.1	It ran years late and far over budget, and put a park, the Rose Kennedy Greenway, where the highway was.
+story.boston-bpl.joke	I still owe on a book. I believe they've given up.
 story.boston-bpl.long.0	The Boston Public Library was founded in 1848.
 story.boston-bpl.long.1	Its first home was an old schoolhouse on Mason Street.
 story.boston-bpl.long.2	Today it's also the library for the whole state: any adult living in Massachusetts can borrow from it.
@@ -111,6 +122,7 @@ story.boston-bunker-hill.long.4	The cornerstone was laid in 1825, but money ran 
 story.boston-bunker-hill.long.5	Inside, a spiral staircase climbs 294 steps.
 story.boston-bunker-hill.short.0	The Bunker Hill Monument stands on Breed's Hill, not on Bunker Hill.
 story.boston-bunker-hill.short.1	It's 221 feet tall, with 294 steps inside.
+story.boston-castle-island.joke	I don't care for that story. Hits close to home.
 story.boston-castle-island.long.0	Castle Island in South Boston has had a fort on it since 1634.
 story.boston-castle-island.long.1	It was an island until 1928, when a strip of land joined it to the mainland.
 story.boston-castle-island.long.2	A young soldier named Edgar Allan Poe served here in the Army.
@@ -125,6 +137,7 @@ story.boston-citgo.long.3	It became one by sitting in the background of every Re
 story.boston-citgo.long.4	It weighs about 125,000 pounds, and it can be seen across the river in Cambridge.
 story.boston-citgo.short.0	The Citgo sign over Kenmore Square went up in 1940, and got today's logo in 1965.
 story.boston-citgo.short.1	Red Sox broadcasts made it a Boston landmark.
+story.boston-common.joke	It started over cows. Most things do.
 story.boston-common.long.0	Boston Common is the oldest city park in the country, 50 acres in the middle of downtown.
 story.boston-common.long.1	Before it was a park, it was pasture.
 story.boston-common.long.2	The first settler here, William Blaxton, kept an apple orchard and grazed his cows near today's Beacon Street.
@@ -140,11 +153,13 @@ story.boston-constitution.long.3	That fight earned her a nickname, Old Ironsides
 story.boston-constitution.long.4	More than once since, the public's love for that name has saved her from the scrapyard.
 story.boston-constitution.short.0	USS Constitution, launched in 1797, is the oldest commissioned warship afloat.
 story.boston-constitution.short.1	Beating HMS Guerriere in the War of 1812 made her Old Ironsides.
+story.boston-custom-house.joke	I never could pull off a hat like that.
 story.boston-custom-house.long.0	The Custom House started as a low Greek temple of granite, built between 1837 and 1847, where the government collected duties from Boston's sailing ships.
 story.boston-custom-house.long.1	Then, between 1913 and 1915, the firm Peabody and Stearns stacked a skyscraper on top of it.
 story.boston-custom-house.long.2	The tower stands 496 feet, with a clock 22 feet across near the top.
 story.boston-custom-house.long.3	From a distance, it looks like exactly what it is: a temple wearing a skyscraper as a hat.
 story.boston-custom-house.short.0	The Custom House is a Greek Revival temple from the 1840s, with a 496-foot tower added between 1913 and 1915.
+story.boston-ducklings.joke	Those ducks have traveled more than I have.
 story.boston-ducklings.long.0	In 1941, Robert McCloskey published a picture book about a pair of mallards raising their ducklings in the Boston Public Garden.
 story.boston-ducklings.long.1	Make Way for Ducklings won the Caldecott Medal.
 story.boston-ducklings.long.2	Years later, the sculptor Nancy Schön put the mother duck and her eight ducklings in bronze, in the Public Garden.
@@ -157,6 +172,7 @@ story.boston-emerald-necklace.long.1	The name, the Emerald Necklace, comes from 
 story.boston-emerald-necklace.long.2	It runs from the Common and the Public Garden through the Fens and Jamaica Pond to the Arnold Arboretum and Franklin Park.
 story.boston-emerald-necklace.long.3	In 1989, the city made the whole necklace a Boston Landmark.
 story.boston-emerald-necklace.short.0	Olmsted's Emerald Necklace is a chain of parks, about 1,100 acres, that hangs from the neck of the Boston peninsula.
+story.boston-ether-dome.joke	I sleep through everything now.
 story.boston-ether-dome.long.0	At Massachusetts General Hospital, under a dome, is an old operating theater.
 story.boston-ether-dome.long.1	On October 16, 1846, a dentist named William Morton gave a patient, Edward Gilbert Abbott, ether to breathe.
 story.boston-ether-dome.long.2	Then surgeons operated, and Abbott felt no pain.
@@ -164,6 +180,7 @@ story.boston-ether-dome.long.3	It was the first public demonstration of ether as
 story.boston-ether-dome.long.4	The room is still called the Ether Dome, and the day is still called Ether Day.
 story.boston-ether-dome.short.0	On October 16, 1846, at Massachusetts General Hospital, ether was first shown to stop pain during surgery.
 story.boston-ether-dome.short.1	The room is the Ether Dome.
+story.boston-faneuil.joke	I've had grasshoppers over. They don't stay that long.
 story.boston-faneuil.long.0	On top of Faneuil Hall, there's a weathervane shaped like a grasshopper.
 story.boston-faneuil.long.1	It has been up there a long time.
 story.boston-faneuil.long.2	In 1753 an earthquake shook Boston, and the grasshopper was damaged.
@@ -171,6 +188,7 @@ story.boston-faneuil.long.3	The next year, the original was restored and put bac
 story.boston-faneuil.long.4	Of all the things to put on a city's meeting hall, Boston chose a grasshopper, and kept it.
 story.boston-faneuil.short.0	Faneuil Hall's weathervane is a grasshopper.
 story.boston-faneuil.short.1	An earthquake damaged it in 1753, and the next year the original was restored and put back on top.
+story.boston-fenway.joke	That wall has broken more hearts than I have.
 story.boston-fenway.long.0	Fenway Park has been home to the Red Sox since 1912.
 story.boston-fenway.long.1	It's the oldest ballpark in the major leagues.
 story.boston-fenway.long.2	Squeezed into city blocks, it has odd corners with names, like the Triangle and Pesky's Pole.
@@ -189,6 +207,7 @@ story.boston-gardner-theft.long.5	Its collection is meant to stay exactly as arr
 story.boston-gardner-theft.long.6	So the empty frames still hang where the paintings were.
 story.boston-gardner-theft.short.0	In 1990, thieves posing as police took 13 works from the Gardner Museum.
 story.boston-gardner-theft.short.1	The case is unsolved, and the empty frames still hang.
+story.boston-hancock.joke	And I thought my place was drafty.
 story.boston-hancock.long.0	The Hancock Tower is the tallest building in New England, 60 stories of blue glass.
 story.boston-hancock.long.1	It was designed by Henry Cobb of I. M. Pei's firm and finished in 1976.
 story.boston-hancock.long.2	Early on, it had a famous problem.
@@ -210,6 +229,7 @@ story.boston-hatch-shell.long.2	Fiedler was the Pops' first permanent conductor,
 story.boston-hatch-shell.long.3	Every year the Pops plays here for the city's Fourth of July celebration, and all summer there are free concerts most weekends.
 story.boston-hatch-shell.short.0	The Hatch Shell hosts the Boston Pops every Fourth of July.
 story.boston-hatch-shell.short.1	Arthur Fiedler conducted the first concert there in 1929.
+story.boston-light.joke	Keeping a light on for three hundred years. I'd hate to see that bill.
 story.boston-light.long.0	Out past the harbor islands, on Little Brewster Island, stands Boston Light.
 story.boston-light.long.1	The first lighthouse on that rock was lit on September 14, 1716.
 story.boston-light.long.2	It was the first lighthouse in what is now the United States.
@@ -218,12 +238,14 @@ story.boston-light.long.4	The first keeper, George Worthylake, earned 50 pounds 
 story.boston-light.long.5	Three centuries later, a light still shines from Little Brewster.
 story.boston-light.short.0	Boston Light, on Little Brewster Island, was first lit in 1716.
 story.boston-light.short.1	It was the first lighthouse in what is now the United States.
+story.boston-longfellow.joke	All that, and nobody thought to build the napkins.
 story.boston-longfellow.long.0	The Longfellow Bridge joins Beacon Hill to Cambridge, and it carries cars, bikes, walkers, and the Red Line all at once.
 story.boston-longfellow.long.1	In the middle stand two big piers with four stone towers.
 story.boston-longfellow.long.2	Locals call it the Salt and Pepper Bridge, because the towers look like a set of shakers on a table.
 story.boston-longfellow.long.3	Look closer, though, and they're carved in granite with the prows of Viking ships, as if a fleet had sailed up the Charles and stopped.
 story.boston-longfellow.short.0	Boston calls the Longfellow Bridge the Salt and Pepper Bridge, for the four shaker-shaped towers in the middle.
 story.boston-longfellow.short.1	They're carved with Viking ship prows.
+story.boston-mapparium.joke	Out of date, and still worth a visit. I like to think that's both of us.
 story.boston-mapparium.long.0	Inside the Christian Science Publishing Society is a globe you can walk through.
 story.boston-mapparium.long.1	It's called the Mapparium.
 story.boston-mapparium.long.2	It's three stories tall, made of 608 stained glass panels, and you cross the inside on a 30-foot bridge.
@@ -276,6 +298,7 @@ story.boston-open.long.0	Boston.
 story.boston-open.long.1	Old streets, new tunnels, and a harbor that started it all.
 story.boston-open.short.0	Boston.
 story.boston-open.short.1	Old streets, new tunnels, and a harbor that started it all.
+story.boston-ponzi.joke	You know how that worked out. They named it after him.
 story.boston-ponzi.long.0	In 1919, Charles Ponzi set up a small office at 27 School Street.
 story.boston-ponzi.long.1	His pitch was postal reply coupons, bought cheap overseas and cashed in at face value here.
 story.boston-ponzi.long.2	He promised investors 50 percent profit in 45 days, at a time when banks paid about 5 percent a year.
@@ -283,6 +306,7 @@ story.boston-ponzi.long.3	Early investors were paid with money from later ones.
 story.boston-ponzi.long.4	It made Ponzi famous, and gave his name to every scheme like it since.
 story.boston-ponzi.short.0	In 1919, Charles Ponzi promised 50 percent in 45 days from an office at 27 School Street.
 story.boston-ponzi.short.1	The scheme still carries his name.
+story.boston-public-garden.joke	I've been planted a while myself.
 story.boston-public-garden.long.0	The Public Garden was the first public botanical garden in the United States.
 story.boston-public-garden.long.1	It started in 1837, when Horace Gray asked to use the land for a botanical garden.
 story.boston-public-garden.long.2	Gardens then were mostly private, or charged admission.
@@ -292,6 +316,7 @@ story.boston-public-garden.long.5	The Common is the old town pasture.
 story.boston-public-garden.long.6	The Garden was planted on purpose.
 story.boston-public-garden.short.0	The Public Garden, started in 1837, was the first public botanical garden in the United States.
 story.boston-public-garden.short.1	Before it, most gardens were private.
+story.boston-revere-house.joke	Small, dark and old. Sounds like home.
 story.boston-revere-house.long.0	In North Square stands a small wooden house built no later than 1680.
 story.boston-revere-house.long.1	Paul Revere lived there during the Revolution.
 story.boston-revere-house.long.2	Its first owner, Robert Howard, was a wealthy merchant whose money came from the slave trade.
@@ -308,6 +333,7 @@ story.boston-shaw.long.4	Beside him march twenty-three soldiers, each with his o
 story.boston-shaw.long.5	It was the first civic monument to honor the heroism of African American soldiers.
 story.boston-shaw.short.0	The bronze by Augustus Saint-Gaudens at the edge of the Common shows the 54th Regiment marching in 1863.
 story.boston-shaw.short.1	It was the first civic monument to honor African American soldiers.
+story.boston-swan-boats.joke	You sit down and somebody else pedals. That's my kind of boat.
 story.boston-swan-boats.long.0	In 1877, Robert Paget went to see the opera Lohengrin with his wife, Julia.
 story.boston-swan-boats.long.1	In it, a knight crosses a lake on a swan.
 story.boston-swan-boats.long.2	The bicycle was the new craze.
@@ -317,6 +343,7 @@ story.boston-swan-boats.long.5	The driver sits inside a big wooden swan and peda
 story.boston-swan-boats.long.6	The Swan Boats have floated in the Public Garden lagoon ever since 1877.
 story.boston-swan-boats.short.0	Robert Paget saw the opera Lohengrin in 1877 and built pedal-powered Swan Boats for the Public Garden.
 story.boston-swan-boats.short.1	They've floated there ever since.
+story.boston-tremont-subway.joke	So when that train squeals, be kind. It's elderly.
 story.boston-tremont-subway.long.0	Under Tremont Street runs the oldest subway tunnel in North America.
 story.boston-tremont-subway.long.1	It opened on September 1, 1897.
 story.boston-tremont-subway.long.2	Back then it had five stations close together, from Boylston to Haymarket.
@@ -346,6 +373,7 @@ story.cambridge-common.long.3	A plaque marks where it stood.
 story.cambridge-common.long.4	Whether it happened exactly that way or not, the story has been told on this spot for a very long time, and the Common is still a gathering place in the middle of Cambridge.
 story.cambridge-common.short.0	Legend says George Washington took command of the Continental Army under an elm on Cambridge Common.
 story.cambridge-common.short.1	A plaque marks the spot.
+story.cambridge-fig-newtons.joke	They keep a long time. So do I.
 story.cambridge-fig-newtons.link.cambridge-necco	The candy factory wasn't the only sweet thing made in this neighborhood.
 story.cambridge-fig-newtons.long.0	The Fig Newton was invented by a Philadelphia baker named Charles Roser.
 story.cambridge-fig-newtons.long.1	He sold the recipe to the Kennedy Biscuit company, and in 1891 it went into mass production at the F. A. Kennedy Steam Bakery, here in Cambridgeport.
@@ -355,12 +383,14 @@ story.cambridge-fig-newtons.long.4	So the cookie isn't named after a famous scie
 story.cambridge-fig-newtons.long.5	It's named after a town just up the river.
 story.cambridge-fig-newtons.short.0	Fig Newtons were first made in Cambridgeport in 1891.
 story.cambridge-fig-newtons.short.1	They're named after the nearby town of Newton, not a famous scientist.
+story.cambridge-fresh-pond.joke	Selling ice to the world. And I couldn't sell a used mule.
 story.cambridge-fresh-pond.long.0	Fresh Pond is Cambridge's reservoir today.
 story.cambridge-fresh-pond.long.1	But before that, it was a source of ice.
 story.cambridge-fresh-pond.long.2	Frederic Tudor, Boston's Ice King, harvested ice here and shipped it to cities across North America, and to tropical places around the world.
 story.cambridge-fresh-pond.long.3	Ice from a Cambridge pond, sailing to the tropics.
 story.cambridge-fresh-pond.long.4	Since 1856 the pond has supplied drinking water, and a road more than two miles long circles it, popular with walkers, runners and cyclists.
 story.cambridge-fresh-pond.short.0	Before it was a reservoir, Fresh Pond's ice was cut by Frederic Tudor, the Ice King, and shipped all over the world.
+story.cambridge-glass-flowers.joke	Finally, some flowers that last as long as I do.
 story.cambridge-glass-flowers.long.0	In the Harvard Museum of Natural History is a garden that never wilts.
 story.cambridge-glass-flowers.long.1	The Glass Flowers are botanical models, made of glass, by a father and son, Leopold and Rudolf Blaschka, in Germany, from 1887 to 1936.
 story.cambridge-glass-flowers.long.2	There are about 4,400 models, of more than 830 kinds of plants.
@@ -369,6 +399,7 @@ story.cambridge-glass-flowers.long.4	They are so realistic that they're hard to 
 story.cambridge-glass-flowers.long.5	They are glass, every bit of it.
 story.cambridge-glass-flowers.short.0	Harvard's Glass Flowers are about 4,400 glass models of plants, made by Leopold and Rudolf Blaschka over decades.
 story.cambridge-glass-flowers.short.1	They look completely real.
+story.cambridge-harvard-bridge.joke	Named for one school, and lands at the other. Somebody's still sore about it.
 story.cambridge-harvard-bridge.long.0	The Harvard Bridge carries Massachusetts Avenue over the Charles River, from Back Bay to MIT.
 story.cambridge-harvard-bridge.long.1	Boston and Cambridge disagreed about it for years, then built it together, between 1887 and 1891.
 story.cambridge-harvard-bridge.long.2	At 2,164 feet, it's the longest bridge over the Charles.
@@ -388,6 +419,7 @@ story.cambridge-hasty-pudding.long.1	Its theater group is the oldest in the Unit
 story.cambridge-hasty-pudding.long.2	It's known for big comic musicals in which students play all the parts, the men's and the women's.
 story.cambridge-hasty-pudding.long.3	And every year it names a Man and a Woman of the Year, famous performers who come to Harvard to be celebrated, and gently roasted.
 story.cambridge-hasty-pudding.short.0	Hasty Pudding Theatricals, from 1795, is the oldest theater group in the United States, famous for its Man and Woman of the Year.
+story.cambridge-infinite-corridor.joke	Twice a year. That's about how often I see the sun.
 story.cambridge-infinite-corridor.long.0	Through the middle of MIT runs a hallway 823 feet long, called the Infinite Corridor.
 story.cambridge-infinite-corridor.long.1	It's the spine of the original campus, and thousands of people walk it every day.
 story.cambridge-infinite-corridor.long.2	Twice a year, in mid-November and in late January, the whole corridor lines up with the sun.
@@ -395,6 +427,7 @@ story.cambridge-infinite-corridor.long.3	For a few minutes, sunlight fills the h
 story.cambridge-infinite-corridor.long.4	People at MIT call it MIThenge, like Stonehenge, but with more engineers.
 story.cambridge-infinite-corridor.short.0	Twice a year, in November and January, the sun shines down the whole length of MIT's Infinite Corridor.
 story.cambridge-infinite-corridor.short.1	People call it MIThenge.
+story.cambridge-john-harvard.joke	Folks do the same with my picture. It isn't a good likeness.
 story.cambridge-john-harvard.long.0	In Harvard Yard sits a bronze of John Harvard, by Daniel Chester French, from 1884.
 story.cambridge-john-harvard.long.1	There's a catch.
 story.cambridge-john-harvard.long.2	Nobody knows what John Harvard looked like.
@@ -405,6 +438,7 @@ story.cambridge-john-harvard.long.6	It's mostly a tourist tradition.
 story.cambridge-john-harvard.long.7	The shoe is very shiny anyway.
 story.cambridge-john-harvard.short.0	Nobody knows what John Harvard looked like.
 story.cambridge-john-harvard.short.1	So the 1884 statue in Harvard Yard is modeled on a student, Sherman Hoar.
+story.cambridge-kendall.joke	Boilers. Somebody had to keep all those geniuses warm.
 story.cambridge-kendall.long.0	Kendall Square is named after a boiler company.
 story.cambridge-kendall.long.1	The Kendall Boiler and Tank Company was one of the factories here, named for its owner, Edward Kendall.
 story.cambridge-kendall.long.2	For a long time this was an industrial area.
@@ -414,6 +448,7 @@ story.cambridge-kendall.long.5	Today people call it the most innovative square m
 story.cambridge-kendall.long.6	It still carries the name of a boiler maker.
 story.cambridge-kendall.short.0	Kendall Square is named after the Kendall Boiler and Tank Company.
 story.cambridge-kendall.short.1	Today it's called the most innovative square mile on the planet.
+story.cambridge-kiosk.joke	More history than square feet. I know the feeling.
 story.cambridge-kiosk.long.0	In the middle of Harvard Square stands a small building with a thin copper roof, the kiosk.
 story.cambridge-kiosk.long.1	It was built in 1928 as the main entrance to the Harvard Square subway station.
 story.cambridge-kiosk.long.2	When the station closed for big renovations in 1981, the kiosk was moved a little and fixed up.
@@ -421,6 +456,7 @@ story.cambridge-kiosk.long.3	From 1984 to 2019 it held Out of Town News, selling
 story.cambridge-kiosk.long.4	It's a landmark now, with more history than square feet.
 story.cambridge-kiosk.short.0	The kiosk in Harvard Square was built in 1928 as the subway entrance.
 story.cambridge-kiosk.short.1	Later it sold newspapers from all over the world.
+story.cambridge-lampoon.joke	It isn't easy. I've been at it since I passed.
 story.cambridge-lampoon.long.0	On a narrow wedge of land near Harvard Square stands one of the oddest buildings in Cambridge.
 story.cambridge-lampoon.long.1	It's the Harvard Lampoon Building, sometimes called the Lampoon Castle.
 story.cambridge-lampoon.long.2	It opened on February 19, 1909, as the home of The Harvard Lampoon, the student humor magazine.
@@ -448,6 +484,7 @@ story.cambridge-memorial-hall.long.3	That was one twelfth of Harvard's entire en
 story.cambridge-memorial-hall.long.4	Inside are a theater for ceremonies and a vast dining hall under a timbered roof, lit by stained glass windows.
 story.cambridge-memorial-hall.short.0	Memorial Hall honors Harvard men who fought for the Union.
 story.cambridge-memorial-hall.short.1	Alumni raised 370,000 dollars for it, a twelfth of Harvard's endowment then.
+story.cambridge-mit-hacks.joke	In my day we just tipped over the outhouse.
 story.cambridge-mit-hacks.long.0	MIT students have a tradition of elaborate pranks they call hacks.
 story.cambridge-mit-hacks.long.1	Many of them use the Great Dome, high over the main campus.
 story.cambridge-mit-hacks.long.2	Over the years, it has held a campus police cruiser and a half-scale Apollo Lunar Module, and it has been dressed up as R2-D2.
@@ -455,6 +492,7 @@ story.cambridge-mit-hacks.long.3	In 1982, at the Harvard and Yale football game,
 story.cambridge-mit-hacks.long.4	The hackers work at night, anonymously, and follow an unwritten code of tradition and ethics.
 story.cambridge-mit-hacks.short.0	MIT students once put a campus police cruiser on top of the Great Dome.
 story.cambridge-mit-hacks.short.1	Their pranks, called hacks, are a tradition.
+story.cambridge-mount-auburn.joke	Quiet neighbors. I'd recommend it.
 story.cambridge-mount-auburn.long.0	Mount Auburn Cemetery was dedicated on September 24, 1831.
 story.cambridge-mount-auburn.long.1	It was the first rural, or garden, cemetery in the United States.
 story.cambridge-mount-auburn.long.2	Before it, the dead were buried in crowded churchyards and town burying grounds.
@@ -463,6 +501,7 @@ story.cambridge-mount-auburn.long.4	It started on 70 acres and grew to 170.
 story.cambridge-mount-auburn.long.5	Historians call it a link between English landscape gardens and New York's Central Park.
 story.cambridge-mount-auburn.short.0	Mount Auburn, dedicated in 1831, was the first garden cemetery in the United States.
 story.cambridge-mount-auburn.short.1	People walked in it like a park.
+story.cambridge-necco.joke	I had a sweet tooth. Had all kinds of teeth.
 story.cambridge-necco.long.0	Necco made candy, most famously Necco Wafers, which date back to 1847.
 story.cambridge-necco.long.1	In 1927 the company moved into a new factory on Massachusetts Avenue in Cambridge.
 story.cambridge-necco.long.2	It was the largest factory in the world devoted entirely to candy.
@@ -475,6 +514,7 @@ story.cambridge-open.long.0	Cambridge.
 story.cambridge-open.long.1	Two famous schools, one river, and a lot of people who measure things.
 story.cambridge-open.short.0	Cambridge.
 story.cambridge-open.short.1	Two famous schools, one river, and a lot of people who measure things.
+story.cambridge-polaroid.joke	A minute or less. I had to hold still for mine. I'm still holding.
 story.cambridge-polaroid.long.0	Edwin Land co-founded the Polaroid Corporation, based here in Cambridge.
 story.cambridge-polaroid.long.1	He invented cheap filters that polarize light.
 story.cambridge-polaroid.long.2	Then he built a camera that developed its own pictures.
@@ -483,6 +523,7 @@ story.cambridge-polaroid.long.4	A picture could be taken and developed in one mi
 story.cambridge-polaroid.long.5	For decades, waiting for a Polaroid to appear was a little piece of magic in millions of homes.
 story.cambridge-polaroid.short.0	Polaroid's Edwin Land put an instant camera on sale in 1948.
 story.cambridge-polaroid.short.1	It took and developed a picture in a minute or less.
+story.cambridge-smoots.joke	I'm about one smoot myself. Lying down.
 story.cambridge-smoots.link.boston-citgo	From that sign, the river is close, and so is a bridge measured in a very odd unit.
 story.cambridge-smoots.long.0	In October 1958, an MIT freshman named Oliver Smoot lay down on the Harvard Bridge.
 story.cambridge-smoots.long.1	Then he got up, and lay down again.
@@ -543,6 +584,7 @@ story.evansville-bosse-field.long.4	In 1991, Columbia Pictures filmed the game s
 story.evansville-bosse-field.long.5	And seven members of the Baseball Hall of Fame played here in the minors, including Hank Greenberg and Warren Spahn.
 story.evansville-bosse-field.short.0	Bosse Field, from 1915, is the third-oldest pro ballpark still in regular use, behind Fenway and Wrigley.
 story.evansville-bosse-field.short.1	A League of Their Own was filmed there.
+story.evansville-canal.joke	That's what I call bad timing. And I'd know.
 story.evansville-canal.long.0	The Wabash and Erie Canal was the longest canal ever built in North America, more than 460 miles.
 story.evansville-canal.long.1	It started at the Maumee River near Toledo, Ohio, crossed Indiana, reached Terre Haute in 1848, and reached Evansville in 1853.
 story.evansville-canal.long.2	But by then, Evansville's first railroad was already open, running to Terre Haute.
@@ -558,6 +600,7 @@ story.evansville-crescent.long.1	Its other nickname is the River City.
 story.evansville-crescent.long.2	Early French explorers called the Ohio La Belle Rivière, the Beautiful River.
 story.evansville-crescent.long.3	Today the Evansville area is the hub of a three-state region, Illinois, Indiana and Kentucky, home to more than 911,000 people, all gathered around this bend of the river.
 story.evansville-crescent.short.0	Evansville sits on a big meander of the Ohio, so it's called the Crescent Valley, or just the River City.
+story.evansville-ellis-park.joke	Even the river can't make up its mind.
 story.evansville-ellis-park.long.0	Ellis Park is a horse racing track between Evansville and the Twin Bridges.
 story.evansville-ellis-park.long.1	It's on the north side of the Ohio River.
 story.evansville-ellis-park.long.2	And yet it's in Kentucky.
@@ -589,6 +632,7 @@ story.evansville-lst-325.long.5	In 2000, a group of retired military men acquire
 story.evansville-lst-325.long.6	Today it's the last navigable tank landing ship in operation.
 story.evansville-lst-325.short.0	LST-325, docked in Evansville, landed at Omaha Beach in 1944.
 story.evansville-lst-325.short.1	Retired military men sailed it back from Greece to the United States in 2001.
+story.evansville-name.joke	He named it for the other fella. Now that's manners.
 story.evansville-name.long.0	On March 27, 1812, Hugh McGary Jr. bought about 441 acres here by the river, and named the place McGary's Landing.
 story.evansville-name.long.1	Two years later, in 1814, he wanted to attract more settlers.
 story.evansville-name.long.2	So he renamed it Evansville, in honor of Colonel Robert Morgan Evans.
@@ -605,6 +649,7 @@ story.evansville-reitz-home.long.2	When he died in the 1890s, his eldest son, Fr
 story.evansville-reitz-home.long.3	In 1974 the house was donated to a preservation society, and today it's a museum of Victorian life in the Riverside Historic District.
 story.evansville-reitz-home.short.0	Lumber baron John Augustus Reitz built his Second Empire mansion in downtown Evansville in 1871.
 story.evansville-reitz-home.short.1	Today it's the Reitz Home Museum.
+story.evansville-servel.joke	Never needed one, myself. I keep cool.
 story.evansville-servel.long.0	Servel was a refrigerator company in Evansville.
 story.evansville-servel.long.1	Its name came from its old slogan, Serving Electricity.
 story.evansville-servel.long.2	But its big success was a refrigerator that ran on gas.
@@ -626,6 +671,7 @@ story.evansville-thunderbolt.long.2	Evansville made 6,242 of them, almost half o
 story.evansville-thunderbolt.long.3	At the same time, the Plymouth car factory here was converted to make bullets by the billions.
 story.evansville-thunderbolt.long.4	One Thunderbolt built in Evansville, Hoosier Spirit II, is on display in the city today.
 story.evansville-thunderbolt.short.0	An Evansville factory by the airport built 6,242 P-47 Thunderbolt fighters in World War Two, almost half of them all.
+story.evansville-wesselman.joke	Four hundred years, standing up. Show-offs.
 story.evansville-wesselman.long.0	Inside the city limits of Evansville is a forest that has never been cut.
 story.evansville-wesselman.long.1	Wesselman Woods has more than 190 acres of virgin bottomland hardwood forest.
 story.evansville-wesselman.long.2	It's the largest tract of virgin forest inside any city in the United States.
@@ -633,6 +679,7 @@ story.evansville-wesselman.long.3	Some of its trees are more than 400 years old,
 story.evansville-wesselman.long.4	And 24 of its trees are state champions, the biggest of their kind in Indiana.
 story.evansville-wesselman.short.0	Wesselman Woods is the largest virgin forest inside any city limits in the country.
 story.evansville-wesselman.short.1	Some of its trees are over 400 years old.
+story.evansville-willard.joke	I know her. Lovely woman. Won't stop talking.
 story.evansville-willard.long.0	Willard Library was built and endowed by Willard Carpenter, in the Victorian Gothic style, with steep roofs, turrets and Gothic arches.
 story.evansville-willard.long.1	It was incorporated in 1881, as a public library in a park.
 story.evansville-willard.long.2	And it has a legend.
@@ -641,6 +688,7 @@ story.evansville-willard.long.4	The story goes that she's Louise Carpenter, Will
 story.evansville-willard.long.5	People who say they've met her describe the smell of perfume, and strange noises.
 story.evansville-willard.long.6	The library even set up cameras online to watch for her.
 story.evansville-willard.short.0	Legend says Willard Library, built by Willard Carpenter, is haunted by the Grey Lady, said to be his daughter Louise.
+story.evansville-zoo.joke	Monkeys on a ship. I've worked with worse crews.
 story.evansville-zoo.long.0	Mesker Park Zoo opened in 1928, and it's one of the oldest and largest zoos in Indiana.
 story.evansville-zoo.long.1	In 1933 it opened a monkey exhibit in a one-third scale replica of the Santa Maria.
 story.evansville-zoo.long.2	The Monkey Ship was home first to rhesus monkeys, later to capuchins and lemurs, with young alligators in the pool around it.
@@ -659,6 +707,7 @@ story.gibson-courthouse.long.1	It's the iconic symbol of the town, and it's list
 story.gibson-courthouse.long.2	So is the Welborn-Ross House.
 story.gibson-courthouse.long.3	Princeton has been the county seat since the settlers of 1814 asked for a seat of justice, and the courthouse on the square is what that request became.
 story.gibson-courthouse.short.0	The Gibson County Courthouse, in the Second Empire style, is the symbol of Princeton, and is on the National Register of Historic Places.
+story.gibson-fort-branch.joke	New name, same town. I've considered it.
 story.gibson-fort-branch.long.0	Fort Branch got its start in 1852, when the railroad was built through here.
 story.gibson-fort-branch.long.1	It was first called LaGrange, after the man who owned the land.
 story.gibson-fort-branch.long.2	But Indiana already had a post office named LaGrange.
@@ -681,6 +730,7 @@ story.gibson-hazleton.long.4	Around a dozen people are believed to have died.
 story.gibson-hazleton.long.5	Most of their bodies were never found.
 story.gibson-hazleton.short.0	On March 10, 1897, a flood-weakened embankment collapsed near Hazleton under a passenger train.
 story.gibson-hazleton.short.1	Around a dozen people are believed to have died.
+story.gibson-hodges.joke	So don't you worry about running late. Some of us get there after.
 story.gibson-hodges.long.0	Gil Hodges was born in Princeton on April 4, 1924, the son of a coal miner.
 story.gibson-hodges.long.1	When he was seven, his family moved to nearby Petersburg.
 story.gibson-hodges.long.2	He became a first baseman for the Brooklyn Dodgers, an eight-time All-Star, part of six pennant winners and two World Series titles.
@@ -714,6 +764,7 @@ story.gibson-open.long.0	Princeton, Indiana.
 story.gibson-open.long.1	A courthouse square, tomato country, and a very big car plant down the road.
 story.gibson-open.short.0	Princeton, Indiana.
 story.gibson-open.short.1	A courthouse square, tomato country, and a very big car plant down the road.
+story.gibson-owensville.joke	Somebody down here knows. They aren't talking.
 story.gibson-owensville.long.0	Owensville was laid out in 1817 by Phillip Briscoe, who filed a town plat of 52 parcels.
 story.gibson-owensville.long.1	Nobody is quite sure who it's named for.
 story.gibson-owensville.long.2	It might be Robert Dale Owen, who also gave his name to the town of Dale, Indiana.
@@ -727,12 +778,14 @@ story.gibson-power-plant.long.0	Near the Wabash, at the north end of Montgomery 
 story.gibson-power-plant.long.1	The Gibson Generating Station is the largest power plant Duke Energy runs, and one of the ten largest in the United States.
 story.gibson-power-plant.long.2	In 2013, when a big plant in Ontario closed, Gibson became the largest coal power plant in North America by power generated.
 story.gibson-power-plant.short.0	The Gibson Generating Station, near the Wabash, became the largest coal power plant in North America by power generated in 2013.
+story.gibson-princeton-name.joke	So if you told your mother you got into Princeton, well. You did.
 story.gibson-princeton-name.long.0	Princeton isn't named for the university in New Jersey.
 story.gibson-princeton-name.long.1	It's named for William Prince, an Irish immigrant who came to this corner of the Indiana Territory, drawn by the rich farmland and access to the Ohio River.
 story.gibson-princeton-name.long.2	He became a Gibson County commissioner.
 story.gibson-princeton-name.long.3	By early 1814, settlers here were asking for a seat of justice, a county seat.
 story.gibson-princeton-name.long.4	They got one, and named it for Prince.
 story.gibson-princeton-name.short.0	Princeton, Indiana is named for William Prince, an Irish immigrant who became a Gibson County commissioner, not for the university.
+story.gibson-tomatoes.joke	I'd stop for a sandwich. I'd only be able to look at it.
 story.gibson-tomatoes.long.0	Princeton once had a Heinz plant.
 story.gibson-tomatoes.long.1	It was here because of the tomatoes.
 story.gibson-tomatoes.long.2	The area's tomatoes were famous, and they were good for making ketchup.
@@ -750,6 +803,7 @@ story.gibson-toyota.long.5	With more than 7,000 employees, it's the largest empl
 story.gibson-toyota.short.0	The Toyota plant between Princeton and Fort Branch, built in 1996, has more than 7,000 employees, the most of any employer around Evansville.
 story.metrowest-arrive.long.0	And that's Wellesley.
 story.metrowest-arrive.short.0	And that's Wellesley.
+story.metrowest-arsenal.joke	Scolded, then promoted. I only ever got the first part.
 story.metrowest-arsenal.long.0	In 1816, the Army set up an arsenal on 40 acres by the Charles in Watertown, to store and hand out ammunition.
 story.metrowest-arsenal.long.1	In the Civil War it grew fast, with big machine shops to build gun carriages.
 story.metrowest-arsenal.long.2	Its commander then was Thomas Rodman, inventor of the Rodman gun.
@@ -757,6 +811,7 @@ story.metrowest-arsenal.long.3	He built a headquarters so expensive that Congres
 story.metrowest-arsenal.long.4	Then Congress promoted him to general, and sent him off to command another arsenal in Illinois.
 story.metrowest-arsenal.short.0	The Watertown Arsenal opened in 1816.
 story.metrowest-arsenal.short.1	Its Civil War commander, Thomas Rodman, built such a costly headquarters that Congress scolded him, then promoted him.
+story.metrowest-babson-globe.joke	The world's largest world. Somebody was pleased with that one.
 story.metrowest-babson-globe.long.0	On the campus of Babson College in Wellesley is a globe 28 feet across.
 story.metrowest-babson-globe.long.1	It weighs 25 tons.
 story.metrowest-babson-globe.long.2	When it was built in 1955, it was the largest rotating globe in the world, a giant model of the planet that could spin.
@@ -774,6 +829,7 @@ story.metrowest-boston-manufacturing.long.1	On the Charles, in Waltham, they bui
 story.metrowest-boston-manufacturing.long.2	It became known as the Waltham System.
 story.metrowest-boston-manufacturing.long.3	The idea was copied at Lowell, Massachusetts, and elsewhere across New England.
 story.metrowest-boston-manufacturing.short.0	In Waltham, the Boston Manufacturing Company built the world's first integrated spinning and weaving mill, powered by the Charles River.
+story.metrowest-charles.joke	Eighty miles to go twenty-six. I like a fella who's in no hurry.
 story.metrowest-charles.long.0	The Charles River starts in Hopkinton, near Echo Lake, and flows 80 miles to Boston Harbor.
 story.metrowest-charles.long.1	But its source is only 26 miles from its mouth.
 story.metrowest-charles.long.2	In between, the river wanders, doubling back on itself again and again, through 23 cities and towns.
@@ -781,6 +837,7 @@ story.metrowest-charles.long.3	In all that distance it only drops about 350 feet
 story.metrowest-charles.long.4	That's why it's so slow and calm.
 story.metrowest-charles.long.5	Along the way, it's crossed by more bridges than you'd ever count on one drive.
 story.metrowest-charles.short.0	The Charles flows 80 miles to reach a mouth only 26 miles from its source, winding through 23 cities and towns.
+story.metrowest-echo-bridge.joke	I tried it. Nobody answered.
 story.metrowest-echo-bridge.long.0	In Newton Upper Falls, a stone bridge leaps over the Charles in one great arch.
 story.metrowest-echo-bridge.long.1	That's Echo Bridge.
 story.metrowest-echo-bridge.long.2	It was built in 1876 and 1877 to carry the Sudbury Aqueduct, bringing water to Boston.
@@ -796,6 +853,7 @@ story.metrowest-framingham.long.3	Framingham was finally incorporated in 1700, t
 story.metrowest-framingham.long.4	Today it's one of the biggest communities in the MetroWest region, on the road and rail between Boston and Worcester.
 story.metrowest-framingham.short.0	Framingham was named for Framlingham, in England, the hometown of landowner Thomas Danforth.
 story.metrowest-framingham.short.1	It became a town in 1700, after he died.
+story.metrowest-heartbreak-hill.joke	I'd have stopped for a rest around mile one.
 story.metrowest-heartbreak-hill.long.0	Out on Commonwealth Avenue in Newton is the hardest part of the Boston Marathon.
 story.metrowest-heartbreak-hill.long.1	After the river crossing at mile 16, runners climb a series of four hills.
 story.metrowest-heartbreak-hill.long.2	The last one, just after mile 20, near Boston College, is Heartbreak Hill.
@@ -810,6 +868,7 @@ story.metrowest-lasell.long.2	Before founding it, he had spent a year away from 
 story.metrowest-lasell.long.3	His new school was for women only at first.
 story.metrowest-lasell.long.4	Today it's a university on 54 acres in the middle of Auburndale.
 story.metrowest-lasell.short.0	Lasell University in Auburndale was founded in 1851, by the chemistry professor Edward Lasell, as a school for women: the Auburndale Female Seminary.
+story.metrowest-mass-pike.joke	They'd charge a ghost if they could find the change.
 story.metrowest-mass-pike.long.0	The Massachusetts Turnpike opened in 1957.
 story.metrowest-mass-pike.long.1	Two years later, in 1959, it became part of the Interstate system, as Interstate 90.
 story.metrowest-mass-pike.long.2	It runs 138 miles across the state, from east to west, the longest Interstate highway in Massachusetts.
@@ -825,6 +884,7 @@ story.metrowest-natick.long.3	The name Natick comes from the Massachusett langua
 story.metrowest-natick.long.4	It's often said to mean place of hills.
 story.metrowest-natick.long.5	A better translation may be place of searching, for Eliot's search for a site.
 story.metrowest-natick.short.0	Natick was founded in 1651 by the missionary John Eliot, as the first of his praying towns for Massachusett people.
+story.metrowest-norumbega.joke	But you have to admire the confidence.
 story.metrowest-norumbega.long.0	In Weston, by the Charles, stands a stone tower built in 1889 by Eben Norton Horsford.
 story.metrowest-norumbega.long.1	He was convinced that the Norse had built a fort and a city here, called Norumbega.
 story.metrowest-norumbega.long.2	He believed the word Norumbega came from Norvega, meaning Norway.
@@ -853,6 +913,7 @@ story.metrowest-railroad.long.5	The full line to Worcester opened on July 4, 183
 story.metrowest-railroad.long.6	The commuter trains that run here today still follow that same route.
 story.metrowest-railroad.short.0	The Boston and Worcester Railroad, chartered in 1831, reached Wellesley in 1834 and Worcester on July 4, 1835.
 story.metrowest-railroad.short.1	Commuter trains still follow it.
+story.metrowest-scream-tunnel.joke	Woke me up twice.
 story.metrowest-scream-tunnel.link.metrowest-wellesley-college	On one day every spring, that campus gets very loud.
 story.metrowest-scream-tunnel.long.0	Wellesley College sits just before the halfway mark of the Boston Marathon.
 story.metrowest-scream-tunnel.long.1	On Marathon Monday, students line the course, holding signs and cheering so loudly that it's known as the Scream Tunnel.
@@ -860,6 +921,7 @@ story.metrowest-scream-tunnel.long.2	They've cheered every year since the first 
 story.metrowest-scream-tunnel.long.3	In 1966, word got out that a woman was running the race, and students came out in huge numbers to cheer her on.
 story.metrowest-scream-tunnel.long.4	Patriots' Day means no classes, so the whole campus celebrates.
 story.metrowest-scream-tunnel.short.0	On Marathon Monday, Wellesley College students line the course near the halfway mark, cheering so loudly it's called the Scream Tunnel.
+story.metrowest-waltham-watch.joke	Forty million watches. And I've got all the time in the world.
 story.metrowest-waltham-watch.long.0	Before 1850, most watches in America came from England or Switzerland.
 story.metrowest-waltham-watch.long.1	Then the Waltham Watch Company started making them by machine, in factories here in Waltham.
 story.metrowest-waltham-watch.long.2	Between 1850 and 1957, the company made about 40 million watches, clocks, speedometers, compasses and other precision instruments.
@@ -891,6 +953,7 @@ story.triroads-i69.long.2	Between Interstate 64 and Bloomington, new sections we
 story.triroads-i69.long.3	They're part of a national plan to extend Interstate 69 southwest from Indianapolis, by way of Paducah, Memphis and Shreveport, all the way to Houston, Texas.
 story.triroads-i69.short.0	Interstate 69 links Evansville, Indianapolis and Fort Wayne.
 story.triroads-i69.short.1	Its extension south from Indianapolis is part of a plan to reach Houston.
+story.triroads-new-harmony.joke	A perfect town. Then people moved in.
 story.triroads-new-harmony.long.0	New Harmony, Indiana, was tried as a perfect society, twice.
 story.triroads-new-harmony.long.1	In 1814, the Harmony Society, a religious group led by George Rapp, founded a town here called Harmony.
 story.triroads-new-harmony.long.2	Then in 1825, Robert Owen, a Welsh industrialist and social reformer, bought the whole town to build a utopian community of his own.
@@ -912,12 +975,14 @@ story.triroads-patoka-refuge.long.3	Bald eagles and endangered least terns nest 
 story.triroads-patoka-refuge.long.4	When Interstate 69 was built through the refuge in 2012, near Oakland City, it crossed on a bridge a mile and a half long, to lessen the harm to the land.
 story.triroads-patoka-refuge.short.0	The Patoka River National Wildlife Refuge, set up in 1994, runs along nearly 40 miles of the river.
 story.triroads-patoka-refuge.short.1	Bald eagles winter there.
+story.triroads-sr64.joke	Same number, side by side. No wonder nobody finds me.
 story.triroads-sr64.long.0	The road between Mount Carmel and Princeton is Indiana State Road 64.
 story.triroads-sr64.long.1	It starts at the bridge over the Wabash, and runs about 107 miles across southern Indiana.
 story.triroads-sr64.long.2	It runs alongside Interstate 64, which causes a lot of confusion.
 story.triroads-sr64.long.3	The two 64s are 20 miles apart here, at the western end, and they finally meet near Georgetown.
 story.triroads-sr64.long.4	This stretch is also known for coal trucks, running between local mines and the Gibson power plant.
 story.triroads-sr64.short.0	Indiana State Road 64 runs about 107 miles across southern Indiana, alongside Interstate 64, which confuses a lot of drivers.
+story.wabash-albion.joke	Crossed a whole ocean together, and then fell out. That's family.
 story.wabash-albion.long.0	In 1817, Morris Birkbeck, an English Quaker, and George Flower came to the Illinois prairie with a plan.
 story.wabash-albion.long.1	They organized the purchase of 26,400 acres, and invited settlers from England to build a new kind of community.
 story.wabash-albion.long.2	It was called the English Prairie.
@@ -946,6 +1011,7 @@ story.wabash-bird-haven.long.2	He made it a private refuge for birds, and a plac
 story.wabash-bird-haven.long.3	Part of Bird Haven is now an Olney city park, still named for what he wanted it to be.
 story.wabash-bird-haven.short.0	In 1913 Robert Ridgway moved to Olney and created Bird Haven, an 18-acre refuge for birds.
 story.wabash-bird-haven.short.1	Part of it is now a city park.
+story.wabash-bridge.joke	That's one way to retire.
 story.wabash-bridge.long.0	Mount Carmel once made it into Ripley's Believe It or Not, because of a bridge.
 story.wabash-bridge.long.1	The old twelve-span truss bridge over the Wabash, between Mount Carmel and Princeton, was painted white on the Illinois side, and black on the Indiana side.
 story.wabash-bridge.long.2	Later it was painted all green.
@@ -957,6 +1023,7 @@ story.wabash-coronado.long.1	He went west, and became one of the investors who r
 story.wabash-coronado.long.2	Late in life he gave much of his wealth to the city of Coronado.
 story.wabash-coronado.long.3	Some of those gifts honored his daughter Camilla, who had died in Evansville at the age of 13.
 story.wabash-coronado.short.0	Charles T. Hinde, of Mount Carmel's Hinde family, was a riverboat captain who became an investor in California's Hotel del Coronado.
+story.wabash-county-seat.joke	Small county. But you won't lose your keys in it.
 story.wabash-county-seat.long.0	Wabash County was born out of an argument.
 story.wabash-county-seat.long.1	It used to be part of Edwards County.
 story.wabash-county-seat.long.2	When the county seat was moved from near Mount Carmel to Albion, the militias of the two towns nearly came to blows.
@@ -970,6 +1037,7 @@ story.wabash-earthquake.long.2	This area sits in the Wabash Valley seismic zone.
 story.wabash-earthquake.long.3	It was felt across southern Illinois and as far as St. Louis.
 story.wabash-earthquake.long.4	Hours later came an aftershock of 4.6, and smaller ones kept coming into July.
 story.wabash-earthquake.short.0	On April 18, 2008, a 5.2 earthquake hit near Bellmont and Mount Carmel, one of the largest in Illinois history.
+story.wabash-golden-aces.joke	Five aces. Where I come from, that starts a fight.
 story.wabash-golden-aces.long.0	The teams at Mount Carmel High School are the Golden Aces, in maroon and gold.
 story.wabash-golden-aces.long.1	The name came from a local sportswriter, who said one of the school's teams played like five golden aces.
 story.wabash-golden-aces.long.2	The players and students liked it, and the teams have been the Golden Aces ever since.
@@ -986,6 +1054,7 @@ story.wabash-hinde.long.2	He helped spread the Methodist church across Indiana a
 story.wabash-hinde.long.3	He also cofounded the Wabash Navigation Company, which bought land and built dams on the river.
 story.wabash-hinde.long.4	The Hinde name shows up again and again in the town's history.
 story.wabash-hinde.short.0	Mount Carmel was founded in part by Thomas S. Hinde, a Methodist minister, newspaper editor, historian and opponent of slavery.
+story.wabash-keensburg.joke	Good neighbors, trees. Quiet. Deep roots.
 story.wabash-keensburg.long.0	Keensburg is a small village in Wabash County.
 story.wabash-keensburg.long.1	It was founded in the mid-1870s, and named for the Keen family.
 story.wabash-keensburg.long.2	Its neighbor is Beall Woods State Park, 635 acres along the Wabash, with 329 acres of old-growth forest that was never cleared.
@@ -995,6 +1064,7 @@ story.wabash-keensburg.short.0	Keensburg was founded in the mid-1870s and named 
 story.wabash-keensburg.short.1	It's next to Beall Woods State Park.
 story.wabash-open.long.0	Mount Carmel, where three rivers meet and Illinois looks across the water at Indiana.
 story.wabash-open.short.0	Mount Carmel, where three rivers meet and Illinois looks across the water at Indiana.
+story.wabash-ridgway.joke	He'd have a name for my color. I don't want to hear it.
 story.wabash-ridgway.long.0	Robert Ridgway was born in Mount Carmel on July 2, 1850.
 story.wabash-ridgway.long.1	He became one of the leading bird scientists in the country.
 story.wabash-ridgway.long.2	In 1880 he was named the first full-time curator of birds at the United States National Museum, a title he kept until his death.
@@ -1002,6 +1072,7 @@ story.wabash-ridgway.long.3	To describe birds exactly, he needed exact names for
 story.wabash-ridgway.long.4	So he wrote two books of them, in 1886 and 1912.
 story.wabash-ridgway.long.5	Ornithologists all over the world still cite those color books today.
 story.wabash-ridgway.short.0	Robert Ridgway, born in Mount Carmel in 1850, became the nation's first full-time curator of birds, and wrote the books scientists still use to name colors.
+story.wabash-river-name.joke	The stones are still down there. They're just under the mud. I can relate.
 story.wabash-river-name.long.0	The name Wabash comes from the Miami language.
 story.wabash-river-name.long.1	French traders wrote it as Ouabache.
 story.wabash-river-name.long.2	It's often said to mean pure white, or water over white stones, because the bottom of the river is white limestone.

@@ -1,42 +1,34 @@
-# Publishes the fact-checked story region files (stories/dist, built by tools/stories/build.py) to the
-# `story-data` branch, which the app reads from raw.githubusercontent.com. The phone downloads only the
-# regions its trips touch and matches stories itself; the route is never sent anywhere.
+# Publishes the story region files to the `story-data` branch, which the app reads from raw.githubusercontent.com:
+# our fact-checked stories (stories/dist, built by tools/stories/build.py) and the Wikipedia library (branch
+# story-library, built by story-library.yml). The phone downloads only the regions its trips touch and matches
+# stories itself; the route is never sent anywhere.
 name: Story data
 
 on:
   push:
     branches: [main]
-    paths: ["stories/dist/**", "stories/LICENSE.md"]
+    paths: ["stories/dist/**", "stories/LICENSE.md", "tools/library/**"]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: story-data
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check the files
-        run: |
-          python3 - <<'PY'
-          import json, re, sys
-          bad = re.compile(r"\b(left|rights?|turn|turns|turned|turning|exit|exits|exited|exiting|merge|merges|merged|merging|mergers?|ahead)\b", re.I)
-          m = json.load(open("stories/dist/manifest.json"))
-          n = 0
-          for r in m["regions"]:
-              f = json.load(open(f"stories/dist/{r['id']}.json"))
-              assert "CC BY-SA" in f["license"], r["id"]
-              for s in f["stories"]:
-                  n += 1
-                  if s["mode"] != "rail":
-                      for line in s["long"] + s["short"] + list((s.get("links") or {}).values()):
-                          if bad.search(line): sys.exit(f"{s['id']}: direction word in: {line}")
-          print(f"{len(m['regions'])} regions, {n} stories ok")
-          PY
+        with: { ref: main }
+      - name: Get the library
+        run: git fetch -q --depth 1 origin story-library && git worktree add -q library FETCH_HEAD || mkdir -p library
+      - name: Check and join
+        run: python3 tools/library/merge.py out stories/dist library
       - name: Publish to story-data
         run: |
-          mkdir out && cp stories/dist/*.json stories/LICENSE.md out/
+          cp stories/LICENSE.md out/
           cd out
           git init -q -b story-data
           git config user.name "github-actions[bot]"

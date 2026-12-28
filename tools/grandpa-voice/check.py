@@ -3,7 +3,7 @@ import difflib, re
 from spoken import spoken
 
 SAME = {"okay": "ok", "mister": "mr", "missus": "mrs", "saint": "st", "doctor": "dr", "till": "until", "mornin": "morning", "colour": "color",
-        "gray": "grey", "theatre": "theater", "o": "oh", "s": "is"}
+        "gray": "grey", "theatre": "theater", "o": "oh", "won": "one", "too": "two"}
 # A mistake on one of these changes the meaning, however alike it sounds.
 STRICT = {"not", "no", "never", "none", "nobody", "without", "north", "south", "east", "west", "first", "last", "before", "after", "more", "less",
           "most", "least", "over", "under", "man", "woman", "men", "women", "free", "enslaved", "won", "lost"}
@@ -39,8 +39,22 @@ def alike(a, b):
     return max(plain, difflib.SequenceMatcher(None, p, q, False).ratio() * 0.95 if min(len(p), len(q)) > 1 else 0)
 
 
+def muddy(text, heard):
+    """Words the model heard differently, however close. Not an error by itself: his accent does this. The recorder
+    tries these again in standard pronunciation and keeps the clearest take."""
+    a, b = words(text), words(heard)
+    loose = lambda l: re.sub(r"(ing|in|s|ed)$", "", "".join(l))
+    out = []
+    for op, i, j, k, l in difflib.SequenceMatcher(None, a, b, False).get_opcodes():
+        if op != "equal" and loose(a[i:j]) != loose(b[k:l]): out += a[i:j]
+    return out
+
+
 def compare(text, heard):
     """(ok, unclear words). Every difference has to be a spelling of the same sounds."""
+    # The listening model writes "4:37" as "4.37".
+    for h, m in re.findall(r"\b(\d{1,2}):(\d\d)\b", text): heard = heard.replace(f"{h}.{m}", f"{h}:{m}")
+    heard = re.sub(r"\bRoman (?=\d)", "", heard)
     a, b = words(text), words(heard)
     names = {re.sub(r"\W", "", w).lower() for w in re.findall(r"(?<!^)(?<![.!?] )\b[A-Z][A-Za-z'’]+", text)}
     unclear, off = [], 0

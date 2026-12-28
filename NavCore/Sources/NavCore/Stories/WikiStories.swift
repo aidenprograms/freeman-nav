@@ -108,8 +108,10 @@ public enum WikiStories {
 
     // MARK: Which sentences
 
-    static let dullSentence = rx(#"\b(census|population|inhabitants|zip code|area code|time zone|elevation|above sea level|square (miles|kilomet|feet|met)|sq (mi|ft|km)|acres|hectares|km2?|metropolitan (statistical )?area|micropolitan|statistical area|median|per capita|households|enrol\w+|students|website|licensed|unincorporated area|gnis|fips|post office box|traffic|average daily|contributing (buildings?|structures?|propert(y|ies)|sites?|resources?)|listed on the national register|added to the national register|boundary increase|coordinates|hosts? (the )?annual|as of (19|20)\d\d|currently|(is|are) (served|operated|owned|administered|sponsored) by|owned and operated|current (rector|pastor|president|principal|mayor|owner|director|chair\w*)|(rector|pastor|bishop|principal|superintendent|headmaster|ceo) (is|was)|revenues?|profit|budget|donors?|accredit\w+|tuition|admission|free of charge|open to the public daily|grades? \d|headquarter\w*|see also|not to be confused|may refer to|refers to)\b|⁄|\+\d|[=\[\]{}|<>]|:$|https?:"#)
+    static let dullSentence = rx(#"\b(census|population|inhabitants|zip code|area code|time zone|elevation|above sea level|square (miles|kilomet|feet|met)|sq (mi|ft|km)|acres|hectares|km2?|metropolitan (statistical )?area|micropolitan|statistical area|median|per capita|households|enrol\w+|students|website|licensed|unincorporated area|gnis|fips|post office box|traffic|average daily|contributing (buildings?|structures?|propert(y|ies)|sites?|resources?)|listed on the national register|added to the national register|boundary increase|coordinates|hosts? (the )?annual|as of (19|20)\d\d|currently|(is|are) (served|operated|owned|administered|sponsored) by|owned and operated|is (the|its) (current )?minister|current (rector|pastor|president|principal|mayor|owner|director|chair\w*)|(rector|pastor|bishop|principal|superintendent|headmaster|ceo) (is|was)|revenues?|profit|budget|donors?|accredit\w+|tuition|admission|free of charge|open to the public daily|(members|membership|attendance|circulation) (in|of|was|were)|reported|wi-fi|bookmobile|computers|(island|side|high-level|low-level) platforms?|accessible|headhouses?|handicapped|single track|parish of|diocese of|\d[\d,]*-seat|multi-purpose|parking spaces|bus routes?|stops? (at|on)|property includes|outbuildings|grades? \d|headquarter\w*|see also|not to be confused|may refer to|refers to)\b|⁄|\+\d|[=\[\]{}|<>]|:$|https?:"#)
     static let spark = rx(#"\b(1[5-9]\d\d|named (for|after|by|in honor)|known (for|as)|nicknam\w+|oldest|largest|longest|tallest|first|last|only|earliest|original\w*|built|founded|settle[dr]s?|opened|railroad|railway|steamboat|ferry|mill|coal|oil|canal|fort|battle|war|treaty|tribe|native|indian|president|invent\w+|discover\w+|famous|legend|ghost|flood|glacier|architect|designed|burned|abandoned|moved|restored|museum|visited|slept|underground railroad)\b"#)
+    /// What makes someone say "huh": a name's origin, a first, a last, a legend, a turn of events.
+    static let telling = rx(#"\b(named (for|after|by|in honor)|name (comes|came|derives|is derived|means|refers)|nicknam\w+|known (locally )?as the|oldest|largest|longest|tallest|smallest|the (first|last|only)|only (surviving|remaining|known)|earliest|steamboat|ferry|battle|treaty|tribe|native american|president|lincoln|invent\w+|discover\w+|famous\w*|legend\w*|ghosts?|haunted|flood\w*|glacier\w*|burned|fire|abandoned|moved|relocated|underground railroad|utopian|vanished|destroyed|rebuilt|unusual|unique|secret|hidden|mystery|unknown|never|once|gold|treasure|circus|baseball|rebellion|revolutionary|civil war|world war|pioneer\w*|immigrants?|feud|dispute\w*|controvers\w*|despite|instead)\b"#)
     /// A sentence that leans on the one before it: unusable if that one was dropped.
     static let leans = rx(#"^(the other|it|its|this|that|these|those|they|their|he|his|she|her|there|then|however|also|but|and|both|another|other|such|the (former|latter|same|two|three|others?)|in addition|additionally|furthermore|as a result|by then|at that time|after that|during this|instead|later|afterwards?|subsequently|today|meanwhile|thus|therefore|nevertheless|since then|for this reason)\b"#)
 
@@ -150,9 +152,10 @@ public enum WikiStories {
             if ch == ")" || ch == "]" { if depth > 0 { depth -= 1; continue } }
             if depth == 0 { out.append(ch) }
         }
-        for (a, b) in [("\u{a0}", " "), ("\u{200b}", ""), (" c. ", " around "), (" ca. ", " around "), (" & ", " and "), ("&", " and "), ("\n", " ")] { out = out.replacingOccurrences(of: a, with: b) }
+        for (a, b) in [("\u{a0}", " "), ("\u{200b}", ""), ("\u{202f}", " "), ("\u{2009}", " "), (" & ", " and "), ("&", " and "), ("\n", " ")] { out = out.replacingOccurrences(of: a, with: b) }
         out = out.replacingOccurrences(of: #"/[^/ ]*[ˈˌəɪʊɔæɑɛʌθðŋʃʒː][^/]*/"#, with: "", options: .regularExpression)
         out = out.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        out = out.replacingOccurrences(of: #"\b(in |around )?(c\.|ca\.|circa) ?(?=\d)"#, with: "around ", options: .regularExpression)
         out = out.replacingOccurrences(of: #"\s+([,.;:])"#, with: "$1", options: .regularExpression)
         out = out.replacingOccurrences(of: #",(\s*,)+"#, with: ",", options: .regularExpression)
         out = out.replacingOccurrences(of: #",\."#, with: ".", options: .regularExpression)
@@ -169,7 +172,7 @@ public enum WikiStories {
         var out: [String] = [], n = 0, dropped = false
         for (i, s) in all.enumerated() {
             let w = words(s)
-            if has(grim, s) || !StoryText.directionWords(in: s).isEmpty || !".!?\"”".contains(s.last ?? " ") {
+            if has(grim, s) || !StoryText.directionWords(in: s).isEmpty || s.contains("|") || !".!?\"”".contains(s.last ?? " ") {
                 if i == 0 && needsDefinition { return [] }
                 break
             }
@@ -247,13 +250,20 @@ public enum WikiStories {
         for s in picked { if !short.isEmpty && n + words(s) > 42 { break }; short.append(s); n += words(s) }
         // The short version must say something too; otherwise the town's name plus its first real fact.
         if !short.contains(where: { has(spark, $0) }), let i = picked.firstIndex(where: { has(spark, $0) }), !has(leans, picked[i]) { short = [picked[0], picked[i]] }
-        let quality = min(0.75, k.2 + Double(min(sparks, 4)) * 0.05 + (total > 45 ? 0.05 : 0))
+        let quality = storyQuality(base: k.2, picked, words: total)
         var url = URLComponents(string: "https://en.wikipedia.org")!
         url.path = "/wiki/" + p.title.replacingOccurrences(of: " ", with: "_")
         let s = Story(id: "wiki-\(p.pageid)", title: p.title, area: about, lat: point.lat, lon: point.lon, radius: k.3, category: k.1, long: picked, short: short,
                       sources: [StorySource(title: p.title, url: url.url?.absoluteString ?? "", license: "Wikipedia, CC BY-SA 4.0, shortened")],
                       check: "wikipedia", review: "automatic", quality: quality, mode: "any")
         return StoryText.problems(s).isEmpty ? s : nil
+    }
+
+    /// 0.2 for a bare description of a building, up to 0.75 for one with something to tell in most sentences.
+    static func storyQuality(base: Double, _ picked: [String], words n: Int) -> Double {
+        let told = picked.filter { has(telling, $0) }.count
+        guard told > 0 else { return 0.2 }
+        return ((min(0.75, base - 0.05 + Double(min(told, 4)) * 0.08 + (n > 45 ? 0.04 : 0))) * 100).rounded() / 100
     }
 
     /// The Wikipedia titles our own stories already cover.

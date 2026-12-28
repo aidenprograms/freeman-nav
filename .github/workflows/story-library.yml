@@ -1,0 +1,57 @@
+# Builds the Wikipedia library for Illinois, Indiana and Massachusetts, a batch of map tiles at a time, with exactly
+# the code the app uses (NavCore WikiStories). One request at a time, replies cached: Wikipedia's API etiquette.
+# Text goes to the `story-library` branch; story-data.yml publishes it and story-voices.yml records it, best first.
+name: Story library
+
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to work
+        default: "180"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: story-library
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04    # comes with Swift
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/cache@v4
+        with:
+          path: replies
+          key: wikipedia-${{ github.run_id }}
+          restore-keys: wikipedia-
+      - name: Get what's already built
+        run: |
+          mkdir -p library
+          if git fetch -q --depth 1 origin story-library; then git archive FETCH_HEAD | tar -x -C library; fi
+          # Replies are for finishing an interrupted tile, not for keeping old articles.
+          mkdir -p replies && find replies -type f -mtime +3 -delete
+      - name: Build tiles
+        run: |
+          swift build -c release --package-path tools/wikistories
+          tools/wikistories/.build/release/wikistories replies library library . "${{ inputs.minutes || '180' }}"
+      - name: Check
+        run: python3 tools/library/merge.py /tmp/check stories/dist library
+      - name: Publish the library
+        run: |
+          cp stories/LICENSE.md library/
+          cd library
+          rm -rf .git && git init -q -b story-library
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Library $(date -u +%Y-%m-%d)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" story-library
+      - run: gh workflow run story-data.yml --ref main && gh workflow run story-voices.yml --ref main

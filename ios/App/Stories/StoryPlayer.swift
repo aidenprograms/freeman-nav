@@ -19,6 +19,7 @@ final class StoryPlayer: NSObject {
     private let synth = AVSpeechSynthesizer()
     private var tone: AVAudioPlayer?
     private var clips: [AVAudioPlayer] = []
+    private var pauses: [Double] = []
     private var queue: [(index: Int, text: String)] = []
     private var sentenceStart = Date()
     /// Bumped on every play and stop so a late callback from an old story does nothing.
@@ -41,16 +42,16 @@ final class StoryPlayer: NSObject {
 
     var isPlaying: Bool { current != nil }
 
-    func play(_ p: StoryPlayback, pack: VoicePackManifest?, packFolder: URL?) {
+    func play(_ p: StoryPlayback, clips recorded: StoryClips, folder: URL) {
         stop()
         generation += 1
         current = p
         let gen = generation
         activateSession()
-        let voice = pack?.storyVoice(for: p) ?? .apple
+        let voice = recorded.storyVoice(for: p)
         playTone { [weak self] in
             guard let self, gen == self.generation else { return }
-            if case .pack(let list, let skipLink) = voice, let folder = packFolder, self.playClips(list, skipLink: skipLink, p, folder: folder, gen: gen) {
+            if case .pack(let list, let skipLink) = voice, self.playClips(list, pauses: list.map { recorded.pause(before: $0, of: p.story) }, skipLink: skipLink, p, folder: folder, gen: gen) {
                 return
             }
             self.queue = p.lines.enumerated().map { ($0.offset, $0.element.text) }
@@ -167,13 +168,14 @@ final class StoryPlayer: NSObject {
     // MARK: voice pack clips
 
     /// Opens every clip first; if one won't open, returns false and the whole story goes to Apple's voice.
-    private func playClips(_ list: [VoicePackManifest.Clip], skipLink: Bool, _ p: StoryPlayback, folder: URL, gen: Int) -> Bool {
+    private func playClips(_ list: [VoicePackManifest.Clip], pauses: [Double], skipLink: Bool, _ p: StoryPlayback, folder: URL, gen: Int) -> Bool {
         var players: [AVAudioPlayer] = []
         for c in list {
             guard let pl = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(c.file)), pl.prepareToPlay() else { return false }
             players.append(pl)
         }
         clips = players
+        self.pauses = pauses
         // Line numbers as the director counts them: the link is 0 when the playback has one.
         let firstIndex = (p.connector != nil && skipLink) ? 1 : 0
         playClip(0, firstIndex: firstIndex, gen: gen)
@@ -189,7 +191,8 @@ final class StoryPlayer: NSObject {
         clipPlaying = pl
         pl.play()
         clipDone = { [weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + VoicePlan.gap) { self?.playClip(i + 1, firstIndex: firstIndex, gen: gen) }
+            let next = self?.pauses.indices.contains(i + 1) == true ? self!.pauses[i + 1] : 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + next) { self?.playClip(i + 1, firstIndex: firstIndex, gen: gen) }
         }
     }
     private var clipDone: (() -> Void)?

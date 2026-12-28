@@ -18,6 +18,7 @@ def test_numbers():
 def test_good_recordings_pass():
     assert compare("The Wabash River flooded in 1913.", "The Wabasch River flooded in nineteen thirteen.")[0]
     assert compare("It was 3.5 miles, not 4.", "It was 3.5 miles, not 4.")[0]
+    assert compare("It was 4:37 in the morning. She won.", "It was 4.37 in the morning. She 1.")[0]
     assert compare("Johnny Gruelle was born in Arcola.", "Johnny Gruel was born in Arcola.")[0]
 
 
@@ -43,9 +44,9 @@ def test_a_failed_line_keeps_the_whole_story_out():
         ix = v.index_of(out + "/r.zip")
         assert ix["ready"] == [v.key("Three.")] and ix["failed"] == [v.key("Two.")]
         # Nothing left to record, until the text changes.
-        v.plan(N(stories=st, have=out, out=d + "/todo", limit=0)); assert open(d + "/todo").read() == ""
+        v.plan(N(stories=st, have=out, out=d + "/todo", limit=0, redo=False)); assert open(d + "/todo").read() == ""
         json.dump({"region": "r", "stories": [story("a", "One.", "Two!"), story("b", "Three.")]}, open(st + "/r.json", "w"))
-        v.plan(N(stories=st, have=out, out=d + "/todo", limit=0)); assert open(d + "/todo").read() == f"{v.key('Two!')}\tTwo!\n"
+        v.plan(N(stories=st, have=out, out=d + "/todo", limit=0, redo=False)); assert open(d + "/todo").read() == f"{v.key('Two!')}\tTwo!\n"
 
 
 def render_one_line():

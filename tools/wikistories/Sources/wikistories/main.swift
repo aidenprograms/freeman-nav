@@ -1,6 +1,7 @@
 // Usage: wikistories CACHE_DIR OUT.json cells 383_-877_10 ...        (cell keys: lat_lon_size in 1/100 degree)
 //        wikistories CACHE_DIR OUT.json drive DRIVE_FIXTURE.json     every square a test drive crosses
 //        wikistories CACHE_DIR OUT.json box minLat minLon maxLat maxLon
+//        wikistories CACHE_DIR OUT_DIR library REPO MINUTES          the library: region files for Illinois, Indiana and Massachusetts
 // Raw replies are cached in CACHE_DIR. One request at a time, with a pause (Wikipedia's API etiquette).
 import Foundation
 import NavCore
@@ -41,6 +42,11 @@ try FileManager.default.createDirectory(at: cache, withIntermediateDirectories: 
         return d
     }
     throw URLError(.cannotLoadFromNetwork)
+}
+
+if args[3] == "library" {
+    try await buildLibrary(repo: URL(fileURLWithPath: args[4]), out: URL(fileURLWithPath: args[2]), minutes: Double(args[5])!)
+    exit(0)
 }
 
 struct Drive: Decodable { struct Step: Decodable { var coords: [[Double]] }; var steps: [Step] }

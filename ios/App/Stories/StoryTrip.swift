@@ -41,7 +41,7 @@ final class StoryTrip {
         config.mode = train ? "rail" : "road"
         if train { config.gap = 120 }
         director = StoryDirector(stories: store.stories(mode: config.mode), memory: store.memory, config: config,
-                                 durations: store.durations(pack: pack.manifest))
+                                 durations: store.durations(pack))
         player = StoryPlayer()
         if let carry { director.take(carry) }
         player.onSentence = { [weak self] i in self?.director.sentenceStarted(i, at: Self.now) }
@@ -89,6 +89,7 @@ final class StoryTrip {
     private func fetchAhead() {
         guard let line, Self.now - lastWant > 30 else { return }
         lastWant = Self.now
+        director.durations = store.durations(pack)   // new recordings may have arrived
         store.wiki.want(WikiCell.along(line, from: lastAlong, to: lastAlong + 60_000))
     }
 
@@ -179,7 +180,7 @@ final class StoryTrip {
                 store.told(p.story)
                 nowPlaying = p.story.kind == .story || p.story.kind == .crossing ? p.story : nil
                 if p.story.kind == .story { heardVersions[p.story.id] = p.version }
-                player.play(p, pack: pack.manifest, packFolder: pack.folderURL)
+                player.play(p, clips: store.clips(pack), folder: store.clipFolder(pack))
             case .fadeOut:
                 player.fadeOut()
                 nowPlaying = nil
@@ -197,10 +198,10 @@ final class ParkedStoryTeller {
     private let player = StoryPlayer()
     private(set) var playingID: String?
 
-    func tell(_ s: Story, pack: VoicePackStore) {
+    func tell(_ s: Story, store: StoryStore, pack: VoicePackStore) {
         player.onFinished = { [weak self] in self?.playingID = nil }
         playingID = s.id
-        player.play(StoryPlayback(story: s, version: .long, fromSentence: 0, connector: nil), pack: pack.manifest, packFolder: pack.folderURL)
+        player.play(StoryPlayback(story: s, version: .long, fromSentence: 0, connector: nil), clips: store.clips(pack), folder: store.clipFolder(pack))
     }
 
     func stop() { player.stop(); playingID = nil }
