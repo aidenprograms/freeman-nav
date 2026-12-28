@@ -51,13 +51,13 @@ public struct RecordedStoryDurations: StoryDurations {
 
     public func durations(_ story: Story, _ version: StoryVersion) -> [Double] {
         guard clips.hasStory(story, version) else { return fallback.durations(story, version) }
-        return story.lines(version).map { l in clips.clip(l).map { $0.duration + VoicePlan.gap } ?? 0 }
+        return story.lines(version).map { l in clips.clip(l).map { $0.duration + clips.pause(before: $0, of: story) } ?? 0 }
     }
 
     public func duration(of text: String) -> Double { fallback.duration(of: text) }
 
     public func linkDuration(_ story: Story, from: String, text: String) -> Double {
-        if let c = clips.clip(StoryLine(id: story.linkLineID(from: from), text: text)) { return c.duration + VoicePlan.gap }
+        if let c = clips.clip(StoryLine(id: story.linkLineID(from: from), text: text)) { return c.duration + StoryClips.pause }
         // The story is recorded but the link isn't: the link is skipped.
         if clips.hasStory(story, .long) || clips.hasStory(story, .short) { return 0 }
         return fallback.duration(of: text)

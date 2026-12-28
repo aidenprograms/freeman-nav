@@ -5,6 +5,13 @@ import Foundation
 public struct StoryClips: Sendable, Equatable {
     /// tools/grandpa-voice/story_voice.py uses the same name for his voice.
     public static let voice = "deceased-1"
+    /// A breath between sentences, and a longer one before the joke. He's in no hurry.
+    public static let pause = 0.42, beforeJoke = 0.85
+    /// Quiet before this clip of a story.
+    public func pause(before c: VoicePackManifest.Clip, of s: Story) -> Double {
+        guard let j = s.joke, clip(StoryLine(id: s.jokeLineID, text: j)) == c else { return Self.pause }
+        return Self.beforeJoke
+    }
     public var byText: [String: VoicePackManifest.Clip]
     public var byID: [String: VoicePackManifest.Clip]
 

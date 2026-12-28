@@ -56,7 +56,7 @@ final class StoryVoiceTests: XCTestCase {
         let s = story()
         let full = pack(["story.s1.long.0": 1.2, "story.s1.long.1": 1.5])
         let d = RecordedStoryDurations(clips: full)
-        XCTAssertEqual(d.durations(s, .long), [1.2 + VoicePlan.gap, 1.5 + VoicePlan.gap])
+        XCTAssertEqual(d.durations(s, .long), [1.2 + StoryClips.pause, 1.5 + StoryClips.pause])
         XCTAssertEqual(d.durations(s, .short), EstimatedStoryDurations().durations(s, .short))
         let measured = RecordedStoryDurations(clips: full, fallback: EstimatedStoryDurations(secondsPerWord: 0.5))
         XCTAssertEqual(measured.durations(s, .short), EstimatedStoryDurations(secondsPerWord: 0.5).durations(s, .short))
@@ -121,6 +121,8 @@ final class StoryVoiceTests: XCTestCase {
         guard case .pack(let c, _) = facts.storyVoice(for: StoryPlayback(story: s, version: .long, fromSentence: 0, connector: nil)) else { return XCTFail() }
         XCTAssertEqual(c.count, 2)
         XCTAssertEqual(RecordedStoryDurations(clips: facts).durations(s, .long).last, 0)
+        let all = pack(["story.s1.long.0": 1, "story.s1.long.1": 1, "story.s1.joke": 1])
+        XCTAssertEqual(RecordedStoryDurations(clips: all).durations(s, .long), [1 + StoryClips.pause, 1 + StoryClips.pause, 1 + StoryClips.beforeJoke])
         s.joke = "Turn left, son."
         XCTAssertFalse(StoryText.problems(s).isEmpty)
     }
