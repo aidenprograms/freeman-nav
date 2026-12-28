@@ -1,6 +1,6 @@
 # Story text license
 
-The story text in `stories/src` and `stories/dist` is licensed under the
+The story text in `stories/src` and `stories/dist`, © CorpseGPS contributors, is licensed under the
 [Creative Commons Attribution-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-sa/4.0/)
 (CC BY-SA 4.0). Much of it is adapted from Wikipedia articles, which are themselves CC BY-SA 4.0;
 each story lists its sources, and the app shows them on the story card and in the Trip Journal.

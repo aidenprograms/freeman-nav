@@ -9,7 +9,7 @@ import hashlib, json, math, os, pathlib, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "NavCore" / "Tests" / "NavCoreTests" / "Fixtures" / "drives"
 CACHE = pathlib.Path(__file__).resolve().parent / ".cache"
-UA = "FreemanNav-stories/1.0 (+https://github.com/aidenprograms/freeman-nav)"
+UA = "CorpseGPS-stories/1.0 (+https://github.com/aidenprograms/freeman-nav)"
 
 # name: [(lat, lon), ...] waypoints. Each is driven both ways by the tests.
 DRIVES = {
@@ -20,6 +20,7 @@ DRIVES = {
     "mtcarmel-evansville": [(38.4106, -87.7614), (38.3553, -87.5676), (37.9747, -87.5558)],
     "mtcarmel-evansville-il1": [(38.4106, -87.7614), (38.2500, -87.9960), (37.9747, -87.5558)],
     "boston-worcester-pike": [(42.3500, -71.0770), (42.2626, -71.8023)],
+    "rural-illinois": [(40.4164, -91.1363), (40.4592, -90.6718)],   # Carthage to Macomb: outside every story region
     "evansville-city": [(37.9747, -87.5711), (37.9928, -87.5622), (37.9910, -87.5050), (37.9737, -87.5679)],
 }
 

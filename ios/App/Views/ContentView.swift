@@ -75,7 +75,7 @@ struct ContentView: View {
                     .ignoresSafeArea()
             }
         }
-        .alert("Freeman Nav", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
+        .alert("CorpseGPS", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(model.errorMessage ?? "") }
         .onChange(of: model.phase) { _, phase in

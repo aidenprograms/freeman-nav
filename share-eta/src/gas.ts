@@ -1,5 +1,5 @@
 /**
- * Gas station prices for Freeman Nav (1.0.13), from Google Places API (New). The key is the Worker secret
+ * Gas station prices for CorpseGPS (1.0.13), from Google Places API (New). The key is the Worker secret
  * GOOGLE_PLACES_KEY and never leaves this Worker.
  *
  *   POST /gas/v1/search   { mode: "route", polyline, origin: {lat, lon} }   stations along the route

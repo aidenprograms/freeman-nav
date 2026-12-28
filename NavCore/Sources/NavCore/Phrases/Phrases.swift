@@ -237,7 +237,7 @@ public protocol ClipDurationEstimating: Sendable {
 }
 
 public struct DefaultDurationEstimator: ClipDurationEstimating {
-    /// Seconds per word; Freeman-style narration is slow, but clips are sped up 12%.
+    /// Seconds per word; The narrator speaks slowly, but clips are sped up 12%.
     public var secondsPerWord: Double
     public init(secondsPerWord: Double = 0.42) { self.secondsPerWord = secondsPerWord }
     public func duration(of u: Utterance) -> Double {

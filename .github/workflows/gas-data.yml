@@ -25,7 +25,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      UA: "freeman-nav gas prices (https://github.com/${{ github.repository }})"
+      UA: "CorpseGPS gas prices (https://github.com/${{ github.repository }})"
     steps:
       - uses: actions/checkout@v4
 

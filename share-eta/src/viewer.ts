@@ -7,7 +7,7 @@ export function viewerHtml(tripId: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Live ETA</title>
+<title>Live ETA · CorpseGPS</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
   :root { color-scheme: light dark; --fg:#111; --muted:#6b6b70; --card:rgba(255,255,255,.86); --accent:#0a84ff; --ok:#30a14e; }
@@ -20,6 +20,7 @@ export function viewerHtml(tripId: string): string {
   .eta { font-size:40px; font-weight:700; letter-spacing:-.5px; line-height:1.05; }
   .sub { color:var(--muted); font-size:15px; margin-top:4px; }
   .dest { font-size:17px; font-weight:600; margin-bottom:6px; }
+  .brand { color:var(--muted); font-size:12px; margin-top:10px; }
   .arrived { color:var(--ok); }
   .ended { font-size:24px; line-height:1.2; overflow-wrap:anywhere; }
   .car { width:22px; height:22px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 0 0 2px rgba(10,132,255,.35); }
@@ -32,6 +33,7 @@ export function viewerHtml(tripId: string): string {
   <div class="dest" id="dest">Loading…</div>
   <div class="eta" id="eta"></div>
   <div class="sub" id="sub"></div>
+  <div class="brand">Shared from CorpseGPS</div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>

@@ -13,7 +13,7 @@ actor TransitClient {
     static let projectURL = "https://github.com/aidenprograms/freeman-nav"
     static var userAgent: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
-        return "FreemanNav/\(v) (+\(projectURL))"
+        return "CorpseGPS/\(v) (+\(projectURL))"
     }
 
     enum Failure: LocalizedError, Equatable {

@@ -75,7 +75,7 @@ struct TollListSheet: View {
                 Section {
                     if cost.trip.tolls.items.isEmpty {
                         Text(cost.trip.tolls.status == .unknown
-                             ? "Apple Maps says this route has tolls, but Freeman Nav has no price for them."
+                             ? "Apple Maps says this route has tolls, but CorpseGPS has no price for them."
                              : "No tolls on this route.")
                             .foregroundStyle(.secondary)
                     }

@@ -15,7 +15,7 @@ import hashlib, io, json, os, re, sys, time, urllib.request
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 DIST = os.path.join(ROOT, "tolls", "dist", "tolls.json")
 STATE = os.path.join(ROOT, "tolls", "watch.json")
-UA = "FreemanNav-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
+UA = "CorpseGPS-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
 PRICE = re.compile(r"\$?\b\d{1,3}\.\d{2}\b")
 
 

@@ -8,7 +8,7 @@ Used to write and check tolls/src/massdot.json by hand; the app never calls it. 
 import html, http.cookiejar, json, re, sys, time, urllib.parse, urllib.request
 
 URL = "https://www.ezdrivema.com/TollCalculator"
-UA = "FreemanNav-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
+UA = "CorpseGPS-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
 PAY = {"ezpass_ma": "4", "ezpass_other": "3", "plate": "2"}
 _jar = http.cookiejar.CookieJar()
 _op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_jar))

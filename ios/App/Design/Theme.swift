@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Freeman Nav's design system. Glass is only for controls that float over the map; content inside
+/// CorpseGPS's design system. Glass is only for controls that float over the map; content inside
 /// a glass surface is never glass again. Corners are continuous and concentric: an inner shape's
 /// radius is the outer radius minus the padding between them.
 enum Theme {

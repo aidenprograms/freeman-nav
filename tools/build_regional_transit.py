@@ -20,7 +20,7 @@ import argparse, csv, datetime as dt, hashlib, io, json, os, re, shutil, sys, te
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "config", "regional_transit.json")
-UA = "FreemanNav-schedules (+https://github.com/aidenprograms/freeman-nav)"
+UA = "CorpseGPS-schedules (+https://github.com/aidenprograms/freeman-nav)"
 # Rough state boxes (lat, lon), to catch a feed pointing at the wrong place.
 STATE_BOX = {"MA": (41.0, -73.6, 43.0, -69.8), "IL": (36.9, -91.6, 42.6, -87.0), "IN": (37.7, -88.2, 41.8, -84.7)}
 REQUIRED = ["agency.txt", "stops.txt", "routes.txt", "trips.txt", "stop_times.txt"]

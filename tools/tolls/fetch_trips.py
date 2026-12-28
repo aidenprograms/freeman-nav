@@ -11,7 +11,7 @@ import hashlib, json, math, pathlib, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "NavCore" / "Tests" / "NavCoreTests" / "Fixtures" / "tolls"
 CACHE = pathlib.Path(__file__).resolve().parent / ".cache"
-UA = "FreemanNav-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
+UA = "CorpseGPS-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
 
 HARVARD, WELLESLEY, COPLEY = (42.3736, -71.1190), (42.2964, -71.2929), (42.3496, -71.0779)
 SPRINGFIELD, WORCESTER = (42.1015, -72.5898), (42.2626, -71.8023)

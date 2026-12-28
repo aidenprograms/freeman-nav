@@ -49,6 +49,14 @@ public struct StoryConfig: Sendable {
     public var complexQuiet = 150.0
     /// Quiet after a reroute installs a new route.
     public var rerouteQuiet = 15.0
+    /// After this long without a story, the extra-careful quiet before exits and merges shrinks to
+    /// `relaxedComplexQuiet`. A story must still end 30 s before the next direction either way.
+    public var longSilence = 150.0
+    public var relaxedComplexQuiet = 0.0
+    /// On roads driven often: the gap between stories once the trip's share of new ones is used up.
+    public var frequentRoadGap = 300.0
+    /// Quiet between stories, when it isn't the level's own (trains use Just Ride's two minutes).
+    public var gap: Double?
     /// "rail" for train mode: no direction rules apply.
     public var mode = "road"
     public init() {}
@@ -64,7 +72,10 @@ public struct PlacedStory: Sendable, Equatable {
 }
 
 public enum StoryPlacement {
-    /// Stories whose point lies within its radius of the route, sorted by distance along.
+    /// The farthest a story may be told from its place, when nothing closer has come up for a while.
+    static func farReach(_ s: Story) -> Double { s.kind == .story && s.headings == nil && !s.visible ? max(s.radius, min(15_000, s.radius * 4)) : s.radius }
+
+    /// Stories whose point lies within reach of the route, sorted by distance along.
     public static func place(_ stories: [Story], on line: Polyline) -> [PlacedStory] {
         guard line.points.count >= 2 else { return [] }
         var out: [PlacedStory] = []
@@ -72,9 +83,10 @@ public enum StoryPlacement {
         var minLat = 90.0, maxLat = -90.0, minLon = 180.0, maxLon = -180.0
         for p in line.points { minLat = min(minLat, p.lat); maxLat = max(maxLat, p.lat); minLon = min(minLon, p.lon); maxLon = max(maxLon, p.lon) }
         for s in stories where s.kind == .story || s.kind == .crossing {
-            let padLat = s.radius / 111_000, padLon = s.radius / (111_000 * max(0.2, cos(s.lat * .pi / 180)))
+            let reach = farReach(s)
+            let padLat = reach / 111_000, padLon = reach / (111_000 * max(0.2, cos(s.lat * .pi / 180)))
             guard s.lat >= minLat - padLat, s.lat <= maxLat + padLat, s.lon >= minLon - padLon, s.lon <= maxLon + padLon else { continue }
-            guard let p = line.project(s.coordinate, window: 0...line.length, course: nil), p.distanceFromLine <= s.radius else { continue }
+            guard let p = line.project(s.coordinate, window: 0...line.length, course: nil), p.distanceFromLine <= reach else { continue }
             out.append(PlacedStory(story: s, along: p.distanceAlong, offset: p.distanceFromLine))
         }
         return out.sorted { $0.along < $1.along }
@@ -121,11 +133,6 @@ public enum StoryCommand: Sendable, Equatable {
     case fadeOut
     /// Stop immediately: a direction is starting.
     case stopNow
-}
-
-/// Why the director is quiet right now (for the debug overlay and the simulation report).
-public enum StoryQuiet: String, Sendable {
-    case off, edge, directionSoon, nearManeuver, offRoute, gap, nothingNearby, speaking, budget
 }
 
 /// The Stories timing engine. Pure value type, no clocks or I/O: the app calls `tick` on every fix and reports
@@ -180,10 +187,10 @@ public struct StoryDirector: Sendable {
 
     /// Call when guidance starts and after every reroute. `destination` picks the arrival line.
     public mutating func setRoute(_ line: Polyline, destination: Coordinate?, at time: Double) {
-        placed = StoryPlacement.place(all.filter { config.mode == "rail" ? $0.mode != "road" : $0.mode != "rail" }, on: line)
+        placed = StoryPlacement.place(usable(all), on: line)
         if startTime != nil { lastReroute = time }
-        if startTime == nil {
-            startTime = time
+        if routeCells.isEmpty {
+            startTime = startTime ?? time
             routeCells = StoryMemory.signature(of: line)
             // Roads driven often: spread the unheard stories over the next few trips.
             if memory.similarTrips(to: routeCells, now: time) >= 3 {
@@ -204,6 +211,24 @@ public struct StoryDirector: Sendable {
     }
 
     public mutating func rate(_ id: String, _ rating: StoryMemory.Rating?) { memory.ratings[id] = rating }
+
+    /// Stories turned on during the trip, or a route started during Just Ride: no opening line, no first-minute quiet.
+    public mutating func joinMidTrip(at time: Double) { startTime = time - config.edgeQuiet; openingDone = true }
+
+    /// Continues from Just Ride (or the leg before): nothing already told is told again.
+    public mutating func take(_ c: StoryCarry) {
+        memory = c.memory; tripHeard = c.heard; lastStoryEnd = c.lastEnd; lastStoryID = c.lastID
+    }
+    public var carry: StoryCarry { StoryCarry(memory: memory, heard: tripHeard, lastEnd: lastStoryEnd, lastID: lastStoryID) }
+
+    /// New downloads during the trip.
+    public mutating func add(_ list: [Story], on line: Polyline) {
+        let known = Set(all.map(\.id)), new = list.filter { !known.contains($0.id) }
+        guard !new.isEmpty else { return }
+        all += new
+        placed = (placed + StoryPlacement.place(usable(new), on: line)).sorted { $0.along < $1.along }
+    }
+    private func usable(_ l: [Story]) -> [Story] { l.filter { config.mode == "rail" ? $0.mode != "road" : $0.mode != "rail" } }
 
     // MARK: Playback events from the app
 
@@ -298,7 +323,8 @@ public struct StoryDirector: Sendable {
                 quiet = .nearManeuver; return []
             }
             if let r = lastReroute, t.time - r < config.rerouteQuiet { quiet = .offRoute; return [] }
-            if t.window.nextManeuverComplex, let m = t.window.nextManeuverIn, m < config.complexQuiet {
+            if t.window.nextManeuverComplex, let m = t.window.nextManeuverIn,
+               m < (t.time - (lastStoryEnd ?? startTime ?? t.time) > config.longSilence ? config.relaxedComplexQuiet : config.complexQuiet) {
                 quiet = .nearManeuver; return []
             }
         }
@@ -318,13 +344,14 @@ public struct StoryDirector: Sendable {
         }
 
         // 5. The gap between stories.
-        if let end = lastStoryEnd, t.time - end < config.level.gap { quiet = .gap; return [] }
+        if let end = lastStoryEnd, t.time - end < (config.gap ?? config.level.gap) { quiet = .gap; return [] }
 
         // 6. Pick the best story for this spot that fits.
-        if newThisTrip >= budgetNew { quiet = .budget; return [] }
+        if newThisTrip >= budgetNew, let end = lastStoryEnd, t.time - end < config.frequentRoadGap { quiet = .budget; return [] }
         let open = t.speed >= config.openRoadSpeed && !(t.window.nextManeuverIn.map { $0 < 90 } ?? false)
         var choices: [(PlacedStory, StoryVersion, Double)] = []
-        for c in candidates(t) {
+        let near = candidates(t)
+        for c in near {
             let versions: [StoryVersion] = open ? [.long, .short] : [.short]
             for v in versions where fits(c.story, v, from: 0, t, ignoreEdges: false, connector: connector(for: c.story)) {
                 choices.append((c, v, score(c, t)))
@@ -332,7 +359,7 @@ public struct StoryDirector: Sendable {
             }
         }
         guard let best = choices.max(by: { $0.2 < $1.2 }) else {
-            quiet = placed.isEmpty ? .nothingNearby : .directionSoon
+            quiet = near.isEmpty ? .nothingNearby : .directionSoon
             return []
         }
         let story = best.0.story
@@ -368,36 +395,27 @@ public struct StoryDirector: Sendable {
     }
 
     private func candidates(_ t: StoryTick) -> [PlacedStory] {
+        // The longer the quiet, the farther he looks.
+        let silent = t.time - (lastStoryEnd ?? startTime ?? t.time)
+        let widen = silent < config.longSilence ? 1.0 : silent < config.longSilence * 1.5 ? 2 : 4
         let eligible = placed.filter { c in
             let s = c.story
             guard s.kind == .story || s.kind == .crossing else { return false }
-            guard config.categories.contains(s.category) else { return false }
-            guard !dropped.contains(s.id), !tripHeard.contains(s.id), memory.ratings[s.id] != .never else { return false }
+            guard !dropped.contains(s.id), !tripHeard.contains(s.id) else { return false }
             // Told on the way to the point and just past it.
-            guard t.along >= c.along - s.radius, t.along <= c.along + s.radius * 0.4 else { return false }
-            if s.visible && !t.daylight { return false }
-            if let m = s.months, !m.contains(t.month) { return false }
-            if let hs = s.headings, let course = t.course, !hs.contains(where: { abs(Geo.angleDiff(from: $0, to: course)) <= 60 }) { return false }
-            return true
+            let reach = min(StoryPlacement.farReach(s), s.radius * widen)
+            guard c.offset <= reach, t.along >= c.along - reach, t.along <= c.along + reach * 0.4 else { return false }
+            return StoryRules.canTell(s, categories: config.categories, memory: memory, daylight: t.daylight, month: t.month, course: t.course)
         }
-        // No repeats until everything else nearby has been heard.
-        return eligible.filter { c in
-            guard memory.lastHeard(c.story.id) != nil else { return true }
-            let nearby = all.filter { $0.kind == .story && $0.id != c.story.id && memory.ratings[$0.id] != .never
-                && Geo.distance($0.coordinate, c.story.coordinate) < 25_000 }
-            return nearby.allSatisfy { memory.lastHeard($0.id) != nil }
-        }
+        return StoryRepeat.allowed(eligible, id: { $0.story.id }, memory: memory, now: t.time)
     }
 
     private func score(_ c: PlacedStory, _ t: StoryTick) -> Double {
         let s = c.story
-        var x = s.quality * 2
+        var x = StoryRules.appeal(s, last: lastCategory, memory: memory)
         x += 1 - min(1, abs(t.along - c.along) / max(1, s.radius))      // close to its spot
-        if let last = lastCategory { x += s.category == last ? -0.6 : 0.3 }
         if connector(for: s) != nil { x += 1.0 }
-        if memory.ratings[s.id] == .loved { x += 0.3 }
         if let h = memory.lastHeard(s.id) { x -= 2 + max(0, 1 - (t.time - h) / (90 * 86400)) }   // repeats last, oldest first
-        if s.kind == .crossing { x -= 0.5 }
         return x
     }
 

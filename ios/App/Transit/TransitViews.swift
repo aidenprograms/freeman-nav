@@ -528,12 +528,12 @@ private struct AgencyNotes: View {
             if feeds.contains(.metra) {
                 let updated = it.transitLegs.filter { $0.trip?.feed == .metra }.compactMap(\.departure.updatedAt).max()
                 Text(metraLive == false ? "Metra: schedule only (live times not set up yet)."
-                     : "Metra data \(updated.map { "updated " + TransitClock.format($0, zone: nil, deviceZone: .current) } ?? "from the schedule"), obtained from Metra and redistributed through Freeman Nav's server. Freeman Nav is not sponsored, affiliated or operated by Metra, and times may not be accurate, complete or timely.")
+                     : "Metra data \(updated.map { "updated " + TransitClock.format($0, zone: nil, deviceZone: .current) } ?? "from the schedule"), obtained from Metra and redistributed through CorpseGPS's server. CorpseGPS is not sponsored, affiliated or operated by Metra, and times may not be accurate, complete or timely.")
             }
             if it.transitLegs.contains(where: { $0.departure.source == .amtraker || $0.arrival.source == .amtraker }) {
                 Text("Amtrak live times from Amtraker, an unofficial service not affiliated with Amtrak.")
             }
-            if feeds.contains(.cta) { Text("CTA live arrivals are shown per stop. Freeman Nav is not affiliated with or endorsed by CTA.") }
+            if feeds.contains(.cta) { Text("CTA live arrivals are shown per stop. CorpseGPS is not affiliated with or endorsed by CTA.") }
             if feeds.contains(.mbta) { Text("MBTA data provided by MassDOT.") }
             ForEach(regionalNotes, id: \.self) { Text($0) }
         }
@@ -656,9 +656,9 @@ struct TransitCreditsView: View {
                 Link("Support Transitous", destination: URL(string: "https://transitous.org/donate/")!)
             }
             Section("Live times") {
-                Text("MBTA: data provided by MassDOT. Freeman Nav is not an agent or partner of MassDOT or the MBTA.")
-                Text("CTA: data provided by CTA. Freeman Nav is not affiliated with or endorsed by CTA.")
-                Text("Metra: obtained from Metra and redistributed through Freeman Nav's server. Not sponsored, affiliated or operated by Metra; data may not be accurate, complete or timely.")
+                Text("MBTA: data provided by MassDOT. CorpseGPS is not an agent or partner of MassDOT or the MBTA.")
+                Text("CTA: data provided by CTA. CorpseGPS is not affiliated with or endorsed by CTA.")
+                Text("Metra: obtained from Metra and redistributed through CorpseGPS's server. Not sponsored, affiliated or operated by Metra; data may not be accurate, complete or timely.")
                 Text("Suburban buses: data from the Suburban Bus Division of the RTA, used under its license.")
                 Text("Amtrak: live times from Amtraker (an unofficial service, not affiliated with Amtrak) when Transitous has none.")
                 Text("Regional buses in Massachusetts, Illinois and Evansville: the agencies' official schedules, updated weekly. Massachusetts data provided by MassDOT.")

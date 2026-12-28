@@ -17,7 +17,7 @@ public enum StoryKind: String, Codable, Sendable {
     case story, opening, arrival, crossing
 }
 
-/// Off / Some / More. Off is the default.
+/// Off / Some / More. More is the default for new installs.
 public enum StoryLevel: String, Codable, Sendable, CaseIterable {
     case off, some, more
     /// Minimum quiet time between the end of one story and the start of the next.
@@ -78,6 +78,8 @@ public struct Story: Codable, Sendable, Equatable, Identifiable {
     }
 
     public var coordinate: Coordinate { Coordinate(lat: lat, lon: lon) }
+    /// Built on the phone from a Wikipedia article's own sentences (WikiStories).
+    public var isWikipedia: Bool { id.hasPrefix("wiki-") }
     public func sentences(_ v: StoryVersion) -> [String] { v == .long ? long : short }
     /// Voice-pack line id for one sentence: "story.<id>.long.2".
     public func lineID(_ v: StoryVersion, _ sentence: Int) -> String { "story.\(id).\(v.rawValue).\(sentence)" }

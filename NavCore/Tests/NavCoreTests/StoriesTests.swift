@@ -130,7 +130,7 @@ final class StoriesTests: XCTestCase {
         let route = NavRoute.build(stepPolylines: [[a, b], [b, c], [c]],
                                    instructions: ["", "Turn right onto Elm St", "The destination is on your right"], expectedTravelTime: 900)
         let s = story("bridge", at: 4800, radius: 1000, sentences: 6)
-        var d = director([s]); d.config.openRoadSpeed = 7   // let the long version start in traffic for this test
+        var d = director([s]); d.config.longSilence = .infinity; d.config.openRoadSpeed = 7   // let the long version start in traffic for this test
         let r = StorySimulation().run(route: route, fixes: fixes(route.polyline, speeds: [(0, 8), (3900, 20)]), director: d)
         assertSafe(r)
         XCTAssertGreaterThanOrEqual(r.faded, 1, "the story should fade when the turn came closer")
@@ -272,7 +272,10 @@ final class StoriesTests: XCTestCase {
         let often = StorySimulation().run(route: route, fixes: fx, director: director(stories, memory: memory))
         let budget = Int((Double(stories.count) / 4).rounded(.up))
         XCTAssertGreaterThan(fresh.storyCount, budget)
-        XCTAssertLessThanOrEqual(often.storyCount, budget)
+        // After the trip's share of new ones they come at least five minutes apart, but never stop.
+        XCTAssertLessThan(often.storyCount, fresh.storyCount)
+        let told = often.audio.filter { $0.kind == .story }.dropFirst(budget - 1)
+        for (a, b) in zip(told, told.dropFirst()) { XCTAssertGreaterThanOrEqual(b.start - a.end, 299) }
         XCTAssertGreaterThan(often.storyCount, 0)
     }
 

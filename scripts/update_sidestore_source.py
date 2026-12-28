@@ -146,7 +146,7 @@ def main() -> None:
 
     raw = f"https://raw.githubusercontent.com/{a.repo}/main/sidestore"
     data.update({
-        "name": "Freeman Nav",
+        "name": "CorpseGPS",
         "identifier": f"{bundle_id}.source",
         "sourceURL": f"{raw}/source.json",
         "iconURL": f"{raw}/icon.png",
@@ -154,11 +154,11 @@ def main() -> None:
     })
     app = (data.get("apps") or [{}])[0]
     app.update({
-        "name": "Freeman Nav",
+        "name": "CorpseGPS",
         "bundleIdentifier": bundle_id,
         "developerName": "Aiden McBroom",
-        "subtitle": "Personal turn-by-turn navigation",
-        "localizedDescription": "Apple Maps routing with OpenStreetMap lane guidance and speed limits, plus live ETA sharing.",
+        "subtitle": "Turn-by-turn from the other side.",
+        "localizedDescription": "Directions with lane guidance and speed limits, narrated stories about the places you pass, transit with live times where available, and live ETA sharing.",
         "iconURL": f"{raw}/icon.png",
         "tintColor": "#10523A",
         "category": "utilities",

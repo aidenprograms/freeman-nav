@@ -1,6 +1,6 @@
-# CLAUDE.md: Freeman Nav project rules
+# CLAUDE.md: CorpseGPS project rules
 
-You are building Freeman Nav by following BUILD_PLAN.md. Read PROGRESS.md first: much of the code already exists. These rules apply to every phase.
+You are building CorpseGPS by following BUILD_PLAN.md. Read PROGRESS.md first: much of the code already exists. These rules apply to every phase.
 
 ## Order and gates
 - Do the phases in order. Before each one, restate its exit check. A phase is done only when its exit check passes.

@@ -3,7 +3,7 @@
 # Usage: tools/fetch_test_trips.sh DIR [YYYY-MM-DD]   (default date: next Wednesday)
 set -eu
 DIR=$1; DAY=${2:-$(python3 -c "import datetime as d; t=d.date.today(); print(t+d.timedelta((2-t.weekday())%7 or 7))")}
-UA="FreemanNav/1.0.9 (+https://github.com/aidenprograms/freeman-nav)"
+UA="CorpseGPS/1.0.9 (+https://github.com/aidenprograms/freeman-nav)"
 mkdir -p "$DIR/trips" "$DIR/gtfs"
 q() { curl -sS -A "$UA" -o "$DIR/trips/$1.json" "https://api.transitous.org/api/v5/plan?fromPlace=$2&toPlace=$3&time=${DAY}T$4:00Z&numItineraries=3&realtimeMode=OFF"; sleep 2; }
 q boston-subway      42.3555,-71.0605 42.3736,-71.1190 14:00

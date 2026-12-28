@@ -149,7 +149,7 @@ def credit(url):
     if "wikipedia.org" in url: return "CC BY-SA 4.0 (Wikipedia)"
     if "wikidata.org" in url: return "CC0 (Wikidata)"
     if any(h in url for h in ("nps.gov", "usgs.gov", "loc.gov", "chroniclingamerica", ".gov/")): return "Public domain (U.S. government)"
-    return "Facts from this source; text written for Freeman Nav"
+    return "Facts from this source; text written for CorpseGPS"
 
 def to_story(st, status):
     lat, lon = [float(x) for x in st["where"].split(",")]
@@ -204,7 +204,7 @@ def main():
             pad = 0.15
             bbox = [min(lats) - pad, min(lons) - pad, max(lats) + pad, max(lons) + pad]
             doc = {"v": 1, "region": r, "built": now, "bbox": bbox,
-                   "license": "Story text CC BY-SA 4.0, Freeman Nav contributors; sources credited per story.", "stories": st_list}
+                   "license": "Story text CC BY-SA 4.0, CorpseGPS contributors; sources credited per story.", "stories": st_list}
             json.dump(doc, open(os.path.join(a.out, r + ".json"), "w"), separators=(",", ":"))
             regions.append({"id": r, "name": REGIONS.get(r, r), "bbox": bbox, "stories": len(st_list), "built": now})
         json.dump({"v": 1, "built": now, "regions": regions}, open(os.path.join(a.out, "manifest.json"), "w"), indent=1)

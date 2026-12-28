@@ -1,4 +1,4 @@
-# Freeman Nav: Audio Spec
+# CorpseGPS: Audio Spec
 
 What audio the voice pack needs, how much, and in what format. This assumes the audio comes from the rights holder (the narrator or his representatives) as a recorded session or a file delivery. It is not pulled from films or online video.
 

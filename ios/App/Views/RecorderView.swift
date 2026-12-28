@@ -41,7 +41,7 @@ struct RecorderView: View {
                     NavigationLink("\(rec.progress.recordedCount == 0 ? "Start" : "Continue") recording", value: SettingsPage.take(next))
                         .disabled(rec.room == nil || rec.room?.verdict == .noisy)
                 }
-                if rec.micDenied { Text("Microphone access is off. Turn it on in the Settings app under Freeman Nav.").foregroundStyle(.red).font(.footnote) }
+                if rec.micDenied { Text("Microphone access is off. Turn it on in the Settings app under CorpseGPS.").foregroundStyle(.red).font(.footnote) }
             } footer: {
                 Text("Hold the phone about a foot away, in a quiet room, and speak at an even pace. Progress is saved after every phrase. Recordings stay on this phone and aren't backed up.")
             }

@@ -8,7 +8,7 @@ Cached in tools/tolls/.cache (gitignored). Used to write tolls/src/*.json; the a
 """
 import hashlib, json, math, os, sys, time, urllib.error, urllib.parse, urllib.request
 
-UA = "FreemanNav-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
+UA = "CorpseGPS-tolls/1.0 (+https://github.com/aidenprograms/freeman-nav)"
 CACHE = os.path.join(os.path.dirname(__file__), ".cache")
 OVERPASS = "https://overpass-api.de/api/interpreter"
 

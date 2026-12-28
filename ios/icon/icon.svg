@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- CorpseGPS app icon: a map pin whose head is a tombstone standing on its base.
+       Full-bleed, no transparency. Rendered to AppIcon.appiconset/icon-1024.png and sidestore/icon.png (256),
+       both saved as RGB without an alpha channel (iOS rejects alpha). -->
+  <rect width="1024" height="1024" fill="#10523A"/>
+  <path fill="#F3EDDC" d="M292 324 A220 220 0 0 1 732 324 V588 H824 V676 H708 L512 930 L316 676 H200 V588 H292 Z"/>
+  <circle cx="512" cy="340" r="96" fill="#10523A"/>
+</svg>

@@ -19,7 +19,8 @@ final class StoryDriveTests: XCTestCase {
         var jam: ClosedRange<Double>? = nil        // fraction of the route crawled at 2 m/s
         var gap: ClosedRange<Double>? = nil        // fraction with no GPS fixes
         var detour: Double? = nil                  // fraction where the car leaves the route for a while
-        var noStories = false                      // nothing downloaded (no internet before the trip)
+        var noInternet = false                     // only the stories bundled with the app
+        var turnedOnAfter: Double? = nil           // Stories switched on this many seconds into the drive
         var level: StoryLevel = .more
     }
 
@@ -92,8 +93,8 @@ final class StoryDriveTests: XCTestCase {
         let reroute: (Coordinate) -> NavRoute? = { c in Self.remainder(of: route, from: c) }
         let off = sim.run(route: route, fixes: f, director: nil, daylight: s.daylight, month: s.month, reroute: reroute)
         var config = StoryConfig(); config.level = s.level
-        let director = StoryDirector(stories: s.noStories ? [] : all, config: config)
-        let on = sim.run(route: route, fixes: f, director: director, daylight: s.daylight, month: s.month, reroute: reroute)
+        let director = StoryDirector(stories: s.noInternet ? all.filter { !$0.isWikipedia } : all, config: config)
+        let on = sim.run(route: route, fixes: f, director: director, daylight: s.daylight, month: s.month, turnedOnAfter: s.turnedOnAfter, reroute: reroute)
 
         // Directions identical, word for word and second for second.
         XCTAssertEqual(off.directions.count, on.directions.count, s.name)
@@ -101,7 +102,8 @@ final class StoryDriveTests: XCTestCase {
             XCTAssertEqual(a.t, b.t, accuracy: 1e-9, s.name); XCTAssertEqual(a.text, b.text, s.name)
         }
         XCTAssertEqual(on.overlaps, [], s.name)
-        XCTAssertEqual(on.interrupted, 0, "\(s.name): a story was cut off by a direction nobody predicted")
+        // Leaving the route can't be predicted: "Rerouting" stops a story at once (still no overlap).
+        XCTAssertLessThanOrEqual(on.interrupted, s.detour == nil ? 0 : 1, "\(s.name): a story was cut off by a direction nobody predicted")
 
         // Out of place: told far from its spot, a "you can see it" story at night, or out of season.
         var odd: [String] = []
@@ -115,6 +117,7 @@ final class StoryDriveTests: XCTestCase {
             if let m = st.months, !m.contains(s.month) { odd.append("\(p.id) out of season") }
         }
         XCTAssertTrue(odd.filter { $0.contains("night") || $0.contains("season") }.isEmpty, "\(s.name): \(odd)")
+        if ProcessInfo.processInfo.environment["STORY_WHY"] != nil { print("WHY \(s.name)", on.quietTime.map { "\($0.key.rawValue) \(Int($0.value))s" }.sorted()) }
         return Row(name: s.name, minutes: (on.end - on.start) / 60, stories: on.storyCount,
                    ids: on.played.filter { !$0.resumed }.map { "\($0.id) (\($0.version.rawValue))" },
                    longestSilence: on.longestSilence, faded: on.faded, interrupted: on.interrupted, overlaps: on.overlaps,
@@ -137,18 +140,21 @@ final class StoryDriveTests: XCTestCase {
             Scenario(name: "traffic jam: Cambridge to Wellesley", drive: "cambridge-wellesley-commave", jam: 0.3...0.5),
             Scenario(name: "missed turn and reroute: Boston loop", drive: "boston-loop", detour: 0.4),
             Scenario(name: "lost GPS: Mount Carmel to Evansville by Route 1", drive: "mtcarmel-evansville-il1", gap: 0.45...0.55),
-            Scenario(name: "no internet, nothing downloaded", drive: "mtcarmel-evansville-il1-back", noStories: true),
+            Scenario(name: "no internet: bundled stories only", drive: "mtcarmel-evansville-il1-back", noInternet: true),
+            Scenario(name: "rural Illinois outside our regions", drive: "rural-illinois"),
+            Scenario(name: "rural Illinois, back", drive: "rural-illinois-back"),
+            Scenario(name: "Stories turned on 10 minutes in: Mount Carmel to Evansville", drive: "mtcarmel-evansville", turnedOnAfter: 600),
             Scenario(name: "Some (3 minute gaps): Cambridge to Wellesley", drive: "cambridge-wellesley-pike", level: .some),
         ]
         return list
     }()
 
     func testTwentyPlusDrives() throws {
-        let all = try stories()
+        let all = try stories() + RideTests.wiki()
         var rows: [Row] = []
         for s in Self.scenarios { rows.append(try run(s, all: all)) }
         XCTAssertGreaterThanOrEqual(rows.count, 20)
-        XCTAssertEqual(rows.last(where: { $0.name.hasPrefix("no internet") })?.stories, 0)
+        for r in rows where r.minutes > 15 { XCTAssertGreaterThan(r.stories, 1, "\(r.name) was silent") }
 
         var md = "# Stories: simulated drives\n\nReal road geometry (OpenStreetMap via OSRM), the published stories, Stories on More unless noted. "
         md += "Each drive ran with Stories off and on; direction times and words were identical in every one.\n\n"

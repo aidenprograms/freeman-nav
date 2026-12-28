@@ -1,5 +1,5 @@
 /**
- * Live transit times for Freeman Nav, for the feeds that need an API key. The keys stay here as
+ * Live transit times for CorpseGPS, for the feeds that need an API key. The keys stay here as
  * Worker secrets; the app never sees them. Feeds without keys (Transitous, Pace, Amtraker, CTA
  * alerts) are fetched by the app itself.
  *
@@ -56,7 +56,7 @@ const STALE_MAX_SEC = 300;
 /** After a failure, wait before asking that upstream again. */
 const BACKOFF_SEC = [15, 30, 60, 120];
 
-export const USER_AGENT = "FreemanNav/1.0.9 (+https://github.com/aidenprograms/freeman-nav)";
+export const USER_AGENT = "CorpseGPS/1.0.9 (+https://github.com/aidenprograms/freeman-nav)";
 
 export interface StopEvent {
   stopId: string;

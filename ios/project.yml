@@ -39,17 +39,17 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Freeman Nav
+        CFBundleDisplayName: CorpseGPS
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [location, audio]
-        NSLocationWhenInUseUsageDescription: Freeman Nav uses your location to give turn-by-turn directions.
-        NSLocationAlwaysAndWhenInUseUsageDescription: Freeman Nav keeps guiding you when the screen is off or another app is open.
-        NSMicrophoneUsageDescription: Freeman Nav records your voice only when you record your own voice pack. Recordings stay on this iPhone.
-        NSSpeechRecognitionUsageDescription: Freeman Nav checks on this iPhone that your recorded directions say the right side, left or right. Nothing is sent anywhere.
+        NSLocationWhenInUseUsageDescription: CorpseGPS uses your location for directions and to tell stories about nearby places.
+        NSLocationAlwaysAndWhenInUseUsageDescription: CorpseGPS keeps guiding you and telling stories when the screen is off or another app is open.
+        NSMicrophoneUsageDescription: CorpseGPS records your voice only when you record your own voice pack. Recordings stay on this iPhone.
+        NSSpeechRecognitionUsageDescription: CorpseGPS checks on this iPhone that your recorded directions say the right side, left or right. Nothing is sent anywhere.
         ITSAppUsesNonExemptEncryption: false
         FNGitHubRepo: $(GITHUB_REPO)
         FNETAServerURL: $(ETA_SERVER_URL)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The parts of a GTFS-realtime feed Freeman Nav uses: trip updates only.
+/// The parts of a GTFS-realtime feed CorpseGPS uses: trip updates only.
 /// Hand-written protobuf reader, so NavCore needs no dependencies.
 /// Field numbers follow https://gtfs.org/documentation/realtime/proto/
 public struct RealtimeFeed: Sendable, Equatable {

@@ -5,7 +5,7 @@ other pages (NPS, USGS, Library of Congress) as HTML stripped to text. Cache: to
 """
 import hashlib, html, json, os, re, sys, time, urllib.parse, urllib.request
 
-UA = "FreemanNav-stories/1.0 (+https://github.com/aidenprograms/freeman-nav)"
+UA = "CorpseGPS-stories/1.0 (+https://github.com/aidenprograms/freeman-nav)"
 CACHE = os.path.join(os.path.dirname(__file__), ".cache")
 
 def _get(url):

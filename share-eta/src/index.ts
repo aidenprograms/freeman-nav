@@ -1,5 +1,5 @@
 /**
- * Freeman Nav shared ETA.
+ * CorpseGPS shared ETA.
  *
  *   POST /api/trip                 -> { tripId, writeToken, viewerUrl }      (app, at trip start)
  *   POST /api/trip/:id/update      Authorization: Bearer <writeToken>        (app, every ~20 s)
@@ -277,7 +277,7 @@ export default {
 
     if (url.pathname.startsWith("/gas/v1/")) return (await handleGas(req, env))!;
 
-    if (url.pathname === "/") return new Response("Freeman Nav ETA sharing.", { headers: { "content-type": "text/plain" } });
+    if (url.pathname === "/") return new Response("CorpseGPS ETA sharing.", { headers: { "content-type": "text/plain" } });
     return json({ error: "not found" }, 404);
   },
 } satisfies ExportedHandler<Env>;

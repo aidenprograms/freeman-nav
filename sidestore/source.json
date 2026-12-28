@@ -1,16 +1,16 @@
 {
-  "name": "Freeman Nav",
+  "name": "CorpseGPS",
   "identifier": "com.aidenmcbroom.freemannav.source",
   "sourceURL": "https://raw.githubusercontent.com/aidenprograms/freeman-nav/main/sidestore/source.json",
   "iconURL": "https://raw.githubusercontent.com/aidenprograms/freeman-nav/main/sidestore/icon.png",
   "news": [],
   "apps": [
     {
-      "name": "Freeman Nav",
+      "name": "CorpseGPS",
       "bundleIdentifier": "com.aidenmcbroom.freemannav",
       "developerName": "Aiden McBroom",
-      "subtitle": "Personal turn-by-turn navigation",
-      "localizedDescription": "Apple Maps routing with OpenStreetMap lane guidance and speed limits, plus live ETA sharing.",
+      "subtitle": "Turn-by-turn from the other side.",
+      "localizedDescription": "Directions with lane guidance and speed limits, narrated stories about the places you pass, transit with live times where available, and live ETA sharing.",
       "iconURL": "https://raw.githubusercontent.com/aidenprograms/freeman-nav/main/sidestore/icon.png",
       "tintColor": "#10523A",
       "category": "utilities",

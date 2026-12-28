@@ -19,12 +19,16 @@ public struct StorySimulation {
         public var interrupted = 0            // stopped by a direction nobody predicted (overlap-free, but abrupt)
         public var faded = 0                  // faded early because a direction came closer
         public var arrived = false
+        /// When Stories were switched on, if that was during the drive.
+        public var storiesFrom = 0.0
+        /// Seconds spent quiet, by reason, in stretches of silence past four minutes.
+        public var quietTime: [StoryQuiet: Double] = [:]
         public var start = 0.0
         public var end = 0.0
         public var storyCount: Int { played.filter { !$0.resumed }.count }
         /// Longest stretch with no story playing, after the first minute (minutes).
         public var longestSilence: Double {
-            var last = start + 60, best = 0.0
+            var last = max(start + 60, storiesFrom), best = 0.0
             for a in audio where a.kind == .story { best = max(best, a.start - last); last = max(last, a.end) }
             return max(best, end - 60 - last) / 60
         }
@@ -39,9 +43,10 @@ public struct StorySimulation {
     ///   - reroute: called on `.offRoute` with the car's position; return the new route (or nil to keep waiting).
     public func run(route: NavRoute, fixes: [LocationFix], director dir: StoryDirector?, destination: Coordinate? = nil,
                     config: GuidanceConfig = GuidanceConfig(), daylight: Bool = true, month: Int = 6,
-                    reroute: ((Coordinate) -> NavRoute?)? = nil) -> Report {
+                    turnedOnAfter: Double? = nil, reroute: ((Coordinate) -> NavRoute?)? = nil) -> Report {
         var engine = GuidanceEngine(route: route, config: config, estimator: estimator)
-        var director = dir
+        // Stories switched on during the drive: nothing exists until then.
+        var director = turnedOnAfter == nil ? dir : nil
         var rep = Report()
         let t0 = fixes.first?.timestamp ?? 0
         rep.start = t0
@@ -104,7 +109,15 @@ public struct StorySimulation {
         director?.setStart(fixes.first?.coordinate ?? route.polyline.points[0])
         director?.setRoute(route.polyline, destination: destination ?? route.polyline.points.last, at: t0)
         for e in engine.start(at: t0) { if case .announce(let a) = e { speak(a, at: t0, along: 0, &rep, director: &director) } }
+        var pending = turnedOnAfter == nil ? nil : dir
         for f in fixes {
+            if let wait = turnedOnAfter, pending != nil, f.timestamp - t0 >= wait, !engine.state.hasArrived {
+                director = pending; pending = nil
+                director!.setStart(f.coordinate)
+                director!.setRoute(engine.route.polyline, destination: destination ?? engine.route.polyline.points.last, at: f.timestamp)
+                director!.joinMidTrip(at: f.timestamp)
+                rep.storiesFrom = f.timestamp
+            }
             advance(to: f.timestamp, &rep, director: &director)
             for e in engine.update(f) {
                 switch e {
@@ -128,6 +141,7 @@ public struct StorySimulation {
                                      window: engine.storyWindow(), remainingTime: engine.state.remainingTime,
                                      daylight: daylight, month: month, directionSpeaking: f.timestamp < directionBusyUntil)
                 apply(director!.tick(tick), at: f.timestamp, &rep, director: &director)
+                if story == nil, f.timestamp - (rep.audio.last { $0.kind == .story }?.end ?? t0) > 240 { rep.quietTime[director!.quiet, default: 0] += 1 }
             }
             if rep.arrived && story == nil { rep.end = f.timestamp }
         }

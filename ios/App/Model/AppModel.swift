@@ -101,7 +101,7 @@ final class AppModel {
         }
         location.requestPermission()
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
-        DebugLog.shared.write("launch: Freeman Nav \(version)")
+        DebugLog.shared.write("launch: CorpseGPS \(version)")
         // A changed car, price or payment reprices every route on the card right away.
         tolls.onChange = { [weak self] in self?.refreshCosts() }
         // The automatic gas price: where the route starts, the chosen grade, typed price or fill-ups.
