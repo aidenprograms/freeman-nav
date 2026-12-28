@@ -6,14 +6,14 @@ name: Story voices
 on:
   push:
     branches: [main, "voice-*"]
-    paths: ["stories/dist/**", "tools/grandpa-voice/**", ".github/workflows/story-voices.yml"]
+    paths: ["stories/dist/**", "tools/grandpa-voice/**", "tools/library/**", ".github/workflows/story-voices.yml"]
   schedule:
     - cron: "17 7 * * *"     # works through a big library a batch a day
   workflow_dispatch:
     inputs:
       limit:
         description: Most lines to record in this run
-        default: "4000"
+        default: "6000"
       redo:
         description: Record everything again
         type: boolean
@@ -39,12 +39,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tests
         run: python3 -B tools/grandpa-voice/test_voice.py
+      - name: Our stories and the library
+        run: |
+          git fetch -q --depth 1 origin story-library && git worktree add -q library FETCH_HEAD || mkdir -p library
+          python3 tools/library/merge.py stories-all stories/dist library
       - name: What needs recording
         id: plan
         run: |
           mkdir -p have
           gh release download "$TAG" -D have -p '*.zip' || echo "nothing published yet"
-          python3 -B tools/grandpa-voice/story_voice.py plan --stories stories/dist --have have --out todo.tsv --limit "${{ inputs.limit || '4000' }}" ${{ (inputs.redo || contains(github.event.head_commit.message, '[redo voices]')) && '--redo' || '' }}
+          python3 -B tools/grandpa-voice/story_voice.py plan --stories stories-all --have have --out todo.tsv --limit "${{ inputs.limit || '6000' }}" ${{ (inputs.redo || contains(github.event.head_commit.message, '[redo voices]')) && '--redo' || '' }}
           echo "lines=$(wc -l < todo.tsv | tr -d ' ')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with: { name: todo, path: todo.tsv, retention-days: 5 }
@@ -89,13 +93,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Our stories and the library
+        run: |
+          git fetch -q --depth 1 origin story-library && git worktree add -q library FETCH_HEAD || mkdir -p library
+          python3 tools/library/merge.py stories-all stories/dist library
       - uses: actions/download-artifact@v4
         with: { pattern: "clips-*", path: new }
       - name: Pack and publish
         run: |
           mkdir -p have
           gh release download "$TAG" -D have -p '*.zip' || true
-          python3 -B tools/grandpa-voice/story_voice.py pack --stories stories/dist --have have --new new --out out
+          python3 -B tools/grandpa-voice/story_voice.py pack --stories stories-all --have have --new new --out out
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --latest=false --prerelease --title "Story voices" --target main \
             --notes "The Deceased telling the stories, one file per region. CorpseGPS downloads these itself. An original voice made with Kokoro-82M (Apache License 2.0), not a real person. Story text: CC BY-SA 4.0, sources in the app."
           # Never take a clip or a region away because a job was cut short: pack keeps what was there.

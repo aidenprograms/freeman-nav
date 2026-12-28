@@ -56,8 +56,9 @@ def plan(a):
         if a.redo: continue
         done |= set(ix["clips"]) | (set(ix["failed"]) if ix.get("check") == CHECK else set())
     # Best stories first, whole stories together.
-    ranked = sorted(((r, s) for r, d in regions(a.stories) for s in d["stories"]), key=lambda x: (x[1].get("rank", 0), -x[1].get("quality", 0)))
-    for r, s in ranked:
+    # Our own first, then the best of the library: a group further down the list costs a story a little, not everything.
+    ranked = sorted((max(0, d.get("rank", 0) - 1) * 0.06 - s.get("quality", 0) if d.get("rank") else -9, s["id"], s) for d in (d for _, d in regions(a.stories)) for s in d["stories"])
+    for _, _, s in ranked:
         for t in story_lines(s) + extras(s):
             k = key(t)
             if k in done or k in seen: continue

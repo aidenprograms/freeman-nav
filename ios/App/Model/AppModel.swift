@@ -141,7 +141,10 @@ final class AppModel {
         }
         #endif
         roads.load()
-        if voicePack.choice == .deceased, stories.isOn { stories.voices.refresh() }
+        Task {
+            for _ in 0..<20 where location.lastLocation == nil { try? await Task.sleep(for: .seconds(1)) }
+            stories.atLaunch(near: location.lastLocation.map { Coordinate($0.coordinate) })
+        }
         Task { await tolls.refreshIfDue() }
         Task { await gasPrices.refreshIfDue() }
         if roads.base == nil { await roads.downloadBase() }

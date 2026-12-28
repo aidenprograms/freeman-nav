@@ -140,7 +140,7 @@ public enum StoryCommand: Sendable, Equatable {
 public struct StoryDirector: Sendable {
     public var config: StoryConfig
     public private(set) var memory: StoryMemory
-    public let durations: any StoryDurations
+    public var durations: any StoryDurations
 
     private var all: [Story]
     private var placed: [PlacedStory] = []

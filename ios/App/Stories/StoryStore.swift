@@ -112,6 +112,11 @@ final class StoryStore {
         manifest = (try? Data(contentsOf: Self.regionDir.appendingPathComponent("manifest.json")))
             .flatMap { try? JSONDecoder().decode(StoryManifest.self, from: $0) }
         wiki.covered = WikiStories.covered(by: regions.values.flatMap(\.stories))
+        wiki.inLibrary = { [weak self] cell in
+            let c = cell.center
+            return self?.regions.values.contains { $0.region.hasPrefix("lib-") && $0.bbox.count == 4
+                && c.lat >= $0.bbox[0] && c.lat <= $0.bbox[2] && c.lon >= $0.bbox[1] && c.lon <= $0.bbox[3] } ?? false
+        }
         wiki.onStories = { [weak self] list in self?.onStories?(list) }
     }
 
@@ -133,7 +138,7 @@ final class StoryStore {
     func noTrip() { reason = isOn ? "No trip is running. Tap Just Ride or start a route." : StoryQuiet.off.plainWords }
 
     var isOn: Bool { level != .off }
-    var storyCount: Int { regions.values.reduce(0) { $0 + $1.stories.filter { $0.kind == .story }.count } }
+    var storyCount: Int { regions.values.filter { !$0.region.hasPrefix("lib-") }.reduce(0) { $0 + $1.stories.filter { $0.kind == .story }.count } }
 
     // MARK: Files
 
@@ -166,8 +171,9 @@ final class StoryStore {
     /// Also asks for the Wikipedia squares along the first 60 km.
     func prepare(for line: Polyline) async {
         guard isOn else { return }
-        wiki.want(WikiCell.along(line, to: 60_000))
+        // The library first: Wikipedia is asked only about squares it doesn't cover.
         await loadRegions(near: line.points)
+        wiki.want(WikiCell.along(line, to: 60_000))
     }
 
     /// Just Ride: the regions within about 25 miles, checked again every 10 miles or half hour.
@@ -176,6 +182,12 @@ final class StoryStore {
         lastRide = (c, Date())
         let near = [Coordinate(lat: c.lat - 0.36, lon: c.lon - 0.47), Coordinate(lat: c.lat + 0.36, lon: c.lon + 0.47)]
         Task { await loadRegions(near: near) }
+    }
+    /// At launch: the regions around here, so they (and his recordings, on Wi-Fi) are on the phone before a trip.
+    func atLaunch(near c: Coordinate?) {
+        guard isOn else { return }
+        if usesOwnVoice { voices.refresh() }
+        if let c { prepareRide(around: c) }
     }
     @ObservationIgnored private var lastRide: (at: Coordinate, time: Date)?
 
@@ -194,6 +206,8 @@ final class StoryStore {
         }
         var failed = 0
         let hit = m.regions.filter { r in r.bbox.count == 4 && r.bbox[0] <= box.maxLat && r.bbox[2] >= box.minLat && r.bbox[1] <= box.maxLon && r.bbox[3] >= box.minLon }
+        // A long route's box can cover half a state: keep the regions the points themselves come near.
+            .filter { r in points.count <= 2 || points.contains { $0.lat >= r.bbox[0] - 0.05 && $0.lat <= r.bbox[2] + 0.05 && $0.lon >= r.bbox[1] - 0.05 && $0.lon <= r.bbox[3] + 0.05 } }
         if usesOwnVoice { voices.want(hit.map(\.id)) }
         for r in hit {
             if regions[r.id]?.built == r.built { continue }
@@ -240,6 +254,7 @@ final class StoryStore {
         }
     }
     func clipFolder(_ pack: VoicePackStore) -> URL { pack.choice == .deceased ? StoryVoiceStore.folder : pack.folderURL }
+    var libraryCount: Int { regions.values.filter { $0.region.hasPrefix("lib-") }.reduce(0) { $0 + $1.stories.count } }
     func durations(_ pack: VoicePackStore) -> any StoryDurations { RecordedStoryDurations(clips: clips(pack), fallback: rate.estimate) }
 
     // MARK: Memory and journal

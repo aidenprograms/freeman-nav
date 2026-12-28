@@ -17,7 +17,9 @@ final class StoryVoiceStore {
     private(set) var wanted: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "storyVoicesWanted") ?? []) {
         didSet { UserDefaults.standard.set(wanted.sorted(), forKey: "storyVoicesWanted") }
     }
-    struct Installed: Codable, Equatable { var sha256: String; var bytes: Int }
+    struct Installed: Codable, Equatable { var sha256: String; var bytes: Int; var used: Date? }
+    /// The least recently needed regions make room past this.
+    private static let limit = 600_000_000
 
     @ObservationIgnored private var list: StoryVoiceList?
     @ObservationIgnored private var listDate = Date.distantPast
@@ -62,12 +64,17 @@ final class StoryVoiceStore {
     /// Asks for these regions' recordings, now if there's Wi-Fi, otherwise the next time there is.
     func want(_ regions: [String]) {
         wanted.formUnion(regions)
+        for r in regions where installed[r] != nil { installed[r]?.used = Date() }
         guard worker == nil, !wanted.isEmpty, Self.base != nil else { return }
         worker = Task { [weak self] in await self?.run(); self?.worker = nil; self?.isDownloading = false }
     }
 
     /// At launch: finish what's waiting, and bring installed regions up to date.
-    func refresh() { want(Array(installed.keys) + ["anywhere"]) }
+    func refresh() {
+        let dates = installed
+        want(Array(installed.keys) + ["anywhere"])
+        for (k, v) in dates { installed[k]?.used = v.used }   // checking for updates isn't using
+    }
 
     func removeAll() {
         worker?.cancel(); worker = nil
@@ -94,7 +101,11 @@ final class StoryVoiceStore {
             if Task.isCancelled { return }
             wanted.remove(id)
             guard ok else { DebugLog.shared.write("story voice \(id): the file didn't check out"); continue }
-            installed[id] = Installed(sha256: r.sha256, bytes: r.bytes)
+            installed[id] = Installed(sha256: r.sha256, bytes: r.bytes, used: Date())
+            while bytes > Self.limit, let old = installed.filter({ $0.key != id && $0.key != "anywhere" }).min(by: { ($0.value.used ?? .distantPast) < ($1.value.used ?? .distantPast) })?.key {
+                installed[old] = nil
+                try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(old))
+            }
             if let d = try? JSONEncoder().encode(installed) { try? d.write(to: Self.folder.appendingPathComponent("installed.json"), options: .atomic) }
             clips = installed.keys.compactMap(Self.read).reduce(into: [:]) { $0.merge($1) { a, _ in a } }
             DebugLog.shared.write("story voice \(id): \(r.clips) clips ready")

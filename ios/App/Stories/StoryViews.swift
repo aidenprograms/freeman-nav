@@ -92,6 +92,7 @@ struct StoriesSettingsView: View {
                 NavigationLink("Topics", value: SettingsPage.storyTopics)
                 Toggle("On train rides", isOn: Binding(get: { store.onTrains }, set: { store.onTrains = $0 }))
                 LabeledContent("Checked stories", value: "\(store.storyCount)")
+                if store.libraryCount > 0 { LabeledContent("Library near you", value: "\(store.libraryCount)") }
                 if model.voicePack.choice == .deceased {
                     LabeledContent("His recordings", value: store.voices.isDownloading ? "Downloading" : store.voices.bytes == 0 ? "Waiting for Wi-Fi"
                                    : ByteCountFormatter.string(fromByteCount: Int64(store.voices.bytes), countStyle: .file))
