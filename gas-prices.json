@@ -1,0 +1,857 @@
+{
+ "format": 1,
+ "week": "2026-12-28",
+ "built": "2026-12-30T21:30:16Z",
+ "sources": {
+  "gasoline": "https://www.eia.gov/petroleum/gasdiesel/xls/pswrgvwall.xls",
+  "diesel": "https://www.eia.gov/petroleum/gasdiesel/xls/psw18vwall.xls",
+  "note": "U.S. Energy Information Administration, weekly retail prices (All Formulations)."
+ },
+ "areas": [
+  {
+   "id": "city:boston",
+   "prices": {
+    "regular": {
+     "price": 3.291,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.926,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.3,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Boston",
+   "state": "MA",
+   "lat": 42.3601,
+   "lon": -71.0589,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:chicago",
+   "prices": {
+    "regular": {
+     "price": 3.667,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 4.334,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.9,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Chicago",
+   "state": "IL",
+   "lat": 41.8781,
+   "lon": -87.6298,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:cleveland",
+   "prices": {
+    "regular": {
+     "price": 2.838,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.477,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.062,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Cleveland",
+   "state": "OH",
+   "lat": 41.4993,
+   "lon": -81.6944,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:denver",
+   "prices": {
+    "regular": {
+     "price": 2.939,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.417,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.709,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Denver",
+   "state": "CO",
+   "lat": 39.7392,
+   "lon": -104.9903,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:houston",
+   "prices": {
+    "regular": {
+     "price": 2.852,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.489,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.847,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Houston",
+   "state": "TX",
+   "lat": 29.7604,
+   "lon": -95.3698,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:losangeles",
+   "prices": {
+    "regular": {
+     "price": 4.971,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 5.353,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 5.409,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Los Angeles",
+   "state": "CA",
+   "lat": 34.0522,
+   "lon": -118.2437,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:miami",
+   "prices": {
+    "regular": {
+     "price": 3.28,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.734,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.066,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Miami",
+   "state": "FL",
+   "lat": 25.7617,
+   "lon": -80.1918,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:nyc",
+   "prices": {
+    "regular": {
+     "price": 3.331,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.922,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.283,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "New York City",
+   "state": "NY",
+   "lat": 40.7128,
+   "lon": -74.006,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:sanfrancisco",
+   "prices": {
+    "regular": {
+     "price": 5.026,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 5.347,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 5.531,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "San Francisco",
+   "state": "CA",
+   "lat": 37.7749,
+   "lon": -122.4194,
+   "radiusKm": 40
+  },
+  {
+   "id": "city:seattle",
+   "prices": {
+    "regular": {
+     "price": 4.39,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 4.856,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.885,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "city",
+   "name": "Seattle",
+   "state": "WA",
+   "lat": 47.6062,
+   "lon": -122.3321,
+   "radiusKm": 40
+  },
+  {
+   "id": "state:CA",
+   "prices": {
+    "regular": {
+     "price": 4.986,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 5.313,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 5.466,
+     "week": "2026-12-28"
+    },
+    "diesel": {
+     "price": 6.306,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "California",
+   "state": "CA"
+  },
+  {
+   "id": "state:CO",
+   "prices": {
+    "regular": {
+     "price": 2.992,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.385,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.722,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "Colorado",
+   "state": "CO"
+  },
+  {
+   "id": "state:FL",
+   "prices": {
+    "regular": {
+     "price": 3.242,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.719,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.061,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "Florida",
+   "state": "FL"
+  },
+  {
+   "id": "state:MA",
+   "prices": {
+    "regular": {
+     "price": 3.269,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.913,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.301,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "Massachusetts",
+   "state": "MA"
+  },
+  {
+   "id": "state:MN",
+   "prices": {
+    "regular": {
+     "price": 2.988,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.408,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.908,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "Minnesota",
+   "state": "MN"
+  },
+  {
+   "id": "state:NY",
+   "prices": {
+    "regular": {
+     "price": 3.457,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.944,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.353,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "New York",
+   "state": "NY"
+  },
+  {
+   "id": "state:OH",
+   "prices": {
+    "regular": {
+     "price": 2.782,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.376,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.944,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "Ohio",
+   "state": "OH"
+  },
+  {
+   "id": "state:TX",
+   "prices": {
+    "regular": {
+     "price": 2.848,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.377,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.732,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "Texas",
+   "state": "TX"
+  },
+  {
+   "id": "state:WA",
+   "prices": {
+    "regular": {
+     "price": 4.034,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 4.385,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.577,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "state",
+   "name": "Washington",
+   "state": "WA"
+  },
+  {
+   "id": "region:1A",
+   "prices": {
+    "regular": {
+     "price": 3.303,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 4.0,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.356,
+     "week": "2026-12-28"
+    },
+    "diesel": {
+     "price": 5.373,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "New England",
+   "states": [
+    "CT",
+    "ME",
+    "MA",
+    "NH",
+    "RI",
+    "VT"
+   ]
+  },
+  {
+   "id": "region:1B",
+   "prices": {
+    "regular": {
+     "price": 3.474,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 4.019,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.338,
+     "week": "2026-12-28"
+    },
+    "diesel": {
+     "price": 5.398,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "Central Atlantic",
+   "states": [
+    "DE",
+    "DC",
+    "MD",
+    "NJ",
+    "NY",
+    "PA"
+   ]
+  },
+  {
+   "id": "region:1C",
+   "prices": {
+    "regular": {
+     "price": 3.118,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.631,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.026,
+     "week": "2026-12-28"
+    },
+    "diesel": {
+     "price": 4.641,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "Lower Atlantic",
+   "states": [
+    "FL",
+    "GA",
+    "NC",
+    "SC",
+    "VA",
+    "WV"
+   ]
+  },
+  {
+   "id": "region:2",
+   "prices": {
+    "regular": {
+     "price": 3.046,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.548,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 4.14,
+     "week": "2026-12-28"
+    },
+    "diesel": {
+     "price": 4.503,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "Midwest",
+   "states": [
+    "IL",
+    "IN",
+    "IA",
+    "KS",
+    "KY",
+    "MI",
+    "MN",
+    "MO",
+    "NE",
+    "ND",
+    "SD",
+    "OH",
+    "OK",
+    "TN",
+    "WI"
+   ]
+  },
+  {
+   "id": "region:3",
+   "prices": {
+    "regular": {
+     "price": 2.902,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.426,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.784,
+     "week": "2026-12-28"
+    },
+    "diesel": {
+     "price": 4.379,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "Gulf Coast",
+   "states": [
+    "AL",
+    "AR",
+    "LA",
+    "MS",
+    "NM",
+    "TX"
+   ]
+  },
+  {
+   "id": "region:4",
+   "prices": {
+    "regular": {
+     "price": 3.042,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 3.376,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 3.698,
+     "week": "2026-12-28"
+    },
+    "diesel": {
+     "price": 4.537,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "Rocky Mountain",
+   "states": [
+    "CO",
+    "ID",
+    "MT",
+    "UT",
+    "WY"
+   ]
+  },
+  {
+   "id": "region:5",
+   "prices": {
+    "regular": {
+     "price": 4.424,
+     "week": "2026-12-28"
+    },
+    "midgrade": {
+     "price": 4.952,
+     "week": "2026-12-28"
+    },
+    "premium": {
+     "price": 5.129,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "West Coast",
+   "states": [
+    "AK",
+    "AZ",
+    "CA",
+    "HI",
+    "NV",
+    "OR",
+    "WA"
+   ]
+  },
+  {
+   "id": "region:5xCA",
+   "prices": {
+    "diesel": {
+     "price": 5.055,
+     "week": "2026-12-28"
+    }
+   },
+   "kind": "region",
+   "name": "West Coast except California",
+   "states": [
+    "AK",
+    "AZ",
+    "HI",
+    "NV",
+    "OR",
+    "WA"
+   ]
+  }
+ ],
+ "tax": {
+  "asOf": "2026-07-01",
+  "sheet": "July 2026 (revised)",
+  "source": "https://www.eia.gov/petroleum/marketing/monthly/xls/fueltaxes.xlsx",
+  "what": "Total state taxes and fees per gallon (excise and other state taxes; local taxes not included)",
+  "weightsSource": "https://www.eia.gov/state/seds/sep_use/total/csv/use_all_phy.csv",
+  "weightsYear": "2024",
+  "weights": "Transportation use of motor gasoline (MGACP) and distillate fuel (DFACP)",
+  "state": {
+   "gasoline": {
+    "AL": 0.31,
+    "AK": 0.0895,
+    "AZ": 0.19,
+    "AR": 0.25,
+    "CA": 0.7364,
+    "CO": 0.30175,
+    "CT": 0.25,
+    "DE": 0.23,
+    "DC": 0.357,
+    "FL": 0.40096,
+    "GA": 0.3405,
+    "HI": 0.185,
+    "ID": 0.33,
+    "IL": 0.717,
+    "IN": 0.645,
+    "IA": 0.3,
+    "KS": 0.2503,
+    "KY": 0.264,
+    "LA": 0.20925,
+    "ME": 0.31452,
+    "MD": 0.4681,
+    "MA": 0.27559,
+    "MI": 0.534,
+    "MN": 0.327,
+    "MS": 0.244,
+    "MO": 0.2999,
+    "MT": 0.3375,
+    "NE": 0.327,
+    "NV": 0.23805,
+    "NH": 0.23746,
+    "NJ": 0.4915,
+    "NM": 0.18875,
+    "NY": 0.24177,
+    "NC": 0.4125,
+    "ND": 0.23025,
+    "OH": 0.385,
+    "OK": 0.2,
+    "OR": 0.4,
+    "PA": 0.587,
+    "RI": 0.4112,
+    "SC": 0.2875,
+    "SD": 0.3,
+    "TN": 0.274,
+    "TX": 0.2,
+    "UT": 0.3855,
+    "VT": 0.3126,
+    "VA": 0.424,
+    "WA": 0.60169,
+    "WV": 0.357,
+    "WI": 0.329,
+    "WY": 0.24
+   },
+   "diesel": {
+    "AL": 0.3275,
+    "AK": 0.0895,
+    "AZ": 0.19,
+    "AR": 0.288,
+    "CA": 0.9294,
+    "CO": 0.35675,
+    "CT": 0.499,
+    "DE": 0.22,
+    "DC": 0.357,
+    "FL": 0.40971,
+    "GA": 0.3805,
+    "HI": 0.185,
+    "ID": 0.33,
+    "IL": 0.792,
+    "IN": 0.64,
+    "IA": 0.325,
+    "KS": 0.2703,
+    "KY": 0.234,
+    "LA": 0.20925,
+    "ME": 0.31962,
+    "MD": 0.4766,
+    "MA": 0.27559,
+    "MI": 0.534,
+    "MN": 0.327,
+    "MS": 0.244,
+    "MO": 0.2999,
+    "MT": 0.305,
+    "NE": 0.321,
+    "NV": 0.2775,
+    "NH": 0.23746,
+    "NJ": 0.5615,
+    "NM": 0.22875,
+    "NY": 0.22377,
+    "NC": 0.4125,
+    "ND": 0.23025,
+    "OH": 0.47,
+    "OK": 0.2,
+    "OR": 0.4,
+    "PA": 0.741,
+    "RI": 0.4112,
+    "SC": 0.2875,
+    "SD": 0.3,
+    "TN": 0.284,
+    "TX": 0.2,
+    "UT": 0.3855,
+    "VT": 0.33,
+    "VA": 0.435,
+    "WA": 0.63169,
+    "WV": 0.357,
+    "WI": 0.329,
+    "WY": 0.24
+   }
+  },
+  "region": {
+   "gasoline": {
+    "1A": 0.27902,
+    "1B": 0.42477,
+    "1C": 0.38265,
+    "2": 0.40576,
+    "3": 0.2215,
+    "4": 0.32634,
+    "5": 0.57789
+   },
+   "diesel": {
+    "1A": 0.34475,
+    "1B": 0.49878,
+    "1C": 0.39012,
+    "2": 0.41471,
+    "3": 0.22251,
+    "4": 0.33148,
+    "5xCA": 0.34193
+   }
+  },
+  "names": {
+   "AL": "Alabama",
+   "AK": "Alaska",
+   "AZ": "Arizona",
+   "AR": "Arkansas",
+   "CA": "California",
+   "CO": "Colorado",
+   "CT": "Connecticut",
+   "DE": "Delaware",
+   "DC": "District of Columbia",
+   "FL": "Florida",
+   "GA": "Georgia",
+   "HI": "Hawaii",
+   "ID": "Idaho",
+   "IL": "Illinois",
+   "IN": "Indiana",
+   "IA": "Iowa",
+   "KS": "Kansas",
+   "KY": "Kentucky",
+   "LA": "Louisiana",
+   "ME": "Maine",
+   "MD": "Maryland",
+   "MA": "Massachusetts",
+   "MI": "Michigan",
+   "MN": "Minnesota",
+   "MS": "Mississippi",
+   "MO": "Missouri",
+   "MT": "Montana",
+   "NE": "Nebraska",
+   "NV": "Nevada",
+   "NH": "New Hampshire",
+   "NJ": "New Jersey",
+   "NM": "New Mexico",
+   "NY": "New York",
+   "NC": "North Carolina",
+   "ND": "North Dakota",
+   "OH": "Ohio",
+   "OK": "Oklahoma",
+   "OR": "Oregon",
+   "PA": "Pennsylvania",
+   "RI": "Rhode Island",
+   "SC": "South Carolina",
+   "SD": "South Dakota",
+   "TN": "Tennessee",
+   "TX": "Texas",
+   "UT": "Utah",
+   "VT": "Vermont",
+   "VA": "Virginia",
+   "WA": "Washington",
+   "WV": "West Virginia",
+   "WI": "Wisconsin",
+   "WY": "Wyoming"
+  }
+ }
+}
